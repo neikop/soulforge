@@ -1,6 +1,7 @@
 type StatChances = Readonly<Partial<Record<string, number>>>
 
 const weapon: StatChances = {
+  'Overhead Slam +1': 1.666,
   'Weapon Damage Boost %': 3.2,
   'Combat Speed %': 3.2,
   'Status Effect Chance %': 3.2,
@@ -10,7 +11,15 @@ const weapon: StatChances = {
   'Critical Attack': 6.4,
 }
 
+const passiveSkillChances = {
+  'Experienced Counterstrike +1': 2,
+  'Murderous Burst +1': 2,
+  'Impact Hit +1': 2,
+  'Attack Preparation +1': 2,
+}
+
 const armor: StatChances = {
+  ...passiveSkillChances,
   'Incoming Heal %': 2.4,
   'Damage Boost %': 2.4,
   'Critical Damage Boost %': 2.4,
@@ -51,7 +60,11 @@ const accessory = {
 }
 
 const ring = { ...accessory, Block: 7.6, HP: 7.6, MP: 7.6, 'Critical Hit Resist': 7.6 }
-const earring = { ...accessory, 'Move Speed %': 1.6 }
+const passiveAccessory = {
+  ...accessory,
+  ...passiveSkillChances,
+}
+const earring = { ...passiveAccessory, 'Move Speed %': 1.6 }
 
 // Look up only available lines from the matrix or gear list. A gear family shares weights across its eligible slots.
 export const BASE_CHANCES: Readonly<Partial<Record<string, StatChances>>> = {
@@ -64,7 +77,7 @@ export const BASE_CHANCES: Readonly<Partial<Record<string, StatChances>>> = {
   legs: armor,
   shoes: armor,
   cloak: armor,
-  necklace: { ...accessory, 'Combat Speed %': 1.6 },
+  necklace: { ...passiveAccessory, 'Combat Speed %': 1.6 },
   'earring-1': earring,
   'earring-2': earring,
   'ring-1': ring,

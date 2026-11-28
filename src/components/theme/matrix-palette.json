@@ -35,6 +35,12 @@
       "surface": "#302437",
       "border": "#976b81",
       "hover": "#453047"
+    },
+    "skill": {
+      "fg": "#8ae8d7",
+      "surface": "#173b3b",
+      "border": "#50867f",
+      "hover": "#214a48"
     }
   },
   "light": {
@@ -73,6 +79,12 @@
       "surface": "#fae9ef",
       "border": "#af778c",
       "hover": "#f3d7e1"
+    },
+    "skill": {
+      "fg": "#205d54",
+      "surface": "#def3ee",
+      "border": "#558b80",
+      "hover": "#c9eae1"
     }
   }
 }

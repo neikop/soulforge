@@ -1,18 +1,17 @@
 import type { BraceletEntry, GearSlot, StatGroups, StatLine } from './types'
 
-export const MATRIX_COLUMNS = [
-  'Weapon Damage Boost %',
-  'Combat Speed %',
-  'Damage Boost %',
-  'Critical Damage Boost %',
-  'Double Chance %',
-  'Attack Increase %',
-  'Perfect Chance %',
-  'Move Speed %',
-  'Multi-hit Chance %',
-  'Front Attack',
-  'Critical Attack',
-] as const
+const PASSIVE_SKILLS = ['Experienced Counterstrike +1', 'Murderous Burst +1', 'Impact Hit +1', 'Attack Preparation +1']
+const RING_SKILLS = ['Overhead Slam +1', 'Rending Blow +1', 'Ruinous Blow +1']
+
+function skillLines(slotId: string, skills: string[]): StatLine[] {
+  return skills.map((label) => ({
+    category: 'attack',
+    isUnique: false,
+    key: `${slotId}|${label}`,
+    label,
+    tone: 'skill',
+  }))
+}
 
 function accessoryLines(slotId: string, speedStat?: 'Combat Speed %' | 'Move Speed %'): StatGroups {
   const flatLines = (stats: string[], category: StatLine['category'], tone: StatLine['tone'] = 'a'): StatLine[] =>
@@ -35,69 +34,12 @@ function accessoryLines(slotId: string, speedStat?: 'Combat Speed %' | 'Move Spe
   ]
 }
 
-function ringLines(slotId: string): StatGroups {
-  const lines = accessoryLines(slotId)
-  lines[0] = ['Overhead Slam +1', 'Rending Blow +1', 'Ruinous Blow +1'].map((label) => ({
-    category: 'attack',
-    isUnique: false,
-    key: `${slotId}|${label}`,
-    label,
-    tone: 'top',
-  }))
-  return lines
-}
-
 export const GEAR_SLOTS: GearSlot[] = [
   {
     id: 'greatsword',
+    skills: skillLines('greatsword', ['Overhead Slam +1']),
     label: 'Greatsword',
     note: 'Weapons',
-    matrix: [
-      {
-        tier: 'S+',
-        isUnique: false,
-      },
-      {
-        tier: 'S+',
-        isUnique: false,
-      },
-      {
-        tier: 'S+',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'A+',
-        isUnique: false,
-      },
-      {
-        tier: 'A',
-        isUnique: false,
-      },
-      {
-        tier: 'A',
-        isUnique: false,
-      },
-    ],
     lines: [
       [
         {
@@ -145,54 +87,9 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'guard',
+    skills: skillLines('guard', ['Overhead Slam +1']),
     label: 'Guard',
     note: 'Subhand',
-    matrix: [
-      {
-        tier: 'S+',
-        isUnique: false,
-      },
-      {
-        tier: 'S+',
-        isUnique: false,
-      },
-      {
-        tier: 'S+',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'A+',
-        isUnique: false,
-      },
-      {
-        tier: 'A',
-        isUnique: false,
-      },
-      {
-        tier: 'A',
-        isUnique: false,
-      },
-    ],
     lines: [
       [
         {
@@ -240,54 +137,9 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'helmet',
+    skills: skillLines('helmet', PASSIVE_SKILLS),
     label: 'Helmet',
     note: 'Helm',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
     lines: [
       [
         {
@@ -350,54 +202,9 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'pauldrons',
+    skills: skillLines('pauldrons', PASSIVE_SKILLS),
     label: 'Pauldrons',
     note: 'Shoulder',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S+',
-        isUnique: true,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
     lines: [
       [
         {
@@ -460,54 +267,9 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'chest',
+    skills: skillLines('chest', PASSIVE_SKILLS),
     label: 'Chest',
     note: 'Top',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S+',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
     lines: [
       [
         {
@@ -572,104 +334,13 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'belt',
     label: 'Belt',
     note: '',
-    matrix: [
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-    ],
     lines: [[], [], [], []],
   },
   {
     id: 'legs',
+    skills: skillLines('legs', PASSIVE_SKILLS),
     label: 'Legs',
     note: 'Pants',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
     lines: [
       [
         {
@@ -732,54 +403,9 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'gloves',
+    skills: skillLines('gloves', PASSIVE_SKILLS),
     label: 'Gloves',
     note: 'Gloves',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S+',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
     lines: [
       [
         {
@@ -842,54 +468,9 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'cloak',
+    skills: skillLines('cloak', PASSIVE_SKILLS),
     label: 'Cloak',
     note: 'Cape',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
     lines: [
       [
         {
@@ -952,54 +533,9 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'shoes',
+    skills: skillLines('shoes', PASSIVE_SKILLS),
     label: 'Shoes',
     note: 'Boots',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'S+',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
     lines: [
       [
         {
@@ -1064,364 +600,47 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'earring-1',
     label: 'Earring 1',
     note: 'Accessory',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
     lines: accessoryLines('earring-1', 'Move Speed %'),
+    skills: skillLines('earring-1', PASSIVE_SKILLS),
   },
   {
     id: 'earring-2',
     label: 'Earring 2',
     note: 'Accessory',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
     lines: accessoryLines('earring-2', 'Move Speed %'),
+    skills: skillLines('earring-2', PASSIVE_SKILLS),
   },
   {
     id: 'necklace',
     label: 'Necklace',
     note: 'Accessory',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'S',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
     lines: accessoryLines('necklace', 'Combat Speed %'),
+    skills: skillLines('necklace', PASSIVE_SKILLS),
   },
   {
     id: 'amulet',
     label: 'Amulet',
     note: '',
-    matrix: [
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-      {
-        tier: null,
-        isUnique: false,
-      },
-    ],
     lines: [[], [], [], []],
   },
   {
     id: 'ring-1',
     label: 'Ring 1',
     note: 'Accessory · 20% for any class skill',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
-    lines: ringLines('ring-1'),
+    lines: accessoryLines('ring-1'),
+    skills: skillLines('ring-1', RING_SKILLS),
   },
   {
     id: 'ring-2',
     label: 'Ring 2',
     note: 'Accessory · 20% for any class skill',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
-    lines: ringLines('ring-2'),
+    lines: accessoryLines('ring-2'),
+    skills: skillLines('ring-2', RING_SKILLS),
   },
   {
     id: 'bracelet',
     label: 'Bracelet',
     note: 'iLv 86 · 4 lines',
-    matrix: [
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-      {
-        tier: 'X',
-        isUnique: false,
-      },
-    ],
     lines: [[], [], [], []],
   },
 ]

@@ -21,7 +21,7 @@ for (const [mode, palette] of Object.entries(matrixPalette)) {
       minimum: MIN_TEXT_CONTRAST,
     })
   }
-  for (const name of ['top', 's', 'aplus', 'a', 'percent', 'pvp']) {
+  for (const name of Object.keys(palette)) {
     const tone = palette[name]
     for (const background of ['surface', 'hover']) {
       checks.push({

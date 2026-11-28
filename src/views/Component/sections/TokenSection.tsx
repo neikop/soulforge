@@ -255,7 +255,7 @@ export function TokenSection() {
             uses normal.
           </Text>
           <HStack flexWrap="wrap" gap={3}>
-            {(['top', 's', 'aplus', 'a', 'percent', 'pvp'] as const).map((tone) => (
+            {(['top', 's', 'aplus', 'a', 'percent', 'skill', 'pvp'] as const).map((tone) => (
               <Box
                 background={`matrix.${tone}.surface`}
                 borderColor={`matrix.${tone}.border`}

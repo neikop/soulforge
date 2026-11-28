@@ -5,18 +5,18 @@ import type { TabId } from './types'
 
 import { BraceletList } from './BraceletList'
 import { GEAR_SLOTS } from './data'
-import { DpsMatrix } from './DpsMatrix'
 import { GearList } from './GearList'
 import { isTabId } from './progress'
 import { useProgress } from './useProgress'
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: 'dps', label: 'DPS Matrix' },
   { id: 'basic', label: 'Gear List' },
   { id: 'bracelet', label: 'Bracelet' },
 ]
 
-const TRACKED_KEYS = [...new Set(GEAR_SLOTS.flatMap((slot) => slot.lines.flat().map((line) => line.key)))]
+const TRACKED_KEYS = [
+  ...new Set(GEAR_SLOTS.flatMap((slot) => [...slot.lines.flat(), ...(slot.skills ?? [])].map((line) => line.key))),
+]
 
 export default function Soulforge() {
   const { activeTab, ownedLines, setActiveTab, toggleOwned } = useProgress()
@@ -58,7 +58,6 @@ export default function Soulforge() {
                 <Link href="https://gamewith.ai/aion2/en/soul-engrave-simulator/bracelet">ten-deity KR example</Link>.
               </Text>
             )}
-            {tab.id === 'dps' && <DpsMatrix slots={GEAR_SLOTS} />}
             {tab.id === 'basic' && <GearList onToggle={toggleOwned} ownedLines={ownedLines} slots={GEAR_SLOTS} />}
             {tab.id === 'bracelet' && <BraceletList />}
           </Tabs.Content>

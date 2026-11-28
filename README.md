@@ -21,7 +21,7 @@ and the existing configuration under `src/config/`.
 
 | Route              | Page            | Purpose                                                                                            |
 | ------------------ | --------------- | -------------------------------------------------------------------------------------------------- |
-| `/`                | Soul Binding    | DPS Matrix, per-item Gear List checklist and Bracelet recommendations for Gladiator.               |
+| `/`                | Soul Binding    | Per-item Gear List checklist and Bracelet recommendations for Gladiator.                           |
 | `/genus-insight`   | Genus Insight   | Five boards with nine independent targets each, roll priorities and level 9 lock guidance.         |
 | `/interactive-map` | Interactive Map | Combined world map, five individual zones, filters, spawn points, up to 20× zoom and pet progress. |
 | `/components`      | Component Guide | Interactive examples of shared UI, typography, theme tokens and component states.                  |

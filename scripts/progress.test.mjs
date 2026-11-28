@@ -29,8 +29,8 @@ test('explicit new-slot values win over legacy keys and Increase keeps its tick'
 test('invalid browser data cannot become checklist state', () => {
   for (const value of [null, '', '{broken', 'null', '[]', '42']) assert.deepEqual(parseOwnedLines(value), {})
   assert.deepEqual(parseOwnedLines('{"chest|Attack":"true","ring-1|Attack":true}'), { 'ring-1|Attack': true })
-  for (const value of [null, undefined, 'sources', 'basic ']) assert.equal(isTabId(value), false)
-  for (const value of ['dps', 'basic', 'bracelet']) assert.equal(isTabId(value), true)
+  for (const value of [null, undefined, 'sources', 'dps', 'basic ']) assert.equal(isTabId(value), false)
+  for (const value of ['basic', 'bracelet']) assert.equal(isTabId(value), true)
 })
 
 test('correcting Endurance to a percentage preserves ticks and respects an explicit new value', () => {

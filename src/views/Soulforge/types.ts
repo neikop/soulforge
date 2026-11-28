@@ -1,6 +1,5 @@
-export type MatrixTier = 'A' | 'A+' | 'S' | 'S+' | 'X'
-export type StatTone = 'a' | 'aplus' | 'pvp' | 's' | 'top'
-export type TabId = 'basic' | 'bracelet' | 'dps'
+export type StatTone = 'a' | 'aplus' | 'pvp' | 's' | 'skill' | 'top'
+export type TabId = 'basic' | 'bracelet'
 
 export type StatLine = {
   category: 'attack' | 'defense'
@@ -17,8 +16,8 @@ export type GearSlot = {
   id: string
   label: string
   lines: StatGroups
-  matrix: { isUnique: boolean; tier: MatrixTier | null }[]
   note: string
+  skills?: StatLine[]
 }
 
 export type BraceletEntry = {

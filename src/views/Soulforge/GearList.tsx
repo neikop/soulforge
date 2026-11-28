@@ -1,4 +1,5 @@
-import { Box, Flex, Heading, SimpleGrid, Text } from '@chakra-ui/react'
+import { Box, Center, Flex, Heading, Icon, Image, SimpleGrid, Text } from '@chakra-ui/react'
+import { FiCrosshair, FiShield } from 'react-icons/fi'
 
 import type { GearSlot, OwnedLines } from './types'
 
@@ -9,8 +10,8 @@ const STAT_TIERS = ['S+', 'S', 'A+', 'PVP'] as const
 const ACCESSORY_TIERS = ['S+', 'S', 'A+', 'A', 'PVP'] as const
 
 const STAT_COLUMNS = [
-  { category: 'attack', label: 'Attack' },
-  { category: 'defense', label: 'Defense' },
+  { category: 'attack', label: 'Attack', palette: 'warning', icon: FiCrosshair },
+  { category: 'defense', label: 'Defense', palette: 'info', icon: FiShield },
 ] as const
 
 type GearListProps = {
@@ -38,24 +39,39 @@ export function GearList({ slots, ownedLines, onToggle }: GearListProps) {
             borderBottomWidth="1px"
             borderTopRadius="lg"
             gap={3}
-            justify="space-between"
             px={4}
             py={3}
           >
-            <Heading as="h2" id={`gear-${slot.id}`} textStyle="matrixSlot">
-              {slot.label}
-            </Heading>
-            {slot.note && (
-              <Text color="fg.muted" textStyle="matrixNote">
-                {slot.note}
-              </Text>
-            )}
+            <Center aria-hidden="true" bg="bg.panel" borderRadius="md" borderWidth="1px" boxSize={10} flexShrink={0}>
+              <Image alt="" boxSize={9} objectFit="contain" src={`/gear/${slot.id.replace(/-\d+$/, '')}.webp`} />
+            </Center>
+            <Box minW={0}>
+              <Heading as="h2" id={`gear-${slot.id}`} textStyle="title">
+                {slot.label}
+              </Heading>
+              {slot.note && slot.note !== slot.label && (
+                <Text color="fg.muted" textStyle="actionCompact">
+                  {slot.note}
+                </Text>
+              )}
+            </Box>
           </Flex>
           <SimpleGrid columnGap={3} columns={2} p={4} rowGap={2}>
             {STAT_COLUMNS.map((column) => (
-              <Text color="fg.muted" key={column.category} textStyle="actionCompact">
+              <Flex
+                align="center"
+                bg={`${column.palette}.subtle`}
+                borderRadius="sm"
+                color={`${column.palette}.fg`}
+                gap={2}
+                key={column.category}
+                px={2}
+                py={1}
+                textStyle="actionCompact"
+              >
+                <Icon aria-hidden="true" as={column.icon} boxSize={3.5} />
                 {column.label}
-              </Text>
+              </Flex>
             ))}
             {slot.lines.flatMap((group, index) => {
               if (
@@ -74,6 +90,15 @@ export function GearList({ slots, ownedLines, onToggle }: GearListProps) {
                       ? `Defense · Group ${index}`
                       : `${column.label} · ${tier}`
                   }
+                  css={{
+                    '&:not(:empty)': {
+                      bg: `${column.palette}.surface`,
+                      borderInlineStartColor: `${column.palette}.border`,
+                      borderInlineStartWidth: '2px',
+                      borderRadius: 'sm',
+                      p: 1.5,
+                    },
+                  }}
                   data-category={column.category}
                   data-tier={tier}
                   flexWrap="wrap"
@@ -98,6 +123,29 @@ export function GearList({ slots, ownedLines, onToggle }: GearListProps) {
               ))
             })}
           </SimpleGrid>
+          {slot.skills && (
+            <Box pb={4} px={4}>
+              <Text color="fg.muted" mb={2} textStyle="actionCompact">
+                {slot.id === 'greatsword' || slot.id === 'guard'
+                  ? 'Active skill · Target Lv. 16 / 20'
+                  : slot.id.startsWith('ring-')
+                    ? 'Active skills'
+                    : 'Passive skills'}
+              </Text>
+              <Flex flexWrap="wrap" gap={1.5}>
+                {slot.skills.map((line) => (
+                  <StatPill
+                    baseChance={BASE_CHANCES[slot.id]?.[line.label]}
+                    isOwned={ownedLines[line.key] === true}
+                    key={line.key}
+                    line={line}
+                    onToggle={onToggle}
+                    slot={slot.label}
+                  />
+                ))}
+              </Flex>
+            </Box>
+          )}
         </Box>
       ))}
     </SimpleGrid>

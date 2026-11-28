@@ -3,7 +3,7 @@ import { defineSemanticTokens, defineTextStyles } from '@chakra-ui/react'
 import palette from './matrix-palette.json'
 
 const modeColor = (light: string, dark: string) => ({ value: { _light: light, _dark: dark } })
-const tone = (name: 'a' | 'aplus' | 'percent' | 'pvp' | 's' | 'top') => ({
+const tone = (name: keyof typeof palette.light) => ({
   fg: modeColor(palette.light[name].fg, palette.dark[name].fg),
   surface: modeColor(palette.light[name].surface, palette.dark[name].surface),
   border: modeColor(palette.light[name].border, palette.dark[name].border),
@@ -17,6 +17,7 @@ export const matrixColors = defineSemanticTokens.colors({
     aplus: tone('aplus'),
     a: tone('a'),
     percent: tone('percent'),
+    skill: tone('skill'),
     pvp: tone('pvp'),
   },
 })

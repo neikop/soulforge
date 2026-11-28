@@ -8,7 +8,7 @@ conventions belong in [DESIGN.md](../DESIGN.md); the development workflow belong
 
 | Module                                       | Owns                                                                                  |
 | -------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `src/views/Soulforge/data.ts`                | Gear slots, stat pools, matrix ratings, stat groups and Bracelet recommendations.     |
+| `src/views/Soulforge/data.ts`                | Gear slots, stat pools, stat groups and Bracelet recommendations.                     |
 | `src/views/Soulforge/types.ts`               | Soul Binding data shapes, tiers, tones and stored tab identifiers.                    |
 | `src/views/Soulforge/progress.ts`            | Soul Binding storage keys, parsing and legacy-key migrations.                         |
 | `src/views/Soulforge/useProgress.ts`         | Soul Binding interaction state and browser persistence.                               |
@@ -22,13 +22,12 @@ are authoritative for current values; this document records their contract and e
 
 ## Soul Binding display contract
 
-- The DPS Matrix has 17 gear slots and 11 stat columns. Unavailable ratings render as blank cells.
 - Gear List uses one card per item, with two cards per row on desktop and one on narrow screens. Each card separates
   Attack and Defense; empty cards retain those columns and a minimum empty row of 24px.
 - Armor, weapons and Guard show percentage lines. Earrings, Necklace and Rings group their flat attack stats into two
   rows. Tier A+ lists Might then Precision. Tier A lists Attack, Critical Hit and Accuracy in that order.
 - Earring Move Speed % and Necklace Combat Speed % are tier S. Ring 1 and Ring 2 each include the recommended active
-  skills Overhead Slam +1, Rending Blow +1 and Ruinous Blow +1 in the S+ attack group.
+  skills Overhead Slam +1, Rending Blow +1 and Ruinous Blow +1 in the Active skills group at the bottom of each card.
 - Earrings, Necklace and Rings use a separate tier A row for flat stats. Defensive flat stats and flat stats in the PVP
   group retain the tier A color. The four Defense rows list Evasion and Block, then Defense, HP and MP, then Natural HP
   Regen and Natural MP Regen, and finally Critical Hit Resist and Flight Power. The Regen labels use the original storage
@@ -37,6 +36,9 @@ are authoritative for current values; this document records their contract and e
   that label because active-skill upgrades can also appear on weapons.
 - Belt, Amulet and Bracelet have empty Gear List pools. Bracelet recommendations remain available in their own tab.
 - Each stat appears once per item. Ring 1/2 and Earring 1/2 have separate selection keys and independent checkmarks.
+- Active and passive skill pills use teal. The percentage beside a skill uses the base-chance rarity scale.
+- Attack groups use a warm orange background accent and crosshair icon. Defense groups use blue and a shield.
+  Within each group the stat pills keep their tier colors.
 - Gear List orders the available attack lines by planner priority: Damage Boost, Combat Speed, Weapon Damage Boost,
   Double Chance, Perfect Chance, then Attack Increase.
 
@@ -58,7 +60,7 @@ choices keeps its completion count and prompts the player to identify the owned 
 | Storage key                            | Value                                                                                             | Owner                                  |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | `aion2.gladiator.gear-owned.v1`        | Record of stat keys and boolean ownership values.                                                 | Soul Binding progress parser and hook. |
-| `aion2.gladiator.active-tab.v1`        | `dps`, `basic` or `bracelet`; `basic` is displayed as Gear List.                                  | Soul Binding progress parser and hook. |
+| `aion2.gladiator.active-tab.v1`        | `basic` (Gear List) or `bracelet`. The retired `dps` value opens Gear List.                       | Soul Binding progress parser and hook. |
 | `aion2.genus-insight.completed.v1`     | Board/slot keys map to an eligible stat name or a legacy completion flag.                         | Genus progress hook.                   |
 | `aion2.senseos.completed-pet-types.v1` | `{version:1, completed:[{name,at}]}`; legacy Console tracker format, normalized by pet type.      | Interactive Map.                       |
 | `aion2.soulforge.map.v1`               | Versioned map settings, highlighted pet types, characters with done IDs, custom pins and presets. | Interactive Map.                       |
@@ -168,6 +170,9 @@ checkout dependency. Data was extracted into TypeScript during migration.
 
 ### Soul Binding pool review
 
+Gear List headers use representative AION 2 item icons from the equipment table in
+[Aion2Data's Gladiator PvE build](https://aion2data.com/guides/gladiator/pve), saved under `public/gear/` on 2026-11-28.
+
 Pool data was reviewed on 2026-10-31 using [Aion2.gg Soul Binding](https://aion2.gg/tools/soul-imprint) and its slot Range
 tables, which identified EU/NA client 2.0.9.0 and an extraction date of 2026-10-28.
 
@@ -184,9 +189,21 @@ Ring skill upgrades were supported by the [LUM.GG Soul Binding guide](https://lu
 and the Gladiator +1 pool on [Abyssal Ring](https://aion2data.com/items/310330095-abyssal-ring). The three recommended
 skills follow the [Gladiator guide](https://aion2-meta.com/guides/gladiator/); they are not the complete Ring skill pool.
 
+Reviewed 2026-11-28. Both earrings and the necklace show the four recommended passives below the stat grid.
+The seven armor slots (including cloak) list the same four passives below their stat groups. Greatsword and Guard
+highlight Overhead Slam +1 for reaching skill level 16 or 20, following the
+[Gladiator PvE build](https://aion2data.com/guides/gladiator/pve). The KR reference pools for
+[Greatsword](https://gamewith.ai/aion2/en/soul-engrave-simulator/greatsword) and
+[Guard](https://gamewith.ai/aion2/en/soul-engrave-simulator/guard) list a 1.666% base chance for Overhead Slam.
+The four +1 passives are ordered by observed
+PvE gear usage in the guide's Korean Gladiator sample. The
+[Abyssal Earrings](https://aion2.app/db/items/310230095) and [Abyssal Necklace](https://aion2.app/db/items/310130093)
+list all four among ten equally weighted passives. The planner's 20% base skill pool gives 2% per named passive before
+existing lines are excluded. This is a base chance estimate for the reference pool; individual live-item odds can differ.
+
 ### Tier interpretation
 
-The DPS Matrix and Gear List show base chances per eligible line from
+The Gear List shows base chances per eligible line from
 [Aion 2 Maps, Asian release](https://aion2maps.com/guides/stat-lines/), reviewed 2026-11-28. These percentages describe
 effect selection before excluding existing lines. The in-game Sync panel gives the item-specific odds. Ring skills share
 a 20% pool; individual chances are omitted without a matching per-skill breakdown. The Bracelet tab distinguishes the

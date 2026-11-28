@@ -8,6 +8,9 @@ const toneVariables = (tone: string) => ({
 export const matrixToneStyles = {
   ...toneVariables('a'),
   ...Object.fromEntries(
-    ['top', 's', 'aplus', 'a', 'percent', 'pvp'].map((tone) => [`&[data-tone="${tone}"]`, toneVariables(tone)]),
+    ['top', 's', 'aplus', 'a', 'percent', 'skill', 'pvp'].map((tone) => [
+      `&[data-tone="${tone}"]`,
+      toneVariables(tone),
+    ]),
   ),
 }
