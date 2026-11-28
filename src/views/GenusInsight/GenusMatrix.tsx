@@ -1,14 +1,17 @@
-import { Box, Checkbox, Flex, Stack, Table, Text, VisuallyHidden } from '@chakra-ui/react'
+import { Box, Button, Flex, Stack, Table, Text, VisuallyHidden } from '@chakra-ui/react'
+import { FiCheck } from 'react-icons/fi'
 
-import { GENUS_BOARDS, GENUS_ROWS, GENUS_TIERS } from './data'
+import type { GenusSelections, GenusStat } from './data'
+
+import { GENUS_BOARDS, GENUS_ROWS, GENUS_TIERS, HEROIC_RANGES } from './data'
 
 type GenusMatrixProps = {
   boardCounts: Record<string, number>
-  completedLines: Record<string, boolean>
-  onCompletedChange: (key: string, isCompleted: boolean) => void
+  onToggle: (key: string, stat: GenusStat) => void
+  selections: GenusSelections
 }
 
-export function GenusMatrix({ boardCounts, completedLines, onCompletedChange }: GenusMatrixProps) {
+export function GenusMatrix({ boardCounts, onToggle, selections }: GenusMatrixProps) {
   return (
     <Box
       aria-label="Genus Insight boards and slots; scroll horizontally to view all five boards"
@@ -30,7 +33,7 @@ export function GenusMatrix({ boardCounts, completedLines, onCompletedChange }: 
                 <Stack gap={1}>
                   <Text textStyle="title">{board.label}</Text>
                   <Text color="fg.muted" textStyle="bodyCompact">
-                    {boardCounts[board.id] ?? 0}/9 to keep
+                    {boardCounts[board.id] ?? 0}/9 owned
                   </Text>
                 </Stack>
               </Table.ColumnHeader>
@@ -38,61 +41,98 @@ export function GenusMatrix({ boardCounts, completedLines, onCompletedChange }: 
           </Table.Row>
         </Table.Header>
         <Table.Body>
-          {GENUS_ROWS.map((row) => (
-            <Table.Row key={row.id}>
-              <Table.ColumnHeader color="fg.default" scope="row">
-                <Stack align="start" gap={2}>
-                  <Text textStyle="titleCompact">Slot {row.id}</Text>
-                  <Text color={row.priority === 1 ? 'matrix.top.fg' : 'fg.muted'} textStyle="actionCompact">
-                    Priority {row.priority}
-                  </Text>
-                  <Text color="fg.muted" textStyle="bodyCompact">
-                    {row.guidance}
-                  </Text>
-                </Stack>
-              </Table.ColumnHeader>
-              {row.lines.map((line) => {
-                const isCompleted = completedLines[line.key] === true
-                const { tone } = GENUS_TIERS[line.tier]
+          {GENUS_ROWS.map((row) => {
+            const statCount = Math.max(...row.lines.map((line) => line.priorities.flat().length))
+            return (
+              <Table.Row gridTemplateRows={`repeat(${statCount}, auto) 1fr`} key={row.id}>
+                <Table.ColumnHeader color="fg.default" gridRow="1 / -1" scope="row">
+                  <Stack align="start" gap={2}>
+                    <Flex align="baseline" gap={2}>
+                      <Text textStyle="titleCompact">Slot {row.id}</Text>
+                      <Text color={`matrix.${GENUS_TIERS[row.tier].tone}.fg`} textStyle="matrixTier">
+                        <VisuallyHidden as="span">Tier </VisuallyHidden>
+                        {row.tier}
+                      </Text>
+                    </Flex>
+                    <Text color={row.priority === 1 ? 'matrix.top.fg' : 'fg.muted'} textStyle="actionCompact">
+                      Priority {row.priority}
+                    </Text>
+                    <Text color="fg.muted" textStyle="bodyCompact">
+                      {row.guidance}
+                    </Text>
+                  </Stack>
+                </Table.ColumnHeader>
+                {row.lines.map((line) => {
+                  const selected = selections[line.key]
+                  const tone = GENUS_TIERS[row.tier].tone
 
-                return (
-                  <Table.Cell key={line.key} p={2}>
-                    <Checkbox.Root
-                      checked={isCompleted}
-                      data-tier={line.tier}
-                      data-tone={tone}
-                      onCheckedChange={(details) => onCompletedChange(line.key, details.checked === true)}
-                      size="sm"
-                      variant="target"
-                    >
-                      <Checkbox.HiddenInput name={line.key} />
-                      <Checkbox.Control>
-                        <Checkbox.Indicator />
-                      </Checkbox.Control>
-                      <Checkbox.Label>
-                        <VisuallyHidden as="span">
-                          {line.boardLabel} · Slot {row.id} · Roll worth keeping ·
-                        </VisuallyHidden>
-                        <Flex align="start" as="span" gap={2} justify="space-between">
-                          <Text as="span" textStyle="actionCompact">
-                            {line.label}
-                          </Text>
-                          <Text as="span" flexShrink={0} textStyle="actionCompact">
-                            {line.tier}
-                          </Text>
-                        </Flex>
-                        {line.alternative && (
-                          <Text as="span" textStyle="bodyCompact">
-                            {line.alternative}
-                          </Text>
+                  return (
+                    <Table.Cell gridRow="1 / -1" gridTemplateRows="subgrid" key={line.key} p={2}>
+                      <Box
+                        aria-label={`${line.boardLabel} · Slot ${row.id}`}
+                        bg={`matrix.${tone}.surface`}
+                        borderColor={selected ? 'success.border' : `matrix.${tone}.border`}
+                        borderRadius="md"
+                        borderWidth="1px"
+                        boxShadow={selected ? 'inset 0 0 0 1px {colors.success.border}' : undefined}
+                        display="grid"
+                        gridRow="1 / -1"
+                        gridTemplateRows="subgrid"
+                        p={2}
+                        role="group"
+                        rowGap={1}
+                      >
+                        {line.priorities.flatMap((stats) =>
+                          stats.map((stat) => (
+                            <Button
+                              _hover={{ bg: `matrix.${tone}.hover`, color: `matrix.${tone}.fg` }}
+                              _pressed={{
+                                bg: 'success.muted',
+                                color: 'success.fg',
+                                _hover: { bg: 'success.surface', color: 'success.fg' },
+                              }}
+                              alignItems="start"
+                              aria-pressed={selected === stat}
+                              color={`matrix.${tone}.fg`}
+                              display="grid"
+                              gap={1}
+                              gridTemplateColumns="minmax(0, 1fr) auto {sizes.4}"
+                              h="auto"
+                              key={stat}
+                              minH={6}
+                              minW={0}
+                              onClick={() => onToggle(line.key, stat)}
+                              px={2}
+                              py={1}
+                              textAlign="start"
+                              type="button"
+                              variant="ghost"
+                              whiteSpace="normal"
+                            >
+                              <Text as="span" textStyle="actionCompact">
+                                {stat}
+                              </Text>
+                              <Text as="span" flexShrink={0} textStyle="meta">
+                                {HEROIC_RANGES[stat]}
+                              </Text>
+                              {selected === stat && (
+                                <Box aria-hidden="true" as="span" boxSize={4} color="success.fg" display="flex">
+                                  <FiCheck strokeWidth={3} />
+                                </Box>
+                              )}
+                            </Button>
+                          )),
                         )}
-                      </Checkbox.Label>
-                    </Checkbox.Root>
-                  </Table.Cell>
-                )
-              })}
-            </Table.Row>
-          ))}
+                        <Text alignSelf="end" color="fg.muted" gridRow={statCount + 1} px={2} textStyle="bodyCompact">
+                          {selected === true ? 'Previously marked. Select your stat.' : line.note}
+                        </Text>
+                      </Box>
+                    </Table.Cell>
+                  )
+                })}
+              </Table.Row>
+            )
+          })}
         </Table.Body>
       </Table.Root>
     </Box>

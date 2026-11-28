@@ -52,7 +52,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'greatsword',
     label: 'Greatsword',
     note: 'Weapons',
-    search: 'greatsword weapons',
     matrix: [
       {
         tier: 'S+',
@@ -148,7 +147,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'guard',
     label: 'Guard',
     note: 'Subhand',
-    search: 'guard subhand',
     matrix: [
       {
         tier: 'S+',
@@ -244,7 +242,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'helmet',
     label: 'Helmet',
     note: 'Helm',
-    search: 'helmet helm',
     matrix: [
       {
         tier: 'X',
@@ -355,7 +352,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'pauldrons',
     label: 'Pauldrons',
     note: 'Shoulder',
-    search: 'pauldrons shoulder',
     matrix: [
       {
         tier: 'X',
@@ -466,7 +462,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'chest',
     label: 'Chest',
     note: 'Top',
-    search: 'chest top torso',
     matrix: [
       {
         tier: 'X',
@@ -577,7 +572,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'belt',
     label: 'Belt',
     note: '',
-    search: 'belt',
     matrix: [
       {
         tier: null,
@@ -630,7 +624,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'legs',
     label: 'Legs',
     note: 'Pants',
-    search: 'legs pants',
     matrix: [
       {
         tier: 'X',
@@ -741,7 +734,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'gloves',
     label: 'Gloves',
     note: 'Gloves',
-    search: 'gloves',
     matrix: [
       {
         tier: 'X',
@@ -852,7 +844,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'cloak',
     label: 'Cloak',
     note: 'Cape',
-    search: 'cloak cape endurance penetration',
     matrix: [
       {
         tier: 'X',
@@ -963,7 +954,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'shoes',
     label: 'Shoes',
     note: 'Boots',
-    search: 'shoes boots',
     matrix: [
       {
         tier: 'X',
@@ -1074,7 +1064,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'earring-1',
     label: 'Earring 1',
     note: 'Accessory',
-    search: 'earrings earring earring 1',
     matrix: [
       {
         tier: 'X',
@@ -1127,7 +1116,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'earring-2',
     label: 'Earring 2',
     note: 'Accessory',
-    search: 'earrings earring earring 2',
     matrix: [
       {
         tier: 'X',
@@ -1180,7 +1168,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'necklace',
     label: 'Necklace',
     note: 'Accessory',
-    search: 'necklace',
     matrix: [
       {
         tier: 'X',
@@ -1233,7 +1220,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'amulet',
     label: 'Amulet',
     note: '',
-    search: 'amulet',
     matrix: [
       {
         tier: null,
@@ -1286,7 +1272,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'ring-1',
     label: 'Ring 1',
     note: 'Accessory · 20% for any class skill',
-    search: 'rings ring ring 1',
     matrix: [
       {
         tier: 'X',
@@ -1339,7 +1324,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'ring-2',
     label: 'Ring 2',
     note: 'Accessory · 20% for any class skill',
-    search: 'rings ring ring 2',
     matrix: [
       {
         tier: 'X',
@@ -1392,7 +1376,6 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'bracelet',
     label: 'Bracelet',
     note: 'iLv 86 · 4 lines',
-    search: 'bracelet',
     matrix: [
       {
         tier: 'X',

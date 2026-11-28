@@ -53,7 +53,7 @@ alongside changes instead of maintaining competing definitions.
 | Location                                       | Responsibility                                                     |
 | ---------------------------------------------- | ------------------------------------------------------------------ |
 | `src/App.tsx`, `src/routes/`                   | Route composition and route identifiers.                           |
-| `src/views/Soulforge/`                         | Soul Binding data, rendering, search and checklist state.          |
+| `src/views/Soulforge/`                         | Soul Binding data, rendering and checklist state.                  |
 | `src/views/GenusInsight/`                      | Genus targets, board matrix and independent progress.              |
 | `src/views/InteractiveMap/`                    | Camera, clustering, filters, details, timers and map progress.     |
 | `public/map/`                                  | Map snapshot, tiles, portraits and source manifest.                |

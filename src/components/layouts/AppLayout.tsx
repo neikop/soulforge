@@ -55,6 +55,8 @@ export default function AppLayout() {
             borderColor="border.default"
             borderRadius="md"
             borderWidth="1px"
+            css={{ '--nav-gap': '{spacing.1}' }}
+            gap="var(--nav-gap)"
             order={{ base: 3, md: 2 }}
             p={1}
             templateColumns={`repeat(${NAV_ITEMS.length}, minmax(0, 1fr))`}
@@ -68,7 +70,7 @@ export default function AppLayout() {
               gridArea="1 / 1"
               opacity={activeNavIndex < 0 ? 0 : 1}
               pointerEvents="none"
-              transform={`translateX(${activeNavIndex * 100}%)`}
+              transform={`translateX(calc(${activeNavIndex * 100}% + ${activeNavIndex} * var(--nav-gap)))`}
               transitionDuration="moderate"
               transitionProperty="transform"
               transitionTimingFunction="ease-in-out"
@@ -136,7 +138,14 @@ export default function AppLayout() {
             </Stack>
           }
         >
-          <Outlet />
+          <Box
+            _motionReduce={{ animation: 'none' }}
+            animationDuration="moderate"
+            animationName="fade-in"
+            key={pathname}
+          >
+            <Outlet />
+          </Box>
         </Suspense>
       </Box>
     </Box>

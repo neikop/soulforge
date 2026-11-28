@@ -2,7 +2,7 @@ import { Flex, type FlexProps, Heading, Text } from '@chakra-ui/react'
 import { forwardRef } from 'react'
 
 export type PageHeaderProps = Omit<FlexProps, 'children' | 'title'> & {
-  context: string
+  context?: string
   progress?: { label: string; total: number; value: number }
   title: string
 }
@@ -18,9 +18,11 @@ const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(function PageHead
         <Heading as="h1" textStyle="titleLarge">
           {title}
         </Heading>
-        <Text color="fg.muted" textStyle="bodyCompact">
-          {context}
-        </Text>
+        {context && (
+          <Text color="fg.muted" textStyle="bodyCompact">
+            {context}
+          </Text>
+        )}
       </Flex>
       {progress && (
         <Text aria-live="polite" color="fg.muted" role="status" textStyle="bodyCompact" whiteSpace="nowrap">

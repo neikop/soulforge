@@ -45,16 +45,21 @@ are authoritative for current values; this document records their contract and e
 - Five boards have nine slot targets each, for 45 independent completion keys.
 - Slot-specific targets and alternatives come from `data.ts`; do not infer a shared stat pool from a slot number alone.
 - Tier colors express the planner's PvE priority: S+ for Slot 4, S for Slots 1/5, A+ for Slots 3/6/9 and A for HP/defense.
-- A checkmark means the player considers a roll worth keeping. It does not describe an in-game lock or item rarity.
-- Keep tier labels flat, beside the stat name, and keep target cards in the same table row equal in height.
+- Select one owned stat per board/slot. Stat rows are borderless with a hover background.
+  The selected stat has a persistent green background and checkmark, and the cell has a green border.
+  Selecting another stat replaces it. Selecting it again clears the cell.
+- Show the tier once beside the slot name in the row header. Target cards in the same table row have equal height.
 
 ## Browser progress
+
+Legacy Genus selections with a single eligible stat resolve to that stat. A previously marked slot with several
+choices keeps its completion count and prompts the player to identify the owned stat.
 
 | Storage key                            | Value                                                                                             | Owner                                  |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | `aion2.gladiator.gear-owned.v1`        | Record of stat keys and boolean ownership values.                                                 | Soul Binding progress parser and hook. |
 | `aion2.gladiator.active-tab.v1`        | `dps`, `basic` or `bracelet`; `basic` is displayed as Gear List.                                  | Soul Binding progress parser and hook. |
-| `aion2.genus-insight.completed.v1`     | Record of recognized board/slot keys whose value is `true`, such as `special\|4`.                 | Genus progress hook.                   |
+| `aion2.genus-insight.completed.v1`     | Board/slot keys map to an eligible stat name or a legacy completion flag.                         | Genus progress hook.                   |
 | `aion2.senseos.completed-pet-types.v1` | `{version:1, completed:[{name,at}]}`; legacy Console tracker format, normalized by pet type.      | Interactive Map.                       |
 | `aion2.soulforge.map.v1`               | Versioned map settings, highlighted pet types, characters with done IDs, custom pins and presets. | Interactive Map.                       |
 
@@ -203,7 +208,16 @@ were retained from the earlier snapshot during that pool review.
 
 ### Genus Insight reference
 
-The current page cites [Kanon's Global Genus stat priorities](https://aion2simple.wiki/articles/global-genus-stat-priorities/).
+Each recommended stat has its own row within the board/slot card. The range is the roll value at Heroic grade.
+Ranges were checked on 2026-11-28 against [Aion2Data's Global pet tables](https://aion2data.com/guides/pets)
+for Steam build 26581260 (2026-11-11). Accuracy Bonus is the named accuracy roll. The Special board lists Double Chance
+at slot 4 with a Heroic range of 1.5–3%. Asia board positions and ranges have not been verified against this build.
+
+Within-slot rankings follow the user-supplied SpidMMO _Genus Insight Board Guide_, reviewed 2026-11-28. Comma-separated
+alternatives at the same priority share a rank. Slots 3/6/9 favor Power Shard Damage Bonus once crit and accuracy needs
+are met. The planner retains PvE Accuracy as an accuracy option. The guide does not assign letter tiers per stat.
+
+Slot priorities are based on [Kanon's Global Genus stat priorities](https://aion2simple.wiki/articles/global-genus-stat-priorities/).
 The user's intended workflow is Asia PvE/boss DPS. The current implementation does not record a client version or an
 Asia-specific verification date for that reference; do not treat the Global article as proof that every Asia stat pool
 is identical. Verify the applicable in-game pool when changing board/slot mappings.

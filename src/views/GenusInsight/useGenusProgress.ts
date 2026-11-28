@@ -1,21 +1,28 @@
 import { toaster } from 'components/ui'
 import { useEffect, useState } from 'react'
 
-import { GENUS_BOARDS, GENUS_LINE_KEYS, GENUS_ROWS } from './data'
+import type { GenusSelections, GenusStat } from './data'
 
-type CompletedLines = Record<string, boolean>
+import { GENUS_BOARDS, GENUS_ROWS } from './data'
 
 const STORAGE_KEY = 'aion2.genus-insight.completed.v1'
 
-function readCompletedLines(): CompletedLines {
+function readSelections(): GenusSelections {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (!stored) return {}
     const parsed: unknown = JSON.parse(stored)
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
-    return Object.fromEntries(
-      Object.entries(parsed).filter(([key, value]) => GENUS_LINE_KEYS.includes(key) && value === true),
-    )
+    const selections: GenusSelections = {}
+    for (const { lines } of GENUS_ROWS) {
+      for (const { key, priorities } of lines) {
+        const saved: unknown = (parsed as Record<string, unknown>)[key]
+        const stats = priorities.flat()
+        const selection = saved === true ? (stats.length === 1 ? stats[0] : true) : stats.find((stat) => stat === saved)
+        if (selection) selections[key] = selection
+      }
+    }
+    return selections
   } catch {
     // Invalid or unavailable browser storage starts an empty, usable checklist.
     return {}
@@ -23,11 +30,11 @@ function readCompletedLines(): CompletedLines {
 }
 
 export function useGenusProgress() {
-  const [completedLines, setCompletedLines] = useState(readCompletedLines)
+  const [selections, setSelections] = useState(readSelections)
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(completedLines))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(selections))
     } catch {
       toaster.create({
         id: 'genus-checklist-storage',
@@ -36,25 +43,24 @@ export function useGenusProgress() {
         description: 'Your progress will only last for this session.',
       })
     }
-  }, [completedLines])
+  }, [selections])
 
-  function setLineCompleted(key: string, isCompleted: boolean) {
-    setCompletedLines((previous) => {
+  function toggleStat(key: string, stat: GenusStat) {
+    setSelections((previous) => {
       const next = { ...previous }
-      if (isCompleted) next[key] = true
-      else delete next[key]
+      if (previous[key] === stat) delete next[key]
+      else next[key] = stat
       return next
     })
   }
 
-  const completedCount = GENUS_LINE_KEYS.filter((key) => completedLines[key]).length
+  const completedCount = Object.keys(selections).length
   const boardCounts = Object.fromEntries(
     GENUS_BOARDS.map((board) => [
       board.id,
-      GENUS_ROWS.filter((row) => row.lines.some((line) => line.boardId === board.id && completedLines[line.key]))
-        .length,
+      GENUS_ROWS.filter((row) => row.lines.some((line) => line.boardId === board.id && selections[line.key])).length,
     ]),
   )
 
-  return { boardCounts, completedCount, completedLines, setLineCompleted }
+  return { boardCounts, completedCount, selections, toggleStat }
 }

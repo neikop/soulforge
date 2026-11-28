@@ -19,7 +19,6 @@ export type GearSlot = {
   lines: StatGroups
   matrix: { isUnique: boolean; tier: MatrixTier | null }[]
   note: string
-  search: string
 }
 
 export type BraceletEntry = {
