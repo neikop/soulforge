@@ -17,7 +17,7 @@ export type StatGroups =
   [StatLine[], StatLine[], StatLine[], StatLine[], StatLine[]] | [StatLine[], StatLine[], StatLine[], StatLine[]]
 
 export type GearSlot = {
-  bonusGroup?: { label: string; lines: PillLine[] }
+  bonusGroup?: { label: string; rows: PillLine[][] }
   id: string
   label: string
   lines: [] | StatGroups

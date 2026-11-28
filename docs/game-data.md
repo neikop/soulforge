@@ -34,7 +34,7 @@ are authoritative for current values; this document records their contract and e
   keys. Pills can wrap within their row on narrow screens.
 - `Unique` marks an exclusive stat line using the warning color. Recommended Ring active-skill lines do not receive
   that label because active-skill upgrades can also appear on weapons.
-- Belt and Amulet have empty Gear List pools. Both Ludra bracelet slots share their Gear List checkmarks with the Bracelet tab. Each slot tracks its own eight eligible deities.
+- Belt and Amulet have empty Gear List pools. Both Ludra bracelet slots share their Gear List checkmarks with the Bracelet tab. Each slot tracks its eight eligible deities in separate S+, S and A rows.
 - Each stat appears once per item. Ring 1/2 and Earring 1/2 have separate selection keys and independent checkmarks.
 - Active and passive skill pills use teal. The percentage beside a skill uses the base-chance rarity scale.
 - Attack groups use a warm orange background accent and crosshair icon. Defense groups use blue and a shield.

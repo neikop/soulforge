@@ -10,7 +10,7 @@ function skillGroup(slotId: string, label: string, skills: string[]) {
     label,
     tone: 'skill',
   }))
-  return { label, lines }
+  return { label, rows: [lines] }
 }
 
 function accessoryLines(slotId: string, speedStat?: 'Combat Speed %' | 'Move Speed %'): StatGroups {
@@ -34,15 +34,10 @@ function accessoryLines(slotId: string, speedStat?: 'Combat Speed %' | 'Move Spe
   ]
 }
 
-const LUDRA_DEITIES = [
-  ['Destruction · Zikel', 'top'],
-  ['Wisdom · Lumiel', 'top'],
-  ['Illusion · Kaisinel', 'top'],
-  ['Justice · Nezekan', 's'],
-  ['Freedom · Vaizel', 's'],
-  ['Death · Triniel', 's'],
-  ['Destiny · Marchutan', 'a'],
-  ['Life · Yustiel', 'a'],
+const LUDRA_DEITY_TIERS = [
+  { tone: 'top', labels: ['Destruction · Zikel', 'Wisdom · Lumiel', 'Illusion · Kaisinel'] },
+  { tone: 's', labels: ['Justice · Nezekan', 'Freedom · Vaizel', 'Death · Triniel'] },
+  { tone: 'a', labels: ['Destiny · Marchutan', 'Life · Yustiel'] },
 ] as const
 
 export const LUDRA_BRACELETS = [1, 2].map<GearSlot>((number) => {
@@ -54,13 +49,15 @@ export const LUDRA_BRACELETS = [1, 2].map<GearSlot>((number) => {
     lines: [],
     bonusGroup: {
       label: 'Deities · Roll 7–15',
-      lines: LUDRA_DEITIES.map<PillLine>(([label, tone]) => ({
-        label,
-        tone,
-        key: `${id}|${label}`,
-        baseChance: 12.5,
-        isUnique: false,
-      })),
+      rows: LUDRA_DEITY_TIERS.map(({ labels, tone }) =>
+        labels.map<PillLine>((label) => ({
+          label,
+          tone,
+          key: `${id}|${label}`,
+          baseChance: 12.5,
+          isUnique: false,
+        })),
+      ),
     },
   }
 })
@@ -673,6 +670,8 @@ export const GEAR_SLOTS: GearSlot[] = [
 
 export const TRACKED_KEYS = [
   ...new Set(
-    GEAR_SLOTS.flatMap((slot) => [...slot.lines.flat(), ...(slot.bonusGroup?.lines ?? [])].map((line) => line.key)),
+    GEAR_SLOTS.flatMap((slot) =>
+      [...slot.lines.flat(), ...(slot.bonusGroup?.rows.flat() ?? [])].map((line) => line.key),
+    ),
   ),
 ]

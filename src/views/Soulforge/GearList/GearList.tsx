@@ -68,9 +68,11 @@ export function GearList({ label, slots, ownedLines, onToggle }: GearListProps) 
                 <Text color="fg.muted" textStyle="actionCompact">
                   {slot.bonusGroup.label}
                 </Text>
-                <Flex flexWrap="wrap" gap={1.5}>
-                  {slot.bonusGroup.lines.map(renderPill)}
-                </Flex>
+                {slot.bonusGroup.rows.map((row) => (
+                  <Flex flexWrap="wrap" gap={1.5} key={row[0]?.key}>
+                    {row.map(renderPill)}
+                  </Flex>
+                ))}
               </Stack>
             )}
           </Box>
