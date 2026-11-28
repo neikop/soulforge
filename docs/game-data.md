@@ -176,6 +176,7 @@ Gear List headers use representative AION 2 item icons from the equipment table 
 Pool data was reviewed on 2026-10-31 using [Aion2.gg Soul Binding](https://aion2.gg/tools/soul-imprint) and its slot Range
 tables, which identified EU/NA client 2.0.9.0 and an extraction date of 2026-10-28.
 
+- The Gladiator Gear List places Might before Precision directly below offensive percentage priorities on Greatsword, Guard, Earrings, Necklace and Rings. The Asian [stat-line table](https://aion2maps.com/guides/stat-lines/) gives 4.8% and 5.6% per line on weapons and Guard, respectively, and 1.6% each on those accessories.
 - Seven armor slots each had seven percentage lines; Weapons/Guard had five; Necklace/Earrings had one;
   Ring/Bracelet had none. Belt/Amulet stayed blank according to the chosen presentation.
 - Accessory references: [Earrings](https://aion2.gg/tools/soul-imprint/earring),

@@ -2,6 +2,8 @@ type StatChances = Readonly<Partial<Record<string, number>>>
 
 const weapon: StatChances = {
   'Overhead Slam +1': 1.666,
+  Might: 4.8,
+  Precision: 5.6,
   'Weapon Damage Boost %': 3.2,
   'Combat Speed %': 3.2,
   'Status Effect Chance %': 3.2,

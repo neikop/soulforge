@@ -22,6 +22,7 @@ export type GearSlot = {
   label: string
   lines: [] | StatGroups
   note: string
+  progressTarget?: number
 }
 
 export type OwnedLines = Record<string, boolean>

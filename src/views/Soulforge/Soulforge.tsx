@@ -3,7 +3,7 @@ import { PageHeader } from 'components/layouts'
 
 import type { TabId } from './types'
 
-import { GEAR_SLOTS, LUDRA_BRACELETS, TRACKED_KEYS } from './data'
+import { GEAR_SLOTS, LUDRA_BRACELETS } from './data'
 import { GearList } from './GearList'
 import { isTabId } from './progress'
 import { useProgress } from './useProgress'
@@ -15,15 +15,10 @@ const TABS: { id: TabId; label: string }[] = [
 
 export default function Soulforge() {
   const { activeTab, ownedLines, setActiveTab, toggleOwned } = useProgress()
-  const completedCount = TRACKED_KEYS.filter((key) => ownedLines[key]).length
 
   return (
     <Stack gap={4}>
-      <PageHeader
-        context="Gladiator · PvE DPS"
-        progress={{ label: 'owned', total: TRACKED_KEYS.length, value: completedCount }}
-        title="Soul Binding"
-      />
+      <PageHeader context="Gladiator · PvE DPS" title="Soul Binding" />
 
       <Tabs.Root
         colorPalette="primary"

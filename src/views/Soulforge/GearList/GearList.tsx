@@ -3,6 +3,7 @@ import { Box, Center, Flex, Heading, Image, SimpleGrid, Stack, Text } from '@cha
 import type { GearSlot, OwnedLines, PillLine } from '../types'
 
 import { BASE_CHANCES } from '../baseChances'
+import { slotLines } from '../data'
 import { StatPill } from '../StatPill'
 import { GearStatGrid } from './GearStatGrid'
 
@@ -17,6 +18,8 @@ export function GearList({ label, slots, ownedLines, onToggle }: GearListProps) 
   return (
     <SimpleGrid aria-label={label} columns={{ base: 1, lg: 2 }} gap={4} id="gearList">
       {slots.map((slot) => {
+        const target = slot.progressTarget ?? 5
+        const count = Math.min(target, slotLines(slot).filter((line) => ownedLines[line.key]).length)
         function renderPill(line: PillLine) {
           return (
             <StatPill
@@ -61,6 +64,32 @@ export function GearList({ label, slots, ownedLines, onToggle }: GearListProps) 
                   </Text>
                 )}
               </Box>
+              <Stack
+                align="end"
+                aria-label={`${slot.label} progress`}
+                aria-valuemax={target}
+                aria-valuemin={0}
+                aria-valuenow={count}
+                flexShrink={0}
+                gap={1}
+                ms="auto"
+                role="progressbar"
+              >
+                <Text color={count ? 'success.fg' : 'fg.muted'} textStyle="titleCompact">
+                  {count}/{target}
+                </Text>
+                <Flex aria-hidden="true" gap={1}>
+                  {Array.from({ length: target }, (_, i) => (
+                    <Box
+                      bg={i < count ? 'success.fg' : 'border.default'}
+                      borderRadius="full"
+                      h={2}
+                      key={i}
+                      w={{ base: 4, md: 6 }}
+                    />
+                  ))}
+                </Flex>
+              </Stack>
             </Flex>
             {slot.lines.length !== 0 && <GearStatGrid lines={slot.lines} renderPill={renderPill} />}
             {slot.bonusGroup && (

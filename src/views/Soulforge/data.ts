@@ -13,6 +13,16 @@ function skillGroup(slotId: string, label: string, skills: string[]) {
   return { label, rows: [lines] }
 }
 
+function mightAndPrecision(slotId: string): StatLine[] {
+  return ['Might', 'Precision'].map((label) => ({
+    category: 'attack',
+    isUnique: false,
+    key: `${slotId}|${label}`,
+    label,
+    tone: 'aplus',
+  }))
+}
+
 function accessoryLines(slotId: string, speedStat?: 'Combat Speed %' | 'Move Speed %'): StatGroups {
   const flatLines = (stats: string[], category: StatLine['category'], tone: StatLine['tone'] = 'a'): StatLine[] =>
     stats.map((stat) => ({
@@ -25,7 +35,7 @@ function accessoryLines(slotId: string, speedStat?: 'Combat Speed %' | 'Move Spe
   return [
     [],
     [...(speedStat ? flatLines([speedStat], 'attack', 's') : []), ...flatLines(['Evasion', 'Block'], 'defense')],
-    [...flatLines(['Might', 'Precision'], 'attack', 'aplus'), ...flatLines(['Defense', 'HP', 'MP'], 'defense')],
+    [...mightAndPrecision(slotId), ...flatLines(['Defense', 'HP', 'MP'], 'defense')],
     [
       ...flatLines(['Attack', 'Critical Hit', 'Accuracy'], 'attack'),
       ...flatLines(['Natural HP Regen', 'Natural MP Regen'], 'defense'),
@@ -45,6 +55,7 @@ export const LUDRA_BRACELETS = [1, 2].map<GearSlot>((number) => {
   return {
     id,
     label: `Bracelet ${number}`,
+    progressTarget: 4,
     note: "Ludra's Bracelet · iLv 86 · 4 lines",
     lines: [],
     bonusGroup: {
@@ -101,7 +112,7 @@ export const GEAR_SLOTS: GearSlot[] = [
           category: 'attack',
         },
       ],
-      [],
+      mightAndPrecision('greatsword'),
       [
         {
           label: 'Status Effect Chance %',
@@ -151,7 +162,7 @@ export const GEAR_SLOTS: GearSlot[] = [
           category: 'attack',
         },
       ],
-      [],
+      mightAndPrecision('guard'),
       [
         {
           label: 'Status Effect Chance %',
@@ -668,10 +679,6 @@ export const GEAR_SLOTS: GearSlot[] = [
   ...LUDRA_BRACELETS,
 ]
 
-export const TRACKED_KEYS = [
-  ...new Set(
-    GEAR_SLOTS.flatMap((slot) =>
-      [...slot.lines.flat(), ...(slot.bonusGroup?.rows.flat() ?? [])].map((line) => line.key),
-    ),
-  ),
-]
+export function slotLines(slot: GearSlot): PillLine[] {
+  return [...slot.lines.flat(), ...(slot.bonusGroup?.rows.flat() ?? [])]
+}
