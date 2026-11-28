@@ -1,10 +1,9 @@
-import { Link, Stack, Tabs, Text } from '@chakra-ui/react'
+import { Stack, Tabs } from '@chakra-ui/react'
 import { PageHeader } from 'components/layouts'
 
 import type { TabId } from './types'
 
-import { BraceletList } from './BraceletList'
-import { GEAR_SLOTS } from './data'
+import { GEAR_SLOTS, LUDRA_BRACELETS, TRACKED_KEYS } from './data'
 import { GearList } from './GearList'
 import { isTabId } from './progress'
 import { useProgress } from './useProgress'
@@ -12,10 +11,6 @@ import { useProgress } from './useProgress'
 const TABS: { id: TabId; label: string }[] = [
   { id: 'basic', label: 'Gear List' },
   { id: 'bracelet', label: 'Bracelet' },
-]
-
-const TRACKED_KEYS = [
-  ...new Set(GEAR_SLOTS.flatMap((slot) => [...slot.lines.flat(), ...(slot.skills ?? [])].map((line) => line.key))),
 ]
 
 export default function Soulforge() {
@@ -51,15 +46,12 @@ export default function Soulforge() {
 
         {TABS.map((tab) => (
           <Tabs.Content key={tab.id} p={0} pt={4} value={tab.id}>
-            {tab.id === 'bracelet' && (
-              <Text color="fg.muted" mb={3} textStyle="bodyCompact">
-                Base chance per deity: 12.5% in the{' '}
-                <Link href="https://aion2maps.com/guides/stat-lines/">eight-deity pool</Link> or 10% in the{' '}
-                <Link href="https://gamewith.ai/aion2/en/soul-engrave-simulator/bracelet">ten-deity KR example</Link>.
-              </Text>
-            )}
-            {tab.id === 'basic' && <GearList onToggle={toggleOwned} ownedLines={ownedLines} slots={GEAR_SLOTS} />}
-            {tab.id === 'bracelet' && <BraceletList />}
+            <GearList
+              label={tab.label}
+              onToggle={toggleOwned}
+              ownedLines={ownedLines}
+              slots={tab.id === 'basic' ? GEAR_SLOTS : LUDRA_BRACELETS}
+            />
           </Tabs.Content>
         ))}
       </Tabs.Root>

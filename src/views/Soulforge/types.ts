@@ -1,8 +1,12 @@
 export type StatTone = 'a' | 'aplus' | 'pvp' | 's' | 'skill' | 'top'
 export type TabId = 'basic' | 'bracelet'
 
-export type StatLine = {
+export type StatLine = PillLine & {
   category: 'attack' | 'defense'
+}
+
+export type PillLine = {
+  baseChance?: number
   isUnique: boolean
   key: string
   label: string
@@ -13,17 +17,11 @@ export type StatGroups =
   [StatLine[], StatLine[], StatLine[], StatLine[], StatLine[]] | [StatLine[], StatLine[], StatLine[], StatLine[]]
 
 export type GearSlot = {
+  bonusGroup?: { label: string; lines: PillLine[] }
   id: string
   label: string
-  lines: StatGroups
+  lines: [] | StatGroups
   note: string
-  skills?: StatLine[]
-}
-
-export type BraceletEntry = {
-  label: string
-  rank: string
-  tone: 'core' | 'low' | 'optional'
 }
 
 export type OwnedLines = Record<string, boolean>

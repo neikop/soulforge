@@ -34,7 +34,7 @@ are authoritative for current values; this document records their contract and e
   keys. Pills can wrap within their row on narrow screens.
 - `Unique` marks an exclusive stat line using the warning color. Recommended Ring active-skill lines do not receive
   that label because active-skill upgrades can also appear on weapons.
-- Belt, Amulet and Bracelet have empty Gear List pools. Bracelet recommendations remain available in their own tab.
+- Belt and Amulet have empty Gear List pools. Both Ludra bracelet slots share their Gear List checkmarks with the Bracelet tab. Each slot tracks its own eight eligible deities.
 - Each stat appears once per item. Ring 1/2 and Earring 1/2 have separate selection keys and independent checkmarks.
 - Active and passive skill pills use teal. The percentage beside a skill uses the base-chance rarity scale.
 - Attack groups use a warm orange background accent and crosshair icon. Defense groups use blue and a shield.
@@ -206,8 +206,7 @@ existing lines are excluded. This is a base chance estimate for the reference po
 The Gear List shows base chances per eligible line from
 [Aion 2 Maps, Asian release](https://aion2maps.com/guides/stat-lines/), reviewed 2026-11-28. These percentages describe
 effect selection before excluding existing lines. The in-game Sync panel gives the item-specific odds. Ring skills share
-a 20% pool; individual chances are omitted without a matching per-skill breakdown. The Bracelet tab distinguishes the
-eight-deity pool from the [ten-deity KR example](https://gamewith.ai/aion2/en/soul-engrave-simulator/bracelet).
+a 20% pool; individual chances are omitted without a matching per-skill breakdown. Ludra’s Bracelet grants four distinct rolls from eight equally weighted deities (7–15 each). The displayed 12.5% is the base chance per line. A full binding includes a given deity 50% of the time. See [Ludra’s Bracelet](https://aion2data.com/items/310420003-ludras-bracelet), reviewed 2026-11-28.
 Client build and parity with the current KR and Taiwan releases are unverified.
 
 The planner colors individual base chances by rarity. Gold covers up to 1%, purple up to 2%, cyan up to 4%, and neutral

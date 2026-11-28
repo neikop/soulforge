@@ -1,16 +1,16 @@
-import type { BraceletEntry, GearSlot, StatGroups, StatLine } from './types'
+import type { GearSlot, PillLine, StatGroups, StatLine } from './types'
 
 const PASSIVE_SKILLS = ['Experienced Counterstrike +1', 'Murderous Burst +1', 'Impact Hit +1', 'Attack Preparation +1']
 const RING_SKILLS = ['Overhead Slam +1', 'Rending Blow +1', 'Ruinous Blow +1']
 
-function skillLines(slotId: string, skills: string[]): StatLine[] {
-  return skills.map((label) => ({
-    category: 'attack',
+function skillGroup(slotId: string, label: string, skills: string[]) {
+  const lines = skills.map<PillLine>((label) => ({
     isUnique: false,
     key: `${slotId}|${label}`,
     label,
     tone: 'skill',
   }))
+  return { label, lines }
 }
 
 function accessoryLines(slotId: string, speedStat?: 'Combat Speed %' | 'Move Speed %'): StatGroups {
@@ -34,10 +34,41 @@ function accessoryLines(slotId: string, speedStat?: 'Combat Speed %' | 'Move Spe
   ]
 }
 
+const LUDRA_DEITIES = [
+  ['Destruction · Zikel', 'top'],
+  ['Wisdom · Lumiel', 'top'],
+  ['Illusion · Kaisinel', 'top'],
+  ['Justice · Nezekan', 's'],
+  ['Freedom · Vaizel', 's'],
+  ['Death · Triniel', 's'],
+  ['Destiny · Marchutan', 'a'],
+  ['Life · Yustiel', 'a'],
+] as const
+
+export const LUDRA_BRACELETS = [1, 2].map<GearSlot>((number) => {
+  const id = `bracelet-${number}`
+  return {
+    id,
+    label: `Bracelet ${number}`,
+    note: "Ludra's Bracelet · iLv 86 · 4 lines",
+    lines: [],
+    bonusGroup: {
+      label: 'Deities · Roll 7–15',
+      lines: LUDRA_DEITIES.map<PillLine>(([label, tone]) => ({
+        label,
+        tone,
+        key: `${id}|${label}`,
+        baseChance: 12.5,
+        isUnique: false,
+      })),
+    },
+  }
+})
+
 export const GEAR_SLOTS: GearSlot[] = [
   {
     id: 'greatsword',
-    skills: skillLines('greatsword', ['Overhead Slam +1']),
+    bonusGroup: skillGroup('greatsword', 'Active skill · Target Lv. 16 / 20', ['Overhead Slam +1']),
     label: 'Greatsword',
     note: 'Weapons',
     lines: [
@@ -87,7 +118,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'guard',
-    skills: skillLines('guard', ['Overhead Slam +1']),
+    bonusGroup: skillGroup('guard', 'Active skill · Target Lv. 16 / 20', ['Overhead Slam +1']),
     label: 'Guard',
     note: 'Subhand',
     lines: [
@@ -137,7 +168,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'helmet',
-    skills: skillLines('helmet', PASSIVE_SKILLS),
+    bonusGroup: skillGroup('helmet', 'Passive skills', PASSIVE_SKILLS),
     label: 'Helmet',
     note: 'Helm',
     lines: [
@@ -202,7 +233,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'pauldrons',
-    skills: skillLines('pauldrons', PASSIVE_SKILLS),
+    bonusGroup: skillGroup('pauldrons', 'Passive skills', PASSIVE_SKILLS),
     label: 'Pauldrons',
     note: 'Shoulder',
     lines: [
@@ -267,7 +298,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'chest',
-    skills: skillLines('chest', PASSIVE_SKILLS),
+    bonusGroup: skillGroup('chest', 'Passive skills', PASSIVE_SKILLS),
     label: 'Chest',
     note: 'Top',
     lines: [
@@ -338,7 +369,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'legs',
-    skills: skillLines('legs', PASSIVE_SKILLS),
+    bonusGroup: skillGroup('legs', 'Passive skills', PASSIVE_SKILLS),
     label: 'Legs',
     note: 'Pants',
     lines: [
@@ -403,7 +434,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'gloves',
-    skills: skillLines('gloves', PASSIVE_SKILLS),
+    bonusGroup: skillGroup('gloves', 'Passive skills', PASSIVE_SKILLS),
     label: 'Gloves',
     note: 'Gloves',
     lines: [
@@ -468,7 +499,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'cloak',
-    skills: skillLines('cloak', PASSIVE_SKILLS),
+    bonusGroup: skillGroup('cloak', 'Passive skills', PASSIVE_SKILLS),
     label: 'Cloak',
     note: 'Cape',
     lines: [
@@ -533,7 +564,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'shoes',
-    skills: skillLines('shoes', PASSIVE_SKILLS),
+    bonusGroup: skillGroup('shoes', 'Passive skills', PASSIVE_SKILLS),
     label: 'Shoes',
     note: 'Boots',
     lines: [
@@ -601,21 +632,21 @@ export const GEAR_SLOTS: GearSlot[] = [
     label: 'Earring 1',
     note: 'Accessory',
     lines: accessoryLines('earring-1', 'Move Speed %'),
-    skills: skillLines('earring-1', PASSIVE_SKILLS),
+    bonusGroup: skillGroup('earring-1', 'Passive skills', PASSIVE_SKILLS),
   },
   {
     id: 'earring-2',
     label: 'Earring 2',
     note: 'Accessory',
     lines: accessoryLines('earring-2', 'Move Speed %'),
-    skills: skillLines('earring-2', PASSIVE_SKILLS),
+    bonusGroup: skillGroup('earring-2', 'Passive skills', PASSIVE_SKILLS),
   },
   {
     id: 'necklace',
     label: 'Necklace',
     note: 'Accessory',
     lines: accessoryLines('necklace', 'Combat Speed %'),
-    skills: skillLines('necklace', PASSIVE_SKILLS),
+    bonusGroup: skillGroup('necklace', 'Passive skills', PASSIVE_SKILLS),
   },
   {
     id: 'amulet',
@@ -628,72 +659,20 @@ export const GEAR_SLOTS: GearSlot[] = [
     label: 'Ring 1',
     note: 'Accessory · 20% for any class skill',
     lines: accessoryLines('ring-1'),
-    skills: skillLines('ring-1', RING_SKILLS),
+    bonusGroup: skillGroup('ring-1', 'Active skills', RING_SKILLS),
   },
   {
     id: 'ring-2',
     label: 'Ring 2',
     note: 'Accessory · 20% for any class skill',
     lines: accessoryLines('ring-2'),
-    skills: skillLines('ring-2', RING_SKILLS),
+    bonusGroup: skillGroup('ring-2', 'Active skills', RING_SKILLS),
   },
-  {
-    id: 'bracelet',
-    label: 'Bracelet',
-    note: 'iLv 86 · 4 lines',
-    lines: [[], [], [], []],
-  },
+  ...LUDRA_BRACELETS,
 ]
 
-export const BRACELET_ENTRIES: BraceletEntry[] = [
-  {
-    tone: 'core',
-    label: 'Destruction · Zikel',
-    rank: 'S+',
-  },
-  {
-    tone: 'core',
-    label: 'Wisdom · Lumiel',
-    rank: 'S+',
-  },
-  {
-    tone: 'core',
-    label: 'Illusion · Kaisinel',
-    rank: 'S+',
-  },
-  {
-    tone: 'core',
-    label: 'Time · Siel',
-    rank: 'S+',
-  },
-  {
-    tone: 'optional',
-    label: 'Justice · Nezekan',
-    rank: 'S · Spare slots / Heroic / Legendary Stone',
-  },
-  {
-    tone: 'optional',
-    label: 'Freedom · Vaizel',
-    rank: 'S · Conditional on Heroic Bracelet',
-  },
-  {
-    tone: 'optional',
-    label: 'Death · Triniel',
-    rank: 'S · Conditional on Heroic Bracelet',
-  },
-  {
-    tone: 'low',
-    label: 'Destiny · Marchutan',
-    rank: 'Low DPS priority',
-  },
-  {
-    tone: 'low',
-    label: 'Life · Yustiel',
-    rank: 'Low DPS priority',
-  },
-  {
-    tone: 'low',
-    label: 'Space · Israphel',
-    rank: 'Low DPS priority',
-  },
+export const TRACKED_KEYS = [
+  ...new Set(
+    GEAR_SLOTS.flatMap((slot) => [...slot.lines.flat(), ...(slot.bonusGroup?.lines ?? [])].map((line) => line.key)),
+  ),
 ]

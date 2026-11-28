@@ -66,7 +66,7 @@ const passiveAccessory = {
 }
 const earring = { ...passiveAccessory, 'Move Speed %': 1.6 }
 
-// Look up only available lines from the matrix or gear list. A gear family shares weights across its eligible slots.
+// Look up only available lines from the gear list. A gear family shares weights across its eligible slots.
 export const BASE_CHANCES: Readonly<Partial<Record<string, StatChances>>> = {
   greatsword: weapon,
   guard: weapon,

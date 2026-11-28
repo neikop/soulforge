@@ -7,7 +7,7 @@ const RARITY_BANDS = [
   { max: Infinity, label: 'Common', fg: 'fg.muted', bg: 'bg.subtle' },
 ] as const
 
-export function SyncChance({ chance }: { chance: number }) {
+export function SyncChance({ chance, formatted }: { chance: number; formatted: string }) {
   const band = RARITY_BANDS.find(({ max }) => chance <= max) ?? RARITY_BANDS[3]
   return (
     <Box
@@ -18,9 +18,9 @@ export function SyncChance({ chance }: { chance: number }) {
       display="inline-block"
       px={1}
       textStyle="matrixHeader"
-      title={`${band.label} · ${chance}% base chance per line`}
+      title={`${band.label} · ${formatted} base chance per line`}
     >
-      {chance}%
+      {formatted}
     </Box>
   )
 }
