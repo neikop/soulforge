@@ -25,15 +25,20 @@ are authoritative for current values; this document records their contract and e
 - The DPS Matrix has 17 gear slots and 11 stat columns. Unavailable ratings render as blank cells.
 - Gear List uses one card per item, with two cards per row on desktop and one on narrow screens. Each card separates
   Attack and Defense; empty cards retain those columns and a minimum empty row of 24px.
-- Armor, weapons and Guard show percentage lines. Earrings, Necklace and Rings also show their flat stat pools at tier A.
+- Armor, weapons and Guard show percentage lines. Earrings, Necklace and Rings group their flat attack stats into two
+  rows. Tier A+ lists Might then Precision. Tier A lists Attack, Critical Hit and Accuracy in that order.
 - Earring Move Speed % and Necklace Combat Speed % are tier S. Ring 1 and Ring 2 each include the recommended active
   skills Overhead Slam +1, Rending Blow +1 and Ruinous Blow +1 in the S+ attack group.
-- The four display groups are S+, attack, defense and PVP. Group placement and an individual line's tier are separate
-  concepts; flat accessory lines remain tier A even when grouped under attack, defense or PVP.
+- Earrings, Necklace and Rings use a separate tier A row for flat stats. Defensive flat stats and flat stats in the PVP
+  group retain the tier A color. The four Defense rows list Evasion and Block, then Defense, HP and MP, then Natural HP
+  Regen and Natural MP Regen, and finally Critical Hit Resist and Flight Power. The Regen labels use the original storage
+  keys. Pills can wrap within their row on narrow screens.
 - `Unique` marks an exclusive stat line using the warning color. Recommended Ring active-skill lines do not receive
   that label because active-skill upgrades can also appear on weapons.
 - Belt, Amulet and Bracelet have empty Gear List pools. Bracelet recommendations remain available in their own tab.
 - Each stat appears once per item. Ring 1/2 and Earring 1/2 have separate selection keys and independent checkmarks.
+- Gear List orders the available attack lines by planner priority: Damage Boost, Combat Speed, Weapon Damage Boost,
+  Double Chance, Perfect Chance, then Attack Increase.
 
 ## Genus Insight display contract
 
@@ -175,6 +180,16 @@ and the Gladiator +1 pool on [Abyssal Ring](https://aion2data.com/items/31033009
 skills follow the [Gladiator guide](https://aion2-meta.com/guides/gladiator/); they are not the complete Ring skill pool.
 
 ### Tier interpretation
+
+The DPS Matrix and Gear List show base chances per eligible line from
+[Aion 2 Maps, Asian release](https://aion2maps.com/guides/stat-lines/), reviewed 2026-11-28. These percentages describe
+effect selection before excluding existing lines. The in-game Sync panel gives the item-specific odds. Ring skills share
+a 20% pool; individual chances are omitted without a matching per-skill breakdown. The Bracelet tab distinguishes the
+eight-deity pool from the [ten-deity KR example](https://gamewith.ai/aion2/en/soul-engrave-simulator/bracelet).
+Client build and parity with the current KR and Taiwan releases are unverified.
+
+The planner colors individual base chances by rarity. Gold covers up to 1%, purple up to 2%, cyan up to 4%, and neutral
+gray covers higher chances. These display bands are independent of the stat's DPS priority.
 
 S+/S/A+/A grouping is a planner preference rather than a tier certified by the sources. PVP grouping includes Status
 Effect Chance/Resist, Endurance Penetration, Perfect Resist, Double Resist, Multi-hit Resist and Weapon Damage Tolerance;

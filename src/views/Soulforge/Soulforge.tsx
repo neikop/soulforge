@@ -1,4 +1,4 @@
-import { Button, Flex, HStack, Icon, Input, InputGroup, Stack, Tabs, Text } from '@chakra-ui/react'
+import { Button, Flex, HStack, Icon, Input, InputGroup, Link, Stack, Tabs, Text } from '@chakra-ui/react'
 import { PageHeader } from 'components/layouts'
 import { useState } from 'react'
 import { FiSearch, FiSliders } from 'react-icons/fi'
@@ -96,6 +96,24 @@ export default function Soulforge() {
               </Stack>
             ) : (
               <>
+                <Text color="fg.muted" mb={3} textStyle="bodyCompact">
+                  {tab.id === 'bracelet' ? (
+                    <>
+                      Base chance per deity: 12.5% in the{' '}
+                      <Link href="https://aion2maps.com/guides/stat-lines/">eight-deity pool</Link> or 10% in the{' '}
+                      <Link href="https://gamewith.ai/aion2/en/soul-engrave-simulator/bracelet">
+                        ten-deity KR example
+                      </Link>
+                      .
+                    </>
+                  ) : (
+                    <>
+                      Percentages show the{' '}
+                      <Link href="https://aion2maps.com/guides/stat-lines/">Asia base chance per line</Link>. Check Sync
+                      in game for odds with your item's current lines.
+                    </>
+                  )}
+                </Text>
                 {tab.id === 'dps' && <DpsMatrix slots={slots} />}
                 {tab.id === 'basic' && <GearList onToggle={toggleOwned} ownedLines={ownedLines} slots={slots} />}
                 {tab.id === 'bracelet' && <BraceletList />}

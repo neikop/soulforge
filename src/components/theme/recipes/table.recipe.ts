@@ -126,8 +126,8 @@ export const tableRecipe = defineSlotRecipe({
           py: 3,
           textStyle: 'actionCompact',
           textTransform: 'none',
-          '&:first-of-type': { bg: 'bg.elevated', left: 0, position: 'sticky', zIndex: 1 },
-          '&:last-of-type': { borderInlineEndWidth: 0 },
+          '&:first-child': { bg: 'bg.elevated', left: 0, position: 'sticky', zIndex: 1 },
+          '&:last-child': { borderInlineEndWidth: 0 },
         },
         cell: {
           ...matrixToneStyles,
@@ -135,8 +135,8 @@ export const tableRecipe = defineSlotRecipe({
           borderInlineEndWidth: '1px',
           px: 3,
           py: 3,
-          '&:first-of-type': { bg: 'bg.elevated', left: 0, position: 'sticky', zIndex: 1 },
-          '&:last-of-type': { borderInlineEndWidth: 0 },
+          '&:first-child': { bg: 'bg.elevated', left: 0, position: 'sticky', zIndex: 1 },
+          '&:last-child': { borderInlineEndWidth: 0 },
           '&[data-tone]': { bg: 'var(--tier-surface)', color: 'var(--tier-fg)' },
         },
         row: {

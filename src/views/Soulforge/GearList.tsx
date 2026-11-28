@@ -2,14 +2,11 @@ import { Box, Flex, Heading, SimpleGrid, Text } from '@chakra-ui/react'
 
 import type { GearSlot, OwnedLines } from './types'
 
+import { BASE_CHANCES } from './baseChances'
 import { StatPill } from './StatPill'
 
-const STAT_GROUPS = [
-  { index: 0, tier: 'S+' },
-  { index: 1, tier: 'S' },
-  { index: 2, tier: 'A+' },
-  { index: 3, tier: 'PVP' },
-] as const
+const STAT_TIERS = ['S+', 'S', 'A+', 'PVP'] as const
+const ACCESSORY_TIERS = ['S+', 'S', 'A+', 'A', 'PVP'] as const
 
 const STAT_COLUMNS = [
   { category: 'attack', label: 'Attack' },
@@ -60,35 +57,46 @@ export function GearList({ slots, ownedLines, onToggle }: GearListProps) {
                 {column.label}
               </Text>
             ))}
-            {(slot.lines.some((group) => group.length) ? STAT_GROUPS : STAT_GROUPS.slice(0, 1)).flatMap(
-              ({ tier, index }) =>
-                STAT_COLUMNS.map((column) => (
-                  <Flex
-                    align="start"
-                    alignContent="start"
-                    aria-label={`${column.label} · ${tier}`}
-                    data-category={column.category}
-                    data-tier={tier}
-                    flexWrap="wrap"
-                    gap={1.5}
-                    key={`${tier}-${column.category}`}
-                    minH={6}
-                    minW={0}
-                  >
-                    {slot.lines[index]
-                      .filter((line) => line.category === column.category)
-                      .map((line) => (
-                        <StatPill
-                          isOwned={ownedLines[line.key] === true}
-                          key={line.key}
-                          line={line}
-                          onToggle={onToggle}
-                          slot={slot.label}
-                        />
-                      ))}
-                  </Flex>
-                )),
-            )}
+            {slot.lines.flatMap((group, index) => {
+              if (
+                !group.length &&
+                (slot.lines.length === ACCESSORY_TIERS.length ||
+                  (index > 0 && !slot.lines.some((lines) => lines.length)))
+              )
+                return []
+              const tier = (slot.lines.length === 5 ? ACCESSORY_TIERS : STAT_TIERS)[index]
+              return STAT_COLUMNS.map((column) => (
+                <Flex
+                  align="start"
+                  alignContent="start"
+                  aria-label={
+                    slot.lines.length === ACCESSORY_TIERS.length && column.category === 'defense' && index > 0
+                      ? `Defense · Group ${index}`
+                      : `${column.label} · ${tier}`
+                  }
+                  data-category={column.category}
+                  data-tier={tier}
+                  flexWrap="wrap"
+                  gap={1.5}
+                  key={`${tier}-${column.category}`}
+                  minH={6}
+                  minW={0}
+                >
+                  {group
+                    .filter((line) => line.category === column.category)
+                    .map((line) => (
+                      <StatPill
+                        baseChance={BASE_CHANCES[slot.id]?.[line.label]}
+                        isOwned={ownedLines[line.key] === true}
+                        key={line.key}
+                        line={line}
+                        onToggle={onToggle}
+                        slot={slot.label}
+                      />
+                    ))}
+                </Flex>
+              ))
+            })}
           </SimpleGrid>
         </Box>
       ))}

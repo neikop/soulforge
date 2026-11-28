@@ -15,29 +15,23 @@ export const MATRIX_COLUMNS = [
 ] as const
 
 function accessoryLines(slotId: string, speedStat?: 'Combat Speed %' | 'Move Speed %'): StatGroups {
-  const flatLines = (stats: string[], category: StatLine['category']): StatLine[] =>
+  const flatLines = (stats: string[], category: StatLine['category'], tone: StatLine['tone'] = 'a'): StatLine[] =>
     stats.map((stat) => ({
       category,
       isUnique: false,
       key: `${slotId}|${stat}`,
-      label: stat.replace(/\bRegen$/, 'Regeneration'),
-      tone: 'a',
+      label: stat,
+      tone,
     }))
-  const attack = flatLines(['Attack', 'Accuracy', 'Critical Hit', 'Might', 'Precision'], 'attack')
-  if (speedStat) {
-    attack.unshift({
-      category: 'attack',
-      isUnique: false,
-      key: `${slotId}|${speedStat}`,
-      label: speedStat,
-      tone: 's',
-    })
-  }
   return [
     [],
-    attack,
-    flatLines(['Defense', 'Block', 'HP', 'MP', 'Natural HP Regen', 'Natural MP Regen', 'Flight Power'], 'defense'),
-    [...flatLines(['Intelligence'], 'attack'), ...flatLines(['Critical Hit Resist', 'Evasion'], 'defense')],
+    [...(speedStat ? flatLines([speedStat], 'attack', 's') : []), ...flatLines(['Evasion', 'Block'], 'defense')],
+    [...flatLines(['Might', 'Precision'], 'attack', 'aplus'), ...flatLines(['Defense', 'HP', 'MP'], 'defense')],
+    [
+      ...flatLines(['Attack', 'Critical Hit', 'Accuracy'], 'attack'),
+      ...flatLines(['Natural HP Regen', 'Natural MP Regen'], 'defense'),
+    ],
+    [...flatLines(['Intelligence'], 'attack'), ...flatLines(['Critical Hit Resist', 'Flight Power'], 'defense')],
   ]
 }
 
@@ -108,8 +102,8 @@ export const GEAR_SLOTS: GearSlot[] = [
     lines: [
       [
         {
-          label: 'Weapon Damage Boost %',
-          key: 'greatsword|Weapon Damage Boost %',
+          label: 'Damage Boost %',
+          key: 'greatsword|Damage Boost %',
           tone: 'top',
           isUnique: false,
           category: 'attack',
@@ -122,8 +116,8 @@ export const GEAR_SLOTS: GearSlot[] = [
           category: 'attack',
         },
         {
-          label: 'Damage Boost %',
-          key: 'greatsword|Damage Boost %',
+          label: 'Weapon Damage Boost %',
+          key: 'greatsword|Weapon Damage Boost %',
           tone: 'top',
           isUnique: false,
           category: 'attack',
@@ -204,8 +198,8 @@ export const GEAR_SLOTS: GearSlot[] = [
     lines: [
       [
         {
-          label: 'Weapon Damage Boost %',
-          key: 'guard|Weapon Damage Boost %',
+          label: 'Damage Boost %',
+          key: 'guard|Damage Boost %',
           tone: 'top',
           isUnique: false,
           category: 'attack',
@@ -218,8 +212,8 @@ export const GEAR_SLOTS: GearSlot[] = [
           category: 'attack',
         },
         {
-          label: 'Damage Boost %',
-          key: 'guard|Damage Boost %',
+          label: 'Weapon Damage Boost %',
+          key: 'guard|Weapon Damage Boost %',
           tone: 'top',
           isUnique: false,
           category: 'attack',
@@ -695,15 +689,15 @@ export const GEAR_SLOTS: GearSlot[] = [
       ],
       [
         {
-          label: 'Attack Increase %',
-          key: 'legs|Attack Increase %',
+          label: 'Perfect Chance %',
+          key: 'legs|Perfect Chance %',
           tone: 's',
           isUnique: false,
           category: 'attack',
         },
         {
-          label: 'Perfect Chance %',
-          key: 'legs|Perfect Chance %',
+          label: 'Attack Increase %',
+          key: 'legs|Attack Increase %',
           tone: 's',
           isUnique: false,
           category: 'attack',
@@ -1291,7 +1285,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   {
     id: 'ring-1',
     label: 'Ring 1',
-    note: 'Accessory',
+    note: 'Accessory · 20% for any class skill',
     search: 'rings ring ring 1',
     matrix: [
       {
@@ -1344,7 +1338,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   {
     id: 'ring-2',
     label: 'Ring 2',
-    note: 'Accessory',
+    note: 'Accessory · 20% for any class skill',
     search: 'rings ring ring 2',
     matrix: [
       {

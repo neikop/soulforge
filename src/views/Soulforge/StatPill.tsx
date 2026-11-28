@@ -1,19 +1,23 @@
-import { Box, Button, Icon } from '@chakra-ui/react'
+import { Box, Button } from '@chakra-ui/react'
 import { FiCheck } from 'react-icons/fi'
 
 import type { StatLine } from './types'
 
+import { SyncChance } from './SyncChance'
+
 type StatPillProps = {
+  baseChance?: number
   isOwned: boolean
   line: StatLine
   onToggle: (key: string) => void
   slot: string
 }
 
-export function StatPill({ line, slot, isOwned, onToggle }: StatPillProps) {
+export function StatPill({ baseChance, line, slot, isOwned, onToggle }: StatPillProps) {
+  const chanceLabel = baseChance === undefined ? '' : ` · ${baseChance}%`
   return (
     <Button
-      aria-label={`${slot} · ${line.label}${line.isUnique ? ' · Unique' : ''} · ${isOwned ? 'Owned' : 'Not owned'}`}
+      aria-label={`${slot} · ${line.label}${chanceLabel}${line.isUnique ? ' · Unique' : ''} · ${isOwned ? 'Owned' : 'Not owned'}`}
       aria-pressed={isOwned}
       data-owned-key={line.key}
       data-stat={line.label}
@@ -24,13 +28,15 @@ export function StatPill({ line, slot, isOwned, onToggle }: StatPillProps) {
       type="button"
       variant="stat"
     >
-      {line.label}
+      <Box as="span" minW={0}>
+        {line.label} {baseChance !== undefined && <SyncChance chance={baseChance} />}
+      </Box>
       {line.isUnique && (
         <Box as="span" color="warning.fg" flexShrink="0" fontWeight="mid">
           Unique
         </Box>
       )}
-      <Icon aria-hidden="true" as={FiCheck} boxSize={3} flexShrink={0} opacity={isOwned ? 1 : 0} />
+      {isOwned && <FiCheck aria-hidden="true" data-checkmark="" />}
     </Button>
   )
 }

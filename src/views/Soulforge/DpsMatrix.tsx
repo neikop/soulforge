@@ -2,7 +2,9 @@ import { Box, Table, Text } from '@chakra-ui/react'
 
 import type { GearSlot } from './types'
 
+import { BASE_CHANCES } from './baseChances'
 import { MATRIX_COLUMNS } from './data'
+import { SyncChance } from './SyncChance'
 
 const TIER_TONES = { 'S+': 'top', S: 's', 'A+': 'aplus', A: 'a', X: undefined } as const
 
@@ -44,26 +46,35 @@ export function DpsMatrix({ slots }: { slots: GearSlot[] }) {
                   </Text>
                 )}
               </Table.ColumnHeader>
-              {slot.matrix.map((cell, index) => (
-                <Table.Cell
-                  data-tier={cell.tier ?? undefined}
-                  data-tone={cell.tier ? TIER_TONES[cell.tier] : undefined}
-                  key={MATRIX_COLUMNS[index]}
-                  textAlign="center"
-                  verticalAlign="middle"
-                >
-                  {cell.tier !== 'X' && (
-                    <Text as="span" textStyle="matrixTier">
-                      {cell.tier}
-                    </Text>
-                  )}
-                  {cell.isUnique && (
-                    <Text color="matrix.top.fg" textStyle="matrixHeader">
-                      Unique
-                    </Text>
-                  )}
-                </Table.Cell>
-              ))}
+              {slot.matrix.map((cell, index) => {
+                const column = MATRIX_COLUMNS[index]
+                const chance = column && cell.tier && cell.tier !== 'X' ? BASE_CHANCES[slot.id]?.[column] : undefined
+                return (
+                  <Table.Cell
+                    data-tier={cell.tier ?? undefined}
+                    data-tone={cell.tier ? TIER_TONES[cell.tier] : undefined}
+                    key={column}
+                    textAlign="center"
+                    verticalAlign="top"
+                  >
+                    {cell.tier !== 'X' && (
+                      <Text as="span" textStyle="matrixTier">
+                        {cell.tier}
+                      </Text>
+                    )}
+                    {chance !== undefined && (
+                      <Box>
+                        <SyncChance chance={chance} />
+                      </Box>
+                    )}
+                    {cell.isUnique && (
+                      <Text color="matrix.top.fg" textStyle="matrixHeader">
+                        Unique
+                      </Text>
+                    )}
+                  </Table.Cell>
+                )
+              })}
             </Table.Row>
           ))}
         </Table.Body>

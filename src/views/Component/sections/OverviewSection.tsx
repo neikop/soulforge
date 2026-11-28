@@ -82,7 +82,8 @@ export function OverviewSection() {
                   onClick={() => handleToggleStat(tone)}
                   variant="stat"
                 >
-                  {['S+', 'S', 'A+', 'A'][index]} · Stat option {selectedStats[tone] ? '✓' : ''}
+                  {['S+', 'S', 'A+', 'A'][index]} · Stat option
+                  {selectedStats[tone] && <FiCheck aria-hidden="true" data-checkmark="" />}
                 </Button>
               ))}
               <Button
@@ -91,7 +92,8 @@ export function OverviewSection() {
                 onClick={() => handleToggleStat('owned')}
                 variant="stat"
               >
-                Owned stat {selectedStats.owned ? '✓' : ''}
+                Owned stat
+                {selectedStats.owned && <FiCheck aria-hidden="true" data-checkmark="" />}
               </Button>
               <Button data-tone="a" disabled variant="stat">
                 Unavailable stat

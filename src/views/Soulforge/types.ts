@@ -10,7 +10,8 @@ export type StatLine = {
   tone: StatTone
 }
 
-export type StatGroups = [StatLine[], StatLine[], StatLine[], StatLine[]]
+export type StatGroups =
+  [StatLine[], StatLine[], StatLine[], StatLine[], StatLine[]] | [StatLine[], StatLine[], StatLine[], StatLine[]]
 
 export type GearSlot = {
   id: string
