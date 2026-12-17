@@ -88,38 +88,81 @@ export function adjustCardRolls(rolls: ArcanaRolls, card: ArcanaCard, skill: Arc
   return next
 }
 
-export function getCardProgress(card: ArcanaCard, roll: ArcanaRoll) {
-  return card.targets.reduce(
-    (count, { skill, levels }) => ({
-      matched: count.matched + Math.min(roll[skill] ?? 0, levels),
-      target: count.target + levels,
-    }),
-    { matched: 0, target: 0 },
-  )
+export type ArcanaCardProgress = {
+  card: ArcanaCard
+  covered: number
+  matched: number
+  target: number
 }
 
-export function getSkillTotals(rolls: ArcanaRolls) {
-  const totals = new Map<ArcanaSkill, { current: number; skill: ArcanaSkill; target: number }>()
+export function getArcanaProgress(rolls: ArcanaRolls) {
+  const skillTotals = new Map<ArcanaSkill, { current: number; skill: ArcanaSkill; target: number }>()
+  const missing: Partial<Record<ArcanaSkill, ArcanaCardProgress[]>> = {}
+  const extras: { skill: ArcanaSkill; source: ArcanaCardProgress }[] = []
 
-  for (const card of ARCANA_CARDS) {
+  // Reserve exact matches first. Each missing level can be covered once by the same skill on another card.
+  const cards = ARCANA_CARDS.map((card) => {
+    const source: ArcanaCardProgress = { card, matched: 0, target: 0, covered: 0 }
     for (const skill of card.pool) {
       const current = rolls[card.id]?.[skill] ?? 0
-      const target = card.targets.find((option) => option.skill === skill)?.levels ?? 0
-      if (!current && !target) continue
+      const planned = card.targets.find((option) => option.skill === skill)?.levels ?? 0
+      if (!current && !planned) continue
 
-      const previous = totals.get(skill)
-      totals.set(skill, {
-        current: (previous?.current ?? 0) + current,
-        skill,
-        target: (previous?.target ?? 0) + target,
-      })
+      const total = skillTotals.get(skill) ?? { current: 0, skill, target: 0 }
+      total.current += current
+      total.target += planned
+      skillTotals.set(skill, total)
+
+      source.target += planned
+      source.matched += Math.min(current, planned)
+      for (let i = current; i < planned; i++) (missing[skill] ??= []).push(source)
+      for (let i = planned; i < current; i++) extras.push({ source, skill })
+    }
+    return source
+  })
+
+  // Credit the card that rolled the level first. Defer full cards so duplicates don't crowd out useful rolls.
+  const shared = new Map<ArcanaCardProgress, ArcanaCardProgress[]>()
+  const overflow: ArcanaSkill[] = []
+  for (const { source, skill } of extras) {
+    if (source.matched === source.target) {
+      overflow.push(skill)
+      continue
+    }
+    const owner = missing[skill]?.shift()
+    if (!owner) continue
+    source.matched++
+    const owners = shared.get(source) ?? []
+    owners.push(owner)
+    shared.set(source, owners)
+  }
+
+  // A full card can pass credit back to the original target, including through a chain of swaps.
+  for (const skill of overflow) {
+    let owner = missing[skill]?.shift()
+    while (owner) {
+      owner.covered++
+      if (owner.matched < owner.target) {
+        owner.matched++
+        break
+      }
+      owner = shared.get(owner)?.pop()
     }
   }
 
-  return [...totals.values()].sort(
+  const totals = [...skillTotals.values()].sort(
     (first, second) =>
       ARCANA_TIERS[getArcanaTier(first.skill)].rank - ARCANA_TIERS[getArcanaTier(second.skill)].rank ||
       second.target - first.target ||
       ARCANA_SKILLS[first.skill].localeCompare(ARCANA_SKILLS[second.skill]),
   )
+  const progress = totals.reduce(
+    (sum, { current, target }) => ({
+      value: sum.value + Math.min(current, target),
+      total: sum.total + target,
+    }),
+    { value: 0, total: 0 },
+  )
+
+  return { cards, progress, totals }
 }

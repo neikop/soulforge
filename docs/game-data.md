@@ -78,9 +78,12 @@ are authoritative for current values; this document records their contract and e
   chevron expands a bounded, scrollable list of the remaining skills.
 - Skill totals are ordered by tier. The three core actives are S+, passives are S, secondary actives with a +2 target
   are A, and the remaining actives are B. Tiers express this hybrid build's priorities.
-- Skill totals sum current rolls and targets across all cards. Card progress counts only levels matched on that card,
-  capped at the target for each skill. Each card shows its count and one segment per target point. The page header sums
-  matched points across the six cards.
+- Skill totals show all rolled levels. The header sums the smaller of the current and target levels for each skill
+  across all six cards. Excess levels and skills with no target give no extra progress.
+- The Plan column suggests where to roll each skill. Exact matches count first. Remaining useful levels count on
+  the card that rolled them, in card and skill pool order. If that card is full, another card with room gets priority
+  for the same skill. Any remaining credit goes to the card whose planned skill it covers, passing along earlier
+  shared credit if needed. Cards show how many points came from other cards. Their counts sum to the header value.
 
 ## Browser progress
 

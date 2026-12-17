@@ -16,10 +16,10 @@ import { FiChevronDown, FiMinus, FiPlus } from 'react-icons/fi'
 import { GiChaliceDrops, GiCompass, GiRingingBell, GiScales, GiShintoShrineMirror, GiTiedScroll } from 'react-icons/gi'
 
 import type { ArcanaCard, ArcanaCardId, ArcanaRoll, ArcanaSetId, ArcanaSkill } from './data'
+import type { ArcanaCardProgress } from './progress'
 
 import { ArcanaSetSelect } from './ArcanaSetSelect'
 import { ARCANA_SKILLS, ARCANA_TIERS, getArcanaTier, MAX_ARCANA_SKILL_LEVELS, MAX_ARCANA_SKILLS } from './data'
-import { getCardProgress } from './progress'
 
 const SKILL_COLUMNS = 'minmax(0, 1fr) {sizes.14} {sizes.24}'
 const SKILL_LIST_PADDING = { base: 2, sm: 4 }
@@ -34,17 +34,24 @@ const CARD_SYMBOLS = {
 }
 
 type ArcanaCardPanelProps = {
-  card: ArcanaCard
   equippedSet: ArcanaSetId | null
   onAdjust: (card: ArcanaCard, skill: ArcanaSkill, delta: -1 | 1) => void
   onSelectSet: (card: ArcanaCardId, set: ArcanaSetId | null) => void
   position: number
+  progress: ArcanaCardProgress
   roll: ArcanaRoll
 }
 
-export function ArcanaCardPanel({ card, equippedSet, onAdjust, onSelectSet, position, roll }: ArcanaCardPanelProps) {
+export function ArcanaCardPanel({
+  equippedSet,
+  onAdjust,
+  onSelectSet,
+  position,
+  progress,
+  roll,
+}: ArcanaCardPanelProps) {
+  const { card, matched, target, covered } = progress
   const CardSymbol = CARD_SYMBOLS[card.id]
-  const { matched, target } = getCardProgress(card, roll)
   const rankedAlternatives = card.pool
     .filter((skill) => !card.targets.some((option) => option.skill === skill))
     .sort((first, second) => ARCANA_TIERS[getArcanaTier(first)].rank - ARCANA_TIERS[getArcanaTier(second)].rank)
@@ -81,7 +88,7 @@ export function ArcanaCardPanel({ card, equippedSet, onAdjust, onSelectSet, posi
       >
         <Text textStyle="actionCompact">{name}</Text>
         <Text color={targetLevels ? undefined : 'fg.muted'} textAlign="center" textStyle="meta">
-          <VisuallyHidden>Target </VisuallyHidden>
+          <VisuallyHidden>Suggested level </VisuallyHidden>
           {targetLevels ? `+${targetLevels}` : '—'}
         </Text>
         <HStack gap={1} justify="center">
@@ -156,6 +163,11 @@ export function ArcanaCardPanel({ card, equippedSet, onAdjust, onSelectSet, posi
 
       <Box borderBottomWidth="1px" px={SKILL_LIST_PADDING} py={2}>
         <ArcanaSetSelect card={card} equippedSet={equippedSet} onSelectSet={onSelectSet} />
+        {covered > 0 && (
+          <Text color="fg.muted" mt={2} textStyle="bodyCompact">
+            Includes {covered} {covered === 1 ? 'point' : 'points'} from other cards.
+          </Text>
+        )}
       </Box>
 
       <Box px={SKILL_LIST_PADDING} py={3}>
@@ -170,7 +182,7 @@ export function ArcanaCardPanel({ card, equippedSet, onAdjust, onSelectSet, posi
           whiteSpace="nowrap"
         >
           <Text>Skill</Text>
-          <Text textAlign="center">Target</Text>
+          <Text textAlign="center">Plan</Text>
           <Text textAlign="center">Current</Text>
         </Grid>
         <Stack as="ul" gap={1.5} listStyleType="none" p={0}>

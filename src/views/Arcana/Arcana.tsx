@@ -4,7 +4,6 @@ import { PageHeader } from 'components/layouts'
 import { ArcanaCardPanel } from './ArcanaCardPanel'
 import { ArcanaSetBonuses } from './ArcanaSetBonuses'
 import {
-  ARCANA_CARDS,
   ARCANA_SKILLS,
   ARCANA_TIERS,
   getArcanaTier,
@@ -12,19 +11,12 @@ import {
   MAX_ARCANA_SKILL_LEVELS,
   MAX_ARCANA_SKILLS,
 } from './data'
-import { getCardProgress, getSkillTotals } from './progress'
+import { getArcanaProgress } from './progress'
 import { useArcanaProgress } from './useArcanaProgress'
 
 export default function Arcana() {
   const { adjustRoll, equippedSets, rolls, selectSet } = useArcanaProgress()
-  const totals = getSkillTotals(rolls)
-  const progress = ARCANA_CARDS.reduce(
-    (sum, card) => {
-      const { matched, target } = getCardProgress(card, rolls[card.id] ?? {})
-      return { total: sum.total + target, value: sum.value + matched }
-    },
-    { total: 0, value: 0 },
-  )
+  const { cards, progress, totals } = getArcanaProgress(rolls)
 
   return (
     <Stack gap={4}>
@@ -86,22 +78,23 @@ export default function Arcana() {
       <Box aria-labelledby="arcana-card-targets" as="section" css={{ layerStyle: 'panel', borderRadius: 'md' }}>
         <Flex align="baseline" borderBottomWidth="1px" flexWrap="wrap" gap={2} justify="space-between" px={4} py={3}>
           <Heading as="h2" css={{ textStyle: 'title', fontWeight: 'mid' }} id="arcana-card-targets">
-            Card targets
+            Card progress
           </Heading>
           <Text color="fg.muted" textStyle="actionCompact">
-            Up to {MAX_ARCANA_SKILLS} skills per card, +{MAX_ARCANA_SKILL_LEVELS} per skill
+            Any card can contribute to a skill target. Up to {MAX_ARCANA_SKILLS} skills per card, +
+            {MAX_ARCANA_SKILL_LEVELS} per skill.
           </Text>
         </Flex>
         <SimpleGrid alignItems="start" columns={{ base: 1, md: 2, xl: 3 }} gap={4} p={{ base: 2, sm: 4 }}>
-          {ARCANA_CARDS.map((card, index) => (
+          {cards.map((cardProgress, index) => (
             <ArcanaCardPanel
-              card={card}
-              equippedSet={getEquippedArcanaSet(card, equippedSets)}
-              key={card.id}
+              equippedSet={getEquippedArcanaSet(cardProgress.card, equippedSets)}
+              key={cardProgress.card.id}
               onAdjust={adjustRoll}
               onSelectSet={selectSet}
               position={index + 1}
-              roll={rolls[card.id] ?? {}}
+              progress={cardProgress}
+              roll={rolls[cardProgress.card.id] ?? {}}
             />
           ))}
         </SimpleGrid>
