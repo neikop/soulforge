@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { GENUS_ROWS } from '../src/views/GenusInsight/data.ts'
-import { getVisibleGenusSelection, parseGenusSelections } from '../src/views/GenusInsight/progress.ts'
+import { getGenusProgress, getVisibleGenusSelection, parseGenusSelections } from '../src/views/GenusInsight/progress.ts'
 import { GEAR_SLOTS, slotLines } from '../src/views/Soulforge/data.ts'
 import { parseOwnedLines } from '../src/views/Soulforge/progress.ts'
 
@@ -86,6 +86,20 @@ test('correcting Endurance to a percentage preserves ticks and respects an expli
     'ring-1|Attack': true,
   })
   assert.deepEqual(parseOwnedLines(JSON.stringify(owned)), owned)
+})
+
+test('Genus progress preserves sparse slots per board and excludes archived selections after reload', () => {
+  const saved = {
+    'cogni|4': 'Damage Boost',
+    'cogni|7': 'Status Effect Resist',
+    'fera|4': 'PvE Damage Boost',
+    'fera|9': true,
+    'special|4': true,
+  }
+  const { rows, completedCount } = getGenusProgress(parseGenusSelections(JSON.stringify(saved)))
+  const completed = rows.flatMap((row) => row.lines.filter((line) => line.selected).map((line) => line.key))
+  assert.deepEqual(completed, ['cogni|4', 'special|4', 'cogni|7', 'fera|9'])
+  assert.equal(completedCount, 4)
 })
 
 test('Genus progress retains old PvE rolls without applying them to current targets', () => {

@@ -17,6 +17,18 @@ export function getVisibleGenusSelection(stats: readonly GenusStat[], saved: unk
   return stats.find((stat) => stat === saved)
 }
 
+export function getGenusProgress(selections: GenusSelections) {
+  const rows = GENUS_ROWS.map((row) => ({
+    ...row,
+    lines: row.lines.map((line) => ({
+      ...line,
+      selected: getVisibleGenusSelection(line.stats, selections[line.key]),
+    })),
+  }))
+  const completedCount = rows.reduce((count, row) => count + row.lines.filter((line) => line.selected).length, 0)
+  return { completedCount, rows }
+}
+
 export function parseGenusSelections(stored: null | string): GenusSelections {
   const selections: GenusSelections = {}
   if (!stored) return selections

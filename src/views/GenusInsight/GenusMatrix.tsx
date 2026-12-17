@@ -2,18 +2,17 @@ import { Box, Button, Flex, Table, Text, VisuallyHidden } from '@chakra-ui/react
 import { SegmentedProgress } from 'components/ui'
 import { FiCheck } from 'react-icons/fi'
 
-import type { GenusSelections, GenusStat } from './data'
+import type { GenusStat } from './data'
+import type { getGenusProgress } from './progress'
 
-import { GENUS_BOARDS, GENUS_PVP_STATS, GENUS_ROWS, GENUS_TIERS, HEROIC_RANGES } from './data'
-import { getVisibleGenusSelection } from './progress'
+import { GENUS_BOARDS, GENUS_PVP_STATS, GENUS_TIERS, HEROIC_RANGES } from './data'
 
 type GenusMatrixProps = {
-  boardCounts: Record<string, number>
   onToggle: (key: string, stat: GenusStat) => void
-  selections: GenusSelections
+  rows: ReturnType<typeof getGenusProgress>['rows']
 }
 
-export function GenusMatrix({ boardCounts, onToggle, selections }: GenusMatrixProps) {
+export function GenusMatrix({ onToggle, rows }: GenusMatrixProps) {
   return (
     <Box
       aria-label="Genus Insight boards and slots; scroll horizontally to view all five boards"
@@ -35,15 +34,18 @@ export function GenusMatrix({ boardCounts, onToggle, selections }: GenusMatrixPr
                 <SegmentedProgress
                   aria-label={`${board.label} owned slots`}
                   label={<Text textStyle="title">{board.label}</Text>}
-                  total={GENUS_ROWS.length}
-                  value={boardCounts[board.id] ?? 0}
+                  segments={rows.map(({ id, lines, tier }) => ({
+                    label: `Slot ${id} · ${tier}`,
+                    color: `matrix.${GENUS_TIERS[tier].tone}.fg`,
+                    completed: lines.some((line) => line.boardId === board.id && line.selected),
+                  }))}
                 />
               </Table.ColumnHeader>
             ))}
           </Table.Row>
         </Table.Header>
         <Table.Body>
-          {GENUS_ROWS.map((row) => {
+          {rows.map((row) => {
             const statCount = Math.max(...row.lines.map((line) => line.stats.length))
             return (
               <Table.Row gridTemplateRows={`repeat(${statCount}, auto)`} key={row.id}>
@@ -57,7 +59,7 @@ export function GenusMatrix({ boardCounts, onToggle, selections }: GenusMatrixPr
                   </Flex>
                 </Table.ColumnHeader>
                 {row.lines.map((line) => {
-                  const selected = getVisibleGenusSelection(line.stats, selections[line.key])
+                  const { selected } = line
                   const tone = GENUS_TIERS[row.tier].tone
 
                   return (

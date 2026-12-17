@@ -1,18 +1,29 @@
-import { Box, Flex, Stack, type StackProps, Text } from '@chakra-ui/react'
+import { Box, type BoxProps, Flex, Stack, type StackProps, Text } from '@chakra-ui/react'
 import { forwardRef, type ReactNode } from 'react'
 
-type SegmentedProgressProps = Omit<StackProps, 'aria-label' | 'children'> & {
-  'aria-label': string
-  label?: ReactNode
-  total: number
-  value: number
+type ProgressSegment = {
+  color: BoxProps['bg']
+  completed: boolean
+  label: string
 }
 
-/** Aligns checklist segments under the count on the right. An optional heading shares the count's row. */
+type SegmentedProgressProps = Omit<StackProps, 'aria-label' | 'children' | 'value'> & {
+  'aria-label': string
+  label?: ReactNode
+} & (
+    | { segments: readonly ProgressSegment[]; total?: never; value?: never }
+    | { segments?: never; total: number; value: number }
+  )
+
+/** Use total and value for cumulative progress, or ordered segments for independently completed items. */
 const SegmentedProgress = forwardRef<HTMLDivElement, SegmentedProgressProps>(function SegmentedProgress(
-  { 'aria-label': ariaLabel, label, total, value, ...props },
+  { 'aria-label': ariaLabel, label, segments, total: count, value: current, ...props },
   ref,
 ) {
+  const total = segments ? segments.length : count
+  const completedLabels = segments?.filter((segment) => segment.completed).map((segment) => segment.label) ?? []
+  const value = current ?? completedLabels.length
+  const valueText = `${value} of ${total}`
   return (
     <Stack gap={1} minW={0} ref={ref} {...props}>
       <Flex align="baseline" gap={2} justify={label ? 'space-between' : 'end'}>
@@ -26,22 +37,27 @@ const SegmentedProgress = forwardRef<HTMLDivElement, SegmentedProgressProps>(fun
         aria-valuemax={total}
         aria-valuemin={0}
         aria-valuenow={value}
-        aria-valuetext={`${value} of ${total}`}
+        aria-valuetext={completedLabels.length ? `${valueText}, ${completedLabels.join(', ')}` : valueText}
         gap={1}
         justify="end"
         maxW="full"
         role="progressbar"
       >
-        {Array.from({ length: total }, (_, index) => (
-          <Box
-            aria-hidden="true"
-            bg={index < value ? 'success.fg' : 'border.default'}
-            borderRadius="full"
-            h={2}
-            key={index}
-            w={{ base: 4, md: 6 }}
-          />
-        ))}
+        {Array.from({ length: total }, (_, index) => {
+          const segment = segments?.[index]
+          const completed = segment?.completed ?? index < value
+          return (
+            <Box
+              aria-hidden="true"
+              bg={completed ? (segment?.color ?? 'success.fg') : 'border.default'}
+              borderRadius="full"
+              h={2}
+              key={segment?.label ?? index}
+              title={segment ? `${segment.label} · ${completed ? 'Complete' : 'Incomplete'}` : undefined}
+              w={{ base: 4, md: 6 }}
+            />
+          )
+        })}
       </Flex>
     </Stack>
   )

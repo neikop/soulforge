@@ -57,6 +57,8 @@ are authoritative for current values; this document records their contract and e
 
 - Five boards have nine slot targets each, for 45 independent completion keys.
 - Each board header places its owned count to the right of the board name and shows one progress segment per slot below.
+  Segments follow slots 1 through 9 from left to right. A completed segment uses its slot's tier color even when
+  the selected stat is a PvP option. Incomplete segments stay neutral.
 - Slot-specific targets and alternatives come from `data.ts`; do not infer a shared stat pool from a slot number alone.
 - Tier colors express the planner's priorities. Slot 4 is S+, Slots 1/5 are S, Slots 3/6/9 are A+, and HP and defense are A.
 - PvE-only stats are omitted. Slot 7 includes Status Effect Resist on all five boards, with other options from each

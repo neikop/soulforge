@@ -3,8 +3,7 @@ import { useEffect, useState } from 'react'
 
 import type { GenusSelections, GenusStat } from './data'
 
-import { GENUS_BOARDS, GENUS_ROWS } from './data'
-import { GENUS_STORAGE_KEY, getVisibleGenusSelection, parseGenusSelections } from './progress'
+import { GENUS_STORAGE_KEY, getGenusProgress, parseGenusSelections } from './progress'
 
 function readSelections(): GenusSelections {
   try {
@@ -40,17 +39,5 @@ export function useGenusProgress() {
     })
   }
 
-  const boardCounts = Object.fromEntries(
-    GENUS_BOARDS.map((board) => [
-      board.id,
-      GENUS_ROWS.filter((row) =>
-        row.lines.some(
-          (line) => line.boardId === board.id && getVisibleGenusSelection(line.stats, selections[line.key]),
-        ),
-      ).length,
-    ]),
-  )
-  const completedCount = Object.values(boardCounts).reduce((total, count) => total + count, 0)
-
-  return { boardCounts, completedCount, selections, toggleStat }
+  return { ...getGenusProgress(selections), toggleStat }
 }

@@ -6,7 +6,7 @@ import { GenusMatrix } from './GenusMatrix'
 import { useGenusProgress } from './useGenusProgress'
 
 export default function GenusInsight() {
-  const { boardCounts, completedCount, selections, toggleStat } = useGenusProgress()
+  const { completedCount, rows, toggleStat } = useGenusProgress()
 
   return (
     <Stack gap={4}>
@@ -15,7 +15,7 @@ export default function GenusInsight() {
         title="Genus Insight"
       />
 
-      <GenusMatrix boardCounts={boardCounts} onToggle={toggleStat} selections={selections} />
+      <GenusMatrix onToggle={toggleStat} rows={rows} />
     </Stack>
   )
 }
