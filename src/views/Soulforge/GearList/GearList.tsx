@@ -1,4 +1,5 @@
 import { Box, Center, Flex, Heading, Image, SimpleGrid, Stack, Text } from '@chakra-ui/react'
+import { SegmentedProgress } from 'components/ui'
 
 import type { GearSlot, OwnedLines, PillLine } from '../types'
 
@@ -54,7 +55,7 @@ export function GearList({ label, slots, ownedLines, onToggle }: GearListProps) 
               <Center aria-hidden="true" bg="bg.panel" borderRadius="md" borderWidth="1px" boxSize={10} flexShrink={0}>
                 <Image alt="" boxSize={9} objectFit="contain" src={`/gear/${slot.id.replace(/-\d+$/, '')}.webp`} />
               </Center>
-              <Box minW={0}>
+              <Stack flex={1} gap={0} minW={0}>
                 <Heading as="h2" id={`gear-${slot.id}`} textStyle="title">
                   {slot.label}
                 </Heading>
@@ -63,33 +64,8 @@ export function GearList({ label, slots, ownedLines, onToggle }: GearListProps) 
                     {slot.note}
                   </Text>
                 )}
-              </Box>
-              <Stack
-                align="end"
-                aria-label={`${slot.label} progress`}
-                aria-valuemax={target}
-                aria-valuemin={0}
-                aria-valuenow={count}
-                flexShrink={0}
-                gap={1}
-                ms="auto"
-                role="progressbar"
-              >
-                <Text color={count ? 'success.fg' : 'fg.muted'} textStyle="titleCompact">
-                  {count}/{target}
-                </Text>
-                <Flex aria-hidden="true" gap={1}>
-                  {Array.from({ length: target }, (_, i) => (
-                    <Box
-                      bg={i < count ? 'success.fg' : 'border.default'}
-                      borderRadius="full"
-                      h={2}
-                      key={i}
-                      w={{ base: 4, md: 6 }}
-                    />
-                  ))}
-                </Flex>
               </Stack>
+              <SegmentedProgress aria-label={`${slot.label} progress`} flexShrink={0} total={target} value={count} />
             </Flex>
             {slot.lines.length !== 0 && <GearStatGrid lines={slot.lines} renderPill={renderPill} />}
             {slot.bonusGroup && (

@@ -4,25 +4,11 @@ import { useEffect, useState } from 'react'
 import type { GenusSelections, GenusStat } from './data'
 
 import { GENUS_BOARDS, GENUS_ROWS } from './data'
-
-const STORAGE_KEY = 'aion2.genus-insight.completed.v1'
+import { GENUS_STORAGE_KEY, getVisibleGenusSelection, parseGenusSelections } from './progress'
 
 function readSelections(): GenusSelections {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (!stored) return {}
-    const parsed: unknown = JSON.parse(stored)
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
-    const selections: GenusSelections = {}
-    for (const { lines } of GENUS_ROWS) {
-      for (const { key, priorities } of lines) {
-        const saved: unknown = (parsed as Record<string, unknown>)[key]
-        const stats = priorities.flat()
-        const selection = saved === true ? (stats.length === 1 ? stats[0] : true) : stats.find((stat) => stat === saved)
-        if (selection) selections[key] = selection
-      }
-    }
-    return selections
+    return parseGenusSelections(localStorage.getItem(GENUS_STORAGE_KEY))
   } catch {
     // Invalid or unavailable browser storage starts an empty, usable checklist.
     return {}
@@ -34,7 +20,7 @@ export function useGenusProgress() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(selections))
+      localStorage.setItem(GENUS_STORAGE_KEY, JSON.stringify(selections))
     } catch {
       toaster.create({
         id: 'genus-checklist-storage',
@@ -54,13 +40,17 @@ export function useGenusProgress() {
     })
   }
 
-  const completedCount = Object.keys(selections).length
   const boardCounts = Object.fromEntries(
     GENUS_BOARDS.map((board) => [
       board.id,
-      GENUS_ROWS.filter((row) => row.lines.some((line) => line.boardId === board.id && selections[line.key])).length,
+      GENUS_ROWS.filter((row) =>
+        row.lines.some(
+          (line) => line.boardId === board.id && getVisibleGenusSelection(line.stats, selections[line.key]),
+        ),
+      ).length,
     ]),
   )
+  const completedCount = Object.values(boardCounts).reduce((total, count) => total + count, 0)
 
   return { boardCounts, completedCount, selections, toggleStat }
 }

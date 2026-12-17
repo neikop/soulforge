@@ -196,8 +196,8 @@ export function OverviewSection() {
           </Accordion.Item>
         </Accordion.Root>
       </DocsCard>
-      <DocsCard title="Map surfaces">
-        <Stack gap={2} mb={3}>
+      <DocsCard containerProps={{ gap: 7 }} title="Map surfaces">
+        <Stack gap={2}>
           <Text color="fg.subtle" textStyle="meta">
             Zone card selector
           </Text>

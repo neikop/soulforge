@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { isTabId, parseOwnedLines } from '../src/views/Soulforge/progress.ts'
+import { GENUS_ROWS } from '../src/views/GenusInsight/data.ts'
+import { getVisibleGenusSelection, parseGenusSelections } from '../src/views/GenusInsight/progress.ts'
+import { parseOwnedLines } from '../src/views/Soulforge/progress.ts'
 
 test('old paired slots keep progress on item one, while item two remains independent', () => {
   const owned = parseOwnedLines(
@@ -29,8 +31,6 @@ test('explicit new-slot values win over legacy keys and Increase keeps its tick'
 test('invalid browser data cannot become checklist state', () => {
   for (const value of [null, '', '{broken', 'null', '[]', '42']) assert.deepEqual(parseOwnedLines(value), {})
   assert.deepEqual(parseOwnedLines('{"chest|Attack":"true","ring-1|Attack":true}'), { 'ring-1|Attack': true })
-  for (const value of [null, undefined, 'sources', 'dps', 'basic ']) assert.equal(isTabId(value), false)
-  for (const value of ['basic', 'bracelet']) assert.equal(isTabId(value), true)
 })
 
 test('correcting Endurance to a percentage preserves ticks and respects an explicit new value', () => {
@@ -50,4 +50,30 @@ test('correcting Endurance to a percentage preserves ticks and respects an expli
     'ring-1|Attack': true,
   })
   assert.deepEqual(parseOwnedLines(JSON.stringify(owned)), owned)
+})
+
+test('Genus progress retains old PvE rolls without applying them to current targets', () => {
+  const selections = parseGenusSelections(
+    JSON.stringify({
+      'cogni|3': 'PvE Accuracy',
+      'natura|4': 'PvE Damage Boost',
+      'varian|7': 'PvE Damage Tolerance',
+      'special|7': 'PvE Damage Tolerance',
+      'fera|7': 'Weapon Damage Tolerance',
+      'cogni|7': 'Weapon Damage Tolerance',
+      'special|4': true,
+    }),
+  )
+  assert.deepEqual(selections, {
+    'cogni|3': 'PvE Accuracy',
+    'natura|4': 'PvE Damage Boost',
+    'varian|7': 'PvE Damage Tolerance',
+    'fera|7': 'Weapon Damage Tolerance',
+    'special|4': 'Double Chance',
+  })
+  assert.deepEqual(parseGenusSelections(JSON.stringify(selections)), selections)
+  const visible = GENUS_ROWS.flatMap(({ lines }) =>
+    lines.filter(({ key, stats }) => getVisibleGenusSelection(stats, selections[key])).map(({ key }) => key),
+  )
+  assert.deepEqual(visible, ['special|4', 'fera|7'])
 })

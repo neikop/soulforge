@@ -536,7 +536,7 @@ export default function MapSidebar({
             const isOn = groupLayers.every((layer) => layers.includes(layer))
             return (
               <Accordion.Item key={group.key} value={group.key}>
-                <HStack gap={0}>
+                <HStack gap={1} pe={1}>
                   <Box as="h3" flex={1} minW={0}>
                     <Accordion.ItemTrigger>
                       <Accordion.ItemIndicator />
@@ -550,7 +550,6 @@ export default function MapSidebar({
                     aria-label={`${isOn ? 'Hide' : 'Show'} all ${group.label}`}
                     aria-pressed={isOn}
                     flexShrink={0}
-                    mx={1}
                     onClick={() => {
                       onLayers(
                         isOn

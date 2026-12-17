@@ -163,9 +163,10 @@ Before creating or promoting a common component, choose the smallest correct abs
 - Use semantic tokens from `components/theme`; runtime UI must not use raw hex values or numbered palette steps.
 - Prefer shared `textStyle` values and theme recipes over repeated style props.
 - Keep hover, focus, active, loading, and disabled geometry stable.
-- Use `Grid`, `SimpleGrid`, `Flex`, `Stack`, or `HStack` for layout and gaps for sibling spacing; the parent owns the
-  spacing between children.
-- Use padding inside a surface; reserve margin for exceptions such as `auto` centering.
+- Use `Grid`, `SimpleGrid`, `Flex`, `Stack`, or `HStack` with `gap` for spacing between siblings. Group related controls
+  in their own wrapper so its gap and alignment remain predictable when content wraps.
+- Use padding for surface insets and container alignment for centering or edge placement. Keep margin declarations for
+  resetting browser or library defaults to zero.
 - Dividers must reach both edges of their containing surface. Keep the outer wrapper unpadded with no gap across the
   divider; give each content section its own padding. Apply the same structure to border-based dividers; do not use
   negative margins to escape a padded wrapper. Vertical dividers reach the top and bottom edges of their surface.

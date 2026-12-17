@@ -185,37 +185,39 @@ export default function MapDetails({
         ) : (
           <Stack gap={3} p={4} pt={3}>
             {pet && (
-              <Stack gap={2}>
-                <Flex align="center" gap={2} justify="space-between">
-                  <Text color="fg.muted" textStyle="bodyCompact">
-                    Pet
-                  </Text>
-                  <Clipboard.Root
-                    asChild
-                    key={pet.n}
-                    timeout={2000}
-                    translations={{ triggerLabel: (copied) => (copied ? 'Pet name copied' : 'Copy pet type name') }}
-                    value={pet.n}
-                  >
-                    <HStack gap={1} minW={0}>
-                      <Clipboard.Trigger asChild>
-                        <IconButton flexShrink={0} size="xs" title="Copy pet type name" variant="ghost">
-                          <Clipboard.Indicator copied={<FiCheck />}>
-                            <FiCopy />
-                          </Clipboard.Indicator>
-                        </IconButton>
-                      </Clipboard.Trigger>
-                      <Text textStyle="actionCompact">{pet.n}</Text>
-                    </HStack>
-                  </Clipboard.Root>
-                </Flex>
-                <Flex justify="space-between">
-                  <Text color="fg.muted" textStyle="bodyCompact">
-                    Genus
-                  </Text>
-                  <Text textStyle="actionCompact">{pet.c}</Text>
-                </Flex>
-                <Stack gap={2} mt={2}>
+              <Stack gap={4}>
+                <Stack gap={2}>
+                  <Flex align="center" gap={2} justify="space-between">
+                    <Text color="fg.muted" textStyle="bodyCompact">
+                      Pet
+                    </Text>
+                    <Clipboard.Root
+                      asChild
+                      key={pet.n}
+                      timeout={2000}
+                      translations={{ triggerLabel: (copied) => (copied ? 'Pet name copied' : 'Copy pet type name') }}
+                      value={pet.n}
+                    >
+                      <HStack gap={1} minW={0}>
+                        <Clipboard.Trigger asChild>
+                          <IconButton flexShrink={0} size="xs" title="Copy pet type name" variant="ghost">
+                            <Clipboard.Indicator copied={<FiCheck />}>
+                              <FiCopy />
+                            </Clipboard.Indicator>
+                          </IconButton>
+                        </Clipboard.Trigger>
+                        <Text textStyle="actionCompact">{pet.n}</Text>
+                      </HStack>
+                    </Clipboard.Root>
+                  </Flex>
+                  <Flex justify="space-between">
+                    <Text color="fg.muted" textStyle="bodyCompact">
+                      Genus
+                    </Text>
+                    <Text textStyle="actionCompact">{pet.c}</Text>
+                  </Flex>
+                </Stack>
+                <Stack gap={2}>
                   <Switch
                     checked={isComplete}
                     colorPalette="success"

@@ -1,17 +1,14 @@
 import { toaster } from 'components/ui'
 import { useEffect, useState } from 'react'
 
-import type { TabId } from './types'
-
-import { OWNED_STORAGE_KEY, readProgress, TAB_STORAGE_KEY } from './progress'
+import { OWNED_STORAGE_KEY, readOwnedLines } from './progress'
 
 export function useProgress() {
-  const [progress, setProgress] = useState(readProgress)
+  const [ownedLines, setOwnedLines] = useState(readOwnedLines)
 
   useEffect(() => {
     try {
-      localStorage.setItem(OWNED_STORAGE_KEY, JSON.stringify(progress.ownedLines))
-      localStorage.setItem(TAB_STORAGE_KEY, progress.activeTab)
+      localStorage.setItem(OWNED_STORAGE_KEY, JSON.stringify(ownedLines))
     } catch {
       toaster.create({
         id: 'checklist-storage',
@@ -20,20 +17,16 @@ export function useProgress() {
         description: 'Your progress will only last for this session.',
       })
     }
-  }, [progress])
-
-  function setActiveTab(activeTab: TabId) {
-    setProgress((previous) => ({ ...previous, activeTab }))
-  }
+  }, [ownedLines])
 
   function toggleOwned(key: string) {
-    setProgress((previous) => {
-      const ownedLines = { ...previous.ownedLines }
-      if (ownedLines[key]) delete ownedLines[key]
-      else ownedLines[key] = true
-      return { ...previous, ownedLines }
+    setOwnedLines((previous) => {
+      const next = { ...previous }
+      if (next[key]) delete next[key]
+      else next[key] = true
+      return next
     })
   }
 
-  return { ...progress, setActiveTab, toggleOwned }
+  return { ownedLines, toggleOwned }
 }

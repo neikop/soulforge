@@ -50,7 +50,7 @@ const LUDRA_DEITY_TIERS = [
   { tone: 'a', labels: ['Destiny · Marchutan', 'Life · Yustiel'] },
 ] as const
 
-export const LUDRA_BRACELETS = [1, 2].map<GearSlot>((number) => {
+const LUDRA_BRACELETS = [1, 2].map<GearSlot>((number) => {
   const id = `bracelet-${number}`
   return {
     id,
@@ -76,7 +76,6 @@ export const LUDRA_BRACELETS = [1, 2].map<GearSlot>((number) => {
 export const GEAR_SLOTS: GearSlot[] = [
   {
     id: 'greatsword',
-    bonusGroup: skillGroup('greatsword', 'Active skill · Target Lv. 16 / 20', ['Overhead Slam +1']),
     label: 'Greatsword',
     note: 'Weapons',
     lines: [
@@ -126,7 +125,6 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'guard',
-    bonusGroup: skillGroup('guard', 'Active skill · Target Lv. 16 / 20', ['Overhead Slam +1']),
     label: 'Guard',
     note: 'Subhand',
     lines: [

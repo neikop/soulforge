@@ -1,9 +1,11 @@
-import { Box, Button, Flex, Stack, Table, Text, VisuallyHidden } from '@chakra-ui/react'
+import { Box, Button, Flex, Table, Text, VisuallyHidden } from '@chakra-ui/react'
+import { SegmentedProgress } from 'components/ui'
 import { FiCheck } from 'react-icons/fi'
 
 import type { GenusSelections, GenusStat } from './data'
 
-import { GENUS_BOARDS, GENUS_ROWS, GENUS_TIERS, HEROIC_RANGES } from './data'
+import { GENUS_BOARDS, GENUS_PVP_STATS, GENUS_ROWS, GENUS_TIERS, HEROIC_RANGES } from './data'
+import { getVisibleGenusSelection } from './progress'
 
 type GenusMatrixProps = {
   boardCounts: Record<string, number>
@@ -27,43 +29,35 @@ export function GenusMatrix({ boardCounts, onToggle, selections }: GenusMatrixPr
       >
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader scope="col">Slot / Priority</Table.ColumnHeader>
+            <Table.ColumnHeader scope="col">Slot / Tier</Table.ColumnHeader>
             {GENUS_BOARDS.map((board) => (
               <Table.ColumnHeader color="fg.default" key={board.id} scope="col">
-                <Stack gap={1}>
-                  <Text textStyle="title">{board.label}</Text>
-                  <Text color="fg.muted" textStyle="bodyCompact">
-                    {boardCounts[board.id] ?? 0}/9 owned
-                  </Text>
-                </Stack>
+                <SegmentedProgress
+                  aria-label={`${board.label} owned slots`}
+                  label={<Text textStyle="title">{board.label}</Text>}
+                  total={GENUS_ROWS.length}
+                  value={boardCounts[board.id] ?? 0}
+                />
               </Table.ColumnHeader>
             ))}
           </Table.Row>
         </Table.Header>
         <Table.Body>
           {GENUS_ROWS.map((row) => {
-            const statCount = Math.max(...row.lines.map((line) => line.priorities.flat().length))
+            const statCount = Math.max(...row.lines.map((line) => line.stats.length))
             return (
-              <Table.Row gridTemplateRows={`repeat(${statCount}, auto) 1fr`} key={row.id}>
+              <Table.Row gridTemplateRows={`repeat(${statCount}, auto)`} key={row.id}>
                 <Table.ColumnHeader color="fg.default" gridRow="1 / -1" scope="row">
-                  <Stack align="start" gap={2}>
-                    <Flex align="baseline" gap={2}>
-                      <Text textStyle="titleCompact">Slot {row.id}</Text>
-                      <Text color={`matrix.${GENUS_TIERS[row.tier].tone}.fg`} textStyle="matrixTier">
-                        <VisuallyHidden as="span">Tier </VisuallyHidden>
-                        {row.tier}
-                      </Text>
-                    </Flex>
-                    <Text color={row.priority === 1 ? 'matrix.top.fg' : 'fg.muted'} textStyle="actionCompact">
-                      Priority {row.priority}
+                  <Flex align="baseline" gap={2}>
+                    <Text textStyle="titleCompact">Slot {row.id}</Text>
+                    <Text color={`matrix.${GENUS_TIERS[row.tier].tone}.fg`} textStyle="matrixTier">
+                      <VisuallyHidden as="span">Tier </VisuallyHidden>
+                      {row.tier}
                     </Text>
-                    <Text color="fg.muted" textStyle="bodyCompact">
-                      {row.guidance}
-                    </Text>
-                  </Stack>
+                  </Flex>
                 </Table.ColumnHeader>
                 {row.lines.map((line) => {
-                  const selected = selections[line.key]
+                  const selected = getVisibleGenusSelection(line.stats, selections[line.key])
                   const tone = GENUS_TIERS[row.tier].tone
 
                   return (
@@ -82,10 +76,13 @@ export function GenusMatrix({ boardCounts, onToggle, selections }: GenusMatrixPr
                         role="group"
                         rowGap={1}
                       >
-                        {line.priorities.flatMap((stats) =>
-                          stats.map((stat) => (
+                        {line.stats.map((stat) => {
+                          const isPvP = GENUS_PVP_STATS.has(stat)
+                          const statTone = isPvP ? 'pvp' : tone
+
+                          return (
                             <Button
-                              _hover={{ bg: `matrix.${tone}.hover`, color: `matrix.${tone}.fg` }}
+                              _hover={{ bg: `matrix.${statTone}.hover`, color: `matrix.${statTone}.fg` }}
                               _pressed={{
                                 bg: 'success.muted',
                                 color: 'success.fg',
@@ -93,7 +90,9 @@ export function GenusMatrix({ boardCounts, onToggle, selections }: GenusMatrixPr
                               }}
                               alignItems="start"
                               aria-pressed={selected === stat}
-                              color={`matrix.${tone}.fg`}
+                              bg={isPvP ? 'matrix.pvp.surface' : undefined}
+                              color={`matrix.${statTone}.fg`}
+                              data-tone={statTone}
                               display="grid"
                               gap={1}
                               gridTemplateColumns="minmax(0, 1fr) auto {sizes.4}"
@@ -121,11 +120,8 @@ export function GenusMatrix({ boardCounts, onToggle, selections }: GenusMatrixPr
                                 </Box>
                               )}
                             </Button>
-                          )),
-                        )}
-                        <Text alignSelf="end" color="fg.muted" gridRow={statCount + 1} px={2} textStyle="bodyCompact">
-                          {selected === true ? 'Previously marked. Select your stat.' : line.note}
-                        </Text>
+                          )
+                        })}
                       </Box>
                     </Table.Cell>
                   )

@@ -1,5 +1,4 @@
 export type StatTone = 'a' | 'aplus' | 'pvp' | 's' | 'skill' | 'top'
-export type TabId = 'basic' | 'bracelet'
 
 export type StatLine = PillLine & {
   category: 'attack' | 'defense'

@@ -1,8 +1,8 @@
 # Soulforge
 
-A browser-based AION 2 PvE planner built with React, TypeScript and Chakra UI. Track Soul Binding stats for Gladiator
-and rolls worth keeping across the five Genus Insight boards, and explore a native interactive map with pet farming progress. Data is bundled with the app; no account or
-backend is required.
+A browser-based AION 2 planner built with React, TypeScript and Chakra UI. Track Gladiator Soul Binding stats,
+Arcana skill rolls and the five Genus Insight boards, and explore a native interactive map with pet farming progress.
+Data is bundled with the app; no account or backend is required.
 
 ## Get started
 
@@ -21,8 +21,9 @@ and the existing configuration under `src/config/`.
 
 | Route              | Page            | Purpose                                                                                            |
 | ------------------ | --------------- | -------------------------------------------------------------------------------------------------- |
-| `/`                | Soul Binding    | Per-item Gear List checklist and Bracelet recommendations for Gladiator.                           |
-| `/genus-insight`   | Genus Insight   | Five boards with nine independent targets each, roll priorities and level 9 lock guidance.         |
+| `/`                | Soul Binding    | Gladiator Gear List checklist, including both Ludra bracelets.                                     |
+| `/genus-insight`   | Genus Insight   | Five boards with nine independent targets each and board-specific roll choices.                    |
+| `/arcana`          | Arcana          | Six Gladiator Arcana cards with roll tracking, card targets and totals by skill.                   |
 | `/interactive-map` | Interactive Map | Combined world map, five individual zones, filters, spawn points, up to 20× zoom and pet progress. |
 | `/components`      | Component Guide | Interactive examples of shared UI, typography, theme tokens and component states.                  |
 
@@ -55,6 +56,7 @@ alongside changes instead of maintaining competing definitions.
 | `src/App.tsx`, `src/routes/`                   | Route composition and route identifiers.                           |
 | `src/views/Soulforge/`                         | Soul Binding data, rendering and checklist state.                  |
 | `src/views/GenusInsight/`                      | Genus targets, board matrix and independent progress.              |
+| `src/views/Arcana/`                            | Gladiator Arcana pools, targets and saved skill rolls.             |
 | `src/views/InteractiveMap/`                    | Camera, clustering, filters, details, timers and map progress.     |
 | `public/map/`                                  | Map snapshot, tiles, portraits and source manifest.                |
 | `src/views/Component/`                         | Shared UI reference examples.                                      |
@@ -75,7 +77,7 @@ See [DESIGN.md](DESIGN.md#logic-ownership) before placing new logic or promoting
 | `pnpm dev`                       | Start the local server on port 3008.                                                        |
 | `pnpm chakra-typegen`            | Regenerate Chakra types after changing theme tokens, text styles or recipes.                |
 | `pnpm check`                     | Run formatting, ESLint, contrast checks, TypeScript and the production build.               |
-| `pnpm test:matrix`               | Run the existing browser-progress parsing and migration regression tests.                   |
+| `pnpm test:matrix`               | Run planner progress, migration and Arcana roll tracking regression tests.                  |
 | `pnpm test:map`                  | Test map camera, clustering, progress/import boundaries, timers and local image references. |
 | `node scripts/sync-map-data.mjs` | Update map data and restore missing images; add `--refresh` to redownload all images.       |
 | `pnpm format:check`              | Check repository formatting without modifying files.                                        |

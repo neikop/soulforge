@@ -67,8 +67,8 @@ Additional checks depend on the change:
 | Interactive Map logic, data or progress            | Run `pnpm test:map`; check map tiles, type-wide completion, partial clusters, backups, direct links, zoom limits and Full size. |
 | Documentation or editor configuration              | Check referenced local paths, commands and anchors; run the standard gate without changing application behavior.                |
 
-Use the existing Node test setup for logic regressions under `scripts/`. The current `test:matrix` suite covers
-Soul Binding progress parsing and migrations; it does not validate the complete stat pool or Genus recommendations.
+Use the existing Node test setup for logic regressions under `scripts/`. `test:matrix` covers Soul Binding migrations,
+Genus progress parsing and Arcana roll limits, persistence and progress calculation.
 Write tests for meaningful behavioral boundaries. Presentation-only changes do not need implementation-mirroring tests.
 
 When checking progress in a browser, restore any checklist selections or theme preferences changed during verification.

@@ -1,4 +1,8 @@
 export const appRoutes = {
+  arcana: {
+    label: 'Arcana',
+    path: '/arcana',
+  },
   interactiveMap: {
     label: 'Interactive Map',
     path: '/interactive-map',

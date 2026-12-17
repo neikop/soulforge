@@ -88,7 +88,9 @@ export function SkeletonSection() {
                     <TableCellSkeleton height={5} width="5rem" />
                   </Table.Cell>
                   <Table.Cell>
-                    <TableCellSkeleton height={3.5} marginInlineStart="auto" width="4.5rem" />
+                    <HStack justify="end">
+                      <TableCellSkeleton height={3.5} width="4.5rem" />
+                    </HStack>
                   </Table.Cell>
                 </Table.Row>
               ))}

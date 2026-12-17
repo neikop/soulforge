@@ -19,7 +19,6 @@ import ClearIndicator from './ClearIndicator'
 import DropdownIndicator from './DropdownIndicator'
 import Input from './Input'
 import Menu from './Menu'
-import MenuList from './MenuList'
 import MultiValueRemove from './MultiValueRemove'
 import OptionComponent from './Option'
 import { selectSizeTokens } from './types'
@@ -237,7 +236,7 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
       ClearIndicator,
       DropdownIndicator,
       IndicatorSeparator: null,
-      ...(menuSearchEnabled ? { Input, Menu, MenuList, ValueContainer } : {}),
+      ...(menuSearchEnabled ? { Input, Menu, ValueContainer } : {}),
       MultiValueRemove,
       Option: OptionComponent,
       ...customComponents,
@@ -348,18 +347,21 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
         color: fgSubtle,
         padding: `${currentSize.optionPaddingY} ${currentSize.optionPaddingX}`,
       }),
-      menu: (base) => ({
+      menu: (base, { placement }) => ({
         ...base,
         backgroundColor: bgCanvas,
         borderRadius: radiusSm,
         boxShadow: shadowSm,
-        marginTop: spaceOne,
+        [placement === 'top' ? 'bottom' : 'top']: `calc(100% + ${spaceOne})`,
         overflow: 'hidden',
         zIndex: 20,
       }),
       menuList: (base) => ({
         ...base,
-        padding: menuSearchEnabled ? 0 : currentSize.menuPadding,
+        display: 'grid',
+        gap: menuSearchEnabled ? spaceHalf : undefined,
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        padding: currentSize.menuPadding,
       }),
       menuPortal: (base) => ({
         ...base,

@@ -1,11 +1,6 @@
-import type { OwnedLines, TabId } from './types'
+import type { OwnedLines } from './types'
 
 export const OWNED_STORAGE_KEY = 'aion2.gladiator.gear-owned.v1'
-export const TAB_STORAGE_KEY = 'aion2.gladiator.active-tab.v1'
-
-export function isTabId(value: unknown): value is TabId {
-  return value === 'basic' || value === 'bracelet'
-}
 
 export function parseOwnedLines(value: null | string): OwnedLines {
   if (!value) return {}
@@ -32,15 +27,11 @@ export function parseOwnedLines(value: null | string): OwnedLines {
   }
 }
 
-export function readProgress(): { activeTab: TabId; ownedLines: OwnedLines } {
+export function readOwnedLines(): OwnedLines {
   try {
-    const tab = localStorage.getItem(TAB_STORAGE_KEY)
-    return {
-      activeTab: isTabId(tab) ? tab : 'basic',
-      ownedLines: parseOwnedLines(localStorage.getItem(OWNED_STORAGE_KEY)),
-    }
+    return parseOwnedLines(localStorage.getItem(OWNED_STORAGE_KEY))
   } catch {
     // Restricted browser storage still permits a checklist for the current session.
-    return { activeTab: 'basic', ownedLines: {} }
+    return {}
   }
 }

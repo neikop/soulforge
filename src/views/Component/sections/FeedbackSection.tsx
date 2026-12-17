@@ -1,5 +1,5 @@
 import { Alert, Box, Button, EmptyState, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react'
-import { Skeleton } from 'components/ui'
+import { SegmentedProgress, Skeleton } from 'components/ui'
 import { useState } from 'react'
 import { FiArchive, FiRefreshCw } from 'react-icons/fi'
 
@@ -19,6 +19,24 @@ export function FeedbackSection() {
         subtitle="Alerts communicate status without inventing feature-specific styling. Empty State describes an absent result and leaves recovery actions to the feature."
         title="Use the right semantic surface for each state."
       />
+
+      <DocsCard title="Segmented progress">
+        <SimpleGrid columns={{ base: 1, md: 3 }} gap={4}>
+          <SegmentedProgress aria-label="Empty checklist" total={5} value={0} />
+          <SegmentedProgress
+            aria-label="Partially completed checklist"
+            label={<Text textStyle="titleCompact">In progress</Text>}
+            total={5}
+            value={3}
+          />
+          <SegmentedProgress
+            aria-label="Completed checklist"
+            label={<Text textStyle="titleCompact">Complete</Text>}
+            total={9}
+            value={9}
+          />
+        </SimpleGrid>
+      </DocsCard>
 
       <DocsCard title="Alert status and variant matrix">
         <SimpleGrid columns={{ base: 1, lg: 2 }} gap={4}>

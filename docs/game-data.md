@@ -6,16 +6,18 @@ conventions belong in [DESIGN.md](../DESIGN.md); the development workflow belong
 
 ## Data ownership
 
-| Module                                       | Owns                                                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `src/views/Soulforge/data.ts`                | Gear slots, stat pools, stat groups and Bracelet recommendations.                     |
-| `src/views/Soulforge/types.ts`               | Soul Binding data shapes, tiers, tones and stored tab identifiers.                    |
-| `src/views/Soulforge/progress.ts`            | Soul Binding storage keys, parsing and legacy-key migrations.                         |
-| `src/views/Soulforge/useProgress.ts`         | Soul Binding interaction state and browser persistence.                               |
-| `src/views/GenusInsight/data.ts`             | Board definitions, slot targets, priorities, tiers and completion keys.               |
-| `src/views/GenusInsight/useGenusProgress.ts` | Independent board progress, derived counts and browser persistence.                   |
-| `src/views/InteractiveMap/`                  | Map camera, clustering, layer filters, progress/import and server timer presentation. |
-| `src/services/map.ts`, `public/map/`         | Local map HTTP boundary, immutable snapshot and attribution/hash manifest.            |
+| Module                                       | Owns                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `src/views/Soulforge/data.ts`                | Gear slots, stat pools, stat groups and Bracelet recommendations.                          |
+| `src/views/Soulforge/types.ts`               | Soul Binding data shapes, tiers and tones.                                                 |
+| `src/views/Soulforge/progress.ts`            | Soul Binding storage keys, parsing and legacy-key migrations.                              |
+| `src/views/Soulforge/useProgress.ts`         | Soul Binding interaction state and browser persistence.                                    |
+| `src/views/GenusInsight/data.ts`             | Board definitions, slot targets, priorities, tiers and completion keys.                    |
+| `src/views/GenusInsight/progress.ts`         | Genus selection parsing and compatibility with archived PvE rolls.                         |
+| `src/views/GenusInsight/useGenusProgress.ts` | Independent board progress, derived counts and browser persistence.                        |
+| `src/views/Arcana/`                          | Gladiator Arcana card pools, hybrid targets, progress calculation and browser persistence. |
+| `src/views/InteractiveMap/`                  | Map camera, clustering, layer filters, progress/import and server timer presentation.      |
+| `src/services/map.ts`, `public/map/`         | Local map HTTP boundary, immutable snapshot and attribution/hash manifest.                 |
 
 Keep definitions in these modules rather than copying pools, targets or counts into JSX or shared UI. The data modules
 are authoritative for current values; this document records their contract and evidence, not a second target matrix.
@@ -24,46 +26,71 @@ are authoritative for current values; this document records their contract and e
 
 - Gear List uses one card per item, with two cards per row on desktop and one on narrow screens. Each card separates
   Attack and Defense; empty cards retain those columns and a minimum empty row of 24px.
-- Armor, weapons and Guard show percentage lines. Earrings, Necklace and Rings group their flat attack stats into two
-  rows. Tier A+ lists Might then Precision. Tier A lists Attack, Critical Hit and Accuracy in that order.
+- Armor, Greatsword and Guard show percentage lines. Greatsword and Guard omit active-skill recommendations.
+  Earrings, Necklace and Rings group their flat attack stats into two rows. Tier A+ lists Might then Precision.
+  Tier A lists Attack, Critical Hit and Accuracy in that order.
 - Earring Move Speed % and Necklace Combat Speed % are tier S. Ring 1 and Ring 2 each include the recommended active
   skills Overhead Slam +1, Rending Blow +1 and Ruinous Blow +1 in the Active skills group at the bottom of each card.
-- Earrings, Necklace and Rings use a separate tier A row for flat stats. Defensive flat stats and flat stats in the PVP
-  group retain the tier A color. The four Defense rows list Evasion and Block, then Defense, HP and MP, then Natural HP
+- Earrings, Necklace and Rings use a separate tier A row for flat stats. The four Defense rows list Evasion and Block,
+  then Defense, HP and MP, then Natural HP
   Regen and Natural MP Regen, and finally Critical Hit Resist and Flight Power. The Regen labels use the original storage
   keys. Pills can wrap within their row on narrow screens.
 - `Unique` marks an exclusive stat line using the warning color. Recommended Ring active-skill lines do not receive
   that label because active-skill upgrades can also appear on weapons.
-- Belt and Amulet have empty Gear List pools. Both Ludra bracelet slots share their Gear List checkmarks with the Bracelet tab. Each slot tracks its eight eligible deities in separate S+, S and A rows.
+- Belt and Amulet have empty Gear List pools. Each Ludra bracelet slot tracks its eight eligible deities in separate
+  S+, S and A rows.
 - Each stat appears once per item. Ring 1/2 and Earring 1/2 have separate selection keys and independent checkmarks.
 - Active and passive skill pills use teal. The percentage beside a skill uses the base-chance rarity scale.
 - Attack groups use a warm orange background accent and crosshair icon. Defense groups use blue and a shield.
   Within each group the stat pills keep their tier colors.
+- PvP-tier stats appear in a separate group below both columns, with a crossed-swords icon, a tinted background and a
+  leading border in the PvP theme color.
 - Gear List orders the available attack lines by planner priority: Damage Boost, Combat Speed, Weapon Damage Boost,
   Double Chance, Perfect Chance, then Attack Increase.
 
 ## Genus Insight display contract
 
 - Five boards have nine slot targets each, for 45 independent completion keys.
+- Each board header places its owned count to the right of the board name and shows one progress segment per slot below.
 - Slot-specific targets and alternatives come from `data.ts`; do not infer a shared stat pool from a slot number alone.
-- Tier colors express the planner's PvE priority: S+ for Slot 4, S for Slots 1/5, A+ for Slots 3/6/9 and A for HP/defense.
+- Tier colors express the planner's priorities. Slot 4 is S+, Slots 1/5 are S, Slots 3/6/9 are A+, and HP and defense are A.
+- PvE-only stats are omitted. Slot 7 includes Status Effect Resist on all five boards, with other options from each
+  board's pool. Weapon Damage Tolerance appears on Fera.
+- Status Effect Resist, Weapon Damage Tolerance, Multi-hit Resist, Perfect Resist and Double Resist use the PvP color.
 - Select one owned stat per board/slot. Stat rows are borderless with a hover background.
   The selected stat has a persistent green background and checkmark, and the cell has a green border.
   Selecting another stat replaces it. Selecting it again clears the cell.
 - Show the tier once beside the slot name in the row header. Target cards in the same table row have equal height.
 
+## Arcana display contract
+
+- Each Unique card tracks up to four eligible skill rolls at +1 through +4. Reducing a skill to zero frees its roll slot.
+- Each card has an equipped-set selector. Sets with an unlocked bonus appear directly under Set bonuses. Other sets are
+  available in a disclosure. Unlocked thresholds come from the current selections. A slot with No set contributes zero pieces.
+- The equipped-set menu supports search by set name. Its width adjusts to the viewport to fit the card icons and short
+  2-piece and 4-piece effects.
+- Each card shows up to six main options, with target skills first and eligible alternatives ordered by tier. The footer
+  chevron expands a bounded, scrollable list of the remaining skills.
+- Skill totals are ordered by tier. The three core actives are S+, passives are S, secondary actives with a +2 target
+  are A, and the remaining actives are B. Tiers express this hybrid build's priorities.
+- Skill totals sum current rolls and targets across all cards. Card progress counts only levels matched on that card,
+  capped at the target for each skill. Each card shows its count and one segment per target point. The page header sums
+  matched points across the six cards.
+
 ## Browser progress
 
 Legacy Genus selections with a single eligible stat resolve to that stat. A previously marked slot with several
-choices keeps its completion count and prompts the player to identify the owned stat.
+choices keeps its completion count. Stored PvE-only rolls stay in storage until replaced and do not count toward the
+current targets.
 
-| Storage key                            | Value                                                                                             | Owner                                  |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `aion2.gladiator.gear-owned.v1`        | Record of stat keys and boolean ownership values.                                                 | Soul Binding progress parser and hook. |
-| `aion2.gladiator.active-tab.v1`        | `basic` (Gear List) or `bracelet`. The retired `dps` value opens Gear List.                       | Soul Binding progress parser and hook. |
-| `aion2.genus-insight.completed.v1`     | Board/slot keys map to an eligible stat name or a legacy completion flag.                         | Genus progress hook.                   |
-| `aion2.senseos.completed-pet-types.v1` | `{version:1, completed:[{name,at}]}`; legacy Console tracker format, normalized by pet type.      | Interactive Map.                       |
-| `aion2.soulforge.map.v1`               | Versioned map settings, highlighted pet types, characters with done IDs, custom pins and presets. | Interactive Map.                       |
+| Storage key                               | Value                                                                                             | Owner                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `aion2.gladiator.gear-owned.v1`           | Record of stat keys and boolean ownership values.                                                 | Soul Binding progress parser and hook. |
+| `aion2.genus-insight.completed.v1`        | Board/slot keys map to an eligible stat name or a legacy completion flag.                         | Genus progress hook.                   |
+| `aion2.gladiator.arcana-rolls.v1`         | Card IDs map to eligible skill IDs and their current levels. Empty rolls are omitted.             | Arcana progress parser and hook.       |
+| `aion2.gladiator.arcana-equipped-sets.v1` | Card IDs map to equipped set IDs or null for No set. Missing entries use the preset.              | Arcana progress parser and hook.       |
+| `aion2.senseos.completed-pet-types.v1`    | `{version:1, completed:[{name,at}]}`; legacy Console tracker format, normalized by pet type.      | Interactive Map.                       |
+| `aion2.soulforge.map.v1`                  | Versioned map settings, highlighted pet types, characters with done IDs, custom pins and presets. | Interactive Map.                       |
 
 Progress remains local to the browser origin. `localhost`, `127.0.0.1`, different ports and deployment domains do not
 share localStorage. To transfer progress manually, export the values of the relevant keys from the old origin, set
@@ -74,6 +101,8 @@ keep interaction available for the current session. Derive visible counts from r
 entry found in storage.
 
 ### Existing Soul Binding migrations
+
+The retired `aion2.gladiator.active-tab.v1` preference is ignored. Existing item selections stay in `gear-owned.v1`.
 
 The parser preserves progress while applying these corrections:
 
@@ -183,16 +212,15 @@ tables, which identified EU/NA client 2.0.9.0 and an extraction date of 2026-10-
   [Necklace](https://aion2.gg/tools/soul-imprint/necklace) and [Ring](https://aion2.gg/tools/soul-imprint/ring).
   Earrings/Necklace each had 16 numerical lines, including one percentage line; Ring had 15 flat lines. These tables
   did not list active-skill upgrades.
-- Intelligence is grouped with Effect under PVP; Critical Hit Resist and Evasion appear on the defense side of that
-  group. These placements are planner presentation decisions.
+- Intelligence, Critical Hit Resist and Evasion remain flat accessory stats in the planner.
 
 Ring skill upgrades were supported by the [LUM.GG Soul Binding guide](https://lum.gg/aion-2/guides/soul-binding-guide)
 and the Gladiator +1 pool on [Abyssal Ring](https://aion2data.com/items/310330095-abyssal-ring). The three recommended
 skills follow the [Gladiator guide](https://aion2-meta.com/guides/gladiator/); they are not the complete Ring skill pool.
 
 Reviewed 2026-11-28. Both earrings and the necklace show the four recommended passives below the stat grid.
-The seven armor slots (including cloak) list the same four passives below their stat groups. Greatsword and Guard
-highlight Overhead Slam +1 for reaching skill level 16 or 20, following the
+The seven armor slots (including cloak) list the same four passives below their stat groups. The earlier Greatsword and
+Guard recommendations highlighted Overhead Slam +1 for reaching skill level 16 or 20, following the
 [Gladiator PvE build](https://aion2data.com/guides/gladiator/pve). The KR reference pools for
 [Greatsword](https://gamewith.ai/aion2/en/soul-engrave-simulator/greatsword) and
 [Guard](https://gamewith.ai/aion2/en/soul-engrave-simulator/guard) list a 1.666% base chance for Overhead Slam.
@@ -230,14 +258,35 @@ Ranges were checked on 2026-11-28 against [Aion2Data's Global pet tables](https:
 for Steam build 26581260 (2026-11-11). Accuracy Bonus is the named accuracy roll. The Special board lists Double Chance
 at slot 4 with a Heroic range of 1.5–3%. Asia board positions and ranges have not been verified against this build.
 
-Within-slot rankings follow the user-supplied SpidMMO _Genus Insight Board Guide_, reviewed 2026-11-28. Comma-separated
-alternatives at the same priority share a rank. Slots 3/6/9 favor Power Shard Damage Bonus once crit and accuracy needs
-are met. The planner retains PvE Accuracy as an accuracy option. The guide does not assign letter tiers per stat.
+The initial within-slot rankings followed the user-supplied SpidMMO _Genus Insight Board Guide_, reviewed 2026-11-28.
+On 2026-12-17, the planner removed PvE-only recommendations and selected the displayed Slot 7 alternatives from
+[Aion2Data's Slot 4 and Slot 7 tables](https://aion2data.com/guides/pets). The added Slot 7 rolls use the published
+Heroic range of 1.5–3%. The displayed order is a planner preference.
 
 Slot priorities are based on [Kanon's Global Genus stat priorities](https://aion2simple.wiki/articles/global-genus-stat-priorities/).
-The user's intended workflow is Asia PvE/boss DPS. The current implementation does not record a client version or an
-Asia-specific verification date for that reference; do not treat the Global article as proof that every Asia stat pool
-is identical. Verify the applicable in-game pool when changing board/slot mappings.
+Asia pool parity has not been verified. Verify the applicable in-game pool when changing board/slot mappings.
+
+### Arcana reference
+
+The six positions, card pools, maximum skill rolls and set names were reviewed on 2026-12-17 against MetaBot's
+[Arcana database](https://metabot.gg/en/aion-2/arcana) and item pages for
+[Chalice](https://metabot.gg/en/aion-2/items/chalice-of-indomitability),
+[Parchment](https://metabot.gg/en/aion-2/items/parchment-of-indomitability),
+[Compass](https://metabot.gg/en/aion-2/items/compass-of-punishment),
+[Bell](https://metabot.gg/en/aion-2/items/bell-of-punishment),
+[Mirror](https://metabot.gg/en/aion-2/items/mirror-of-punishment) and
+[Scales](https://metabot.gg/en/aion-2/items/scales-of-punishment). The pages identify the December 16 Global client,
+build 0.0.4387.0. The tracker checks eligibility and individual limits. Simultaneous roll values and regional parity
+remain unverified in-game.
+
+The five sets' 2-piece and 4-piece effects were checked against the [Global Arcana set list](https://metabot.gg/en/aion-2/arcana#sets)
+on 2026-12-17. The [Global Transmute catalog](https://metabot.gg/en/aion-2/arcana#transmute) lists Scales for Punishment,
+Indomitability and Protection. The other five positions list cards from all five sets.
+The 28 option icons in `public/arcana/` are the corresponding card artwork indexed by MetaBot. Game art belongs to NC.
+
+The four Punishment and two Indomitability targets follow the selected Gladiator hybrid build, with Attack Preparation
++1 as the default flexible target on Scales. The baseline retains the original Parchment and Compass allocations
+because specialization swaps depend on the rest of the character's skill levels.
 
 ### Updating evidence
 

@@ -11,9 +11,7 @@ export const HEROIC_RANGES = {
   'HP Increase': '0.8–1.6%',
   'Accuracy Bonus': '20–40',
   'Critical Hit': '15–30',
-  'PvE Accuracy': '25–50',
   'Power Shard Damage Bonus': '8–16',
-  'PvE Damage Boost': '2–4%',
   'Damage Boost': '1.5–3%',
   'Critical Damage Boost': '1.5–3%',
   'Weapon Damage Boost': '1.5–3%',
@@ -22,93 +20,85 @@ export const HEROIC_RANGES = {
   'Double Chance': '1.5–3%',
   'Multi-hit Chance': '1.5–3%',
   'Perfect Chance': '1.5–3%',
-  'PvE Damage Tolerance': '2–4%',
   'Damage Tolerance': '1.5–3%',
+  'Status Effect Resist': '1.5–3%',
+  'Critical Damage Tolerance': '1.5–3%',
+  'Weapon Damage Tolerance': '1.5–3%',
+  'Front Attack Damage Tolerance': '1.5–3%',
+  'Back Attack Damage Tolerance': '1.5–3%',
+  'Multi-hit Resist': '1.5–3%',
+  'Perfect Resist': '1.5–3%',
+  'Double Resist': '1.5–3%',
   Endurance: '1.5–3%',
 } as const
 
-type StatTarget = {
-  note: string
-  priorities: (keyof typeof HEROIC_RANGES)[][]
-}
+export type GenusStat = keyof typeof HEROIC_RANGES
+export type ArchivedGenusStat = 'PvE Accuracy' | 'PvE Damage Boost' | 'PvE Damage Tolerance'
+export type GenusSelections = Partial<Record<string, ArchivedGenusStat | GenusStat | true>>
+
+export const GENUS_PVP_STATS = new Set<GenusStat>([
+  'Double Resist',
+  'Multi-hit Resist',
+  'Perfect Resist',
+  'Status Effect Resist',
+  'Weapon Damage Tolerance',
+])
 
 type GenusBoard = {
-  damage: StatTarget
-  defense: StatTarget
+  damage: readonly GenusStat[]
+  defense: readonly GenusStat[]
   id: string
   label: string
-}
-
-const PVE_DEFENSE: StatTarget = {
-  note: 'Either tolerance comes first.',
-  priorities: [['Damage Tolerance', 'PvE Damage Tolerance'], ['Endurance']],
 }
 
 export const GENUS_BOARDS: GenusBoard[] = [
   {
     id: 'cogni',
     label: 'Cogni',
-    damage: {
-      priorities: [['Critical Damage Boost'], ['Damage Boost', 'PvE Damage Boost']],
-      note: 'Favor crit damage at high crit.',
-    },
-    defense: PVE_DEFENSE,
+    damage: ['Critical Damage Boost', 'Damage Boost'],
+    defense: ['Status Effect Resist', 'Damage Tolerance', 'Critical Damage Tolerance', 'Endurance'],
   },
   {
     id: 'fera',
     label: 'Fera',
-    damage: {
-      priorities: [['Weapon Damage Boost'], ['Damage Boost', 'PvE Damage Boost']],
-      note: 'Keep high alternative rolls.',
-    },
-    defense: PVE_DEFENSE,
+    damage: ['Weapon Damage Boost', 'Damage Boost'],
+    defense: ['Status Effect Resist', 'Damage Tolerance', 'Weapon Damage Tolerance', 'Endurance'],
   },
   {
     id: 'natura',
     label: 'Natura',
-    damage: { priorities: [['PvE Damage Boost'], ['Multi-hit Chance'], ['Perfect Chance']], note: 'Favor PvE damage.' },
-    defense: { priorities: [['PvE Damage Tolerance'], ['Endurance']], note: 'Favor PvE tolerance.' },
+    damage: ['Multi-hit Chance', 'Perfect Chance'],
+    defense: ['Status Effect Resist', 'Multi-hit Resist', 'Perfect Resist', 'Endurance'],
   },
   {
     id: 'varian',
     label: 'Varian',
-    damage: {
-      priorities: [['Front Attack Damage Boost', 'Back Attack Damage Boost'], ['PvE Damage Boost']],
-      note: 'Use PvE if position varies.',
-    },
-    defense: { priorities: [['PvE Damage Tolerance'], ['Endurance']], note: 'Favor PvE tolerance.' },
+    damage: ['Front Attack Damage Boost', 'Back Attack Damage Boost'],
+    defense: ['Status Effect Resist', 'Front Attack Damage Tolerance', 'Back Attack Damage Tolerance', 'Endurance'],
   },
   {
     id: 'special',
     label: 'Special',
-    damage: { priorities: [['Double Chance']], note: 'Lock Double Chance first.' },
-    defense: { priorities: [['Damage Tolerance'], ['Endurance']], note: 'Favor Damage Tolerance.' },
+    damage: ['Double Chance'],
+    defense: ['Status Effect Resist', 'Damage Tolerance', 'Critical Damage Tolerance', 'Double Resist', 'Endurance'],
   },
 ]
 
 const SLOT_DEFINITIONS = [
-  { id: 1, tier: 'S', priority: 2, guidance: 'Keep strong rolls at level 9, after Slot 4.' },
-  { id: 2, tier: 'A', priority: 5, guidance: 'Finish last.' },
-  { id: 3, tier: 'A+', priority: 3, guidance: 'Finish after level 10.' },
-  { id: 4, tier: 'S+', priority: 1, guidance: 'Lock first at level 9.' },
-  { id: 5, tier: 'S', priority: 2, guidance: 'Keep strong rolls at level 9, after Slot 4.' },
-  { id: 6, tier: 'A+', priority: 3, guidance: 'Finish after level 10.' },
-  { id: 7, tier: 'A', priority: 4, guidance: 'Finish defense after DPS stats.' },
-  { id: 8, tier: 'A', priority: 5, guidance: 'Finish last.' },
-  { id: 9, tier: 'A+', priority: 3, guidance: 'Finish after level 10.' },
+  { id: 1, tier: 'S' },
+  { id: 2, tier: 'A' },
+  { id: 3, tier: 'A+' },
+  { id: 4, tier: 'S+' },
+  { id: 5, tier: 'S' },
+  { id: 6, tier: 'A+' },
+  { id: 7, tier: 'A' },
+  { id: 8, tier: 'A' },
+  { id: 9, tier: 'A+' },
 ] as const
 
-const ATTACK_TARGET: StatTarget = {
-  note: 'Favor Max Attack.',
-  priorities: [['Max Attack'], ['Attack Bonus']],
-}
-
-const ACCURACY_TARGET: StatTarget = {
-  priorities: [['Power Shard Damage Bonus'], ['Critical Hit', 'Accuracy Bonus', 'PvE Accuracy']],
-  note: 'Cap crit and accuracy first.',
-}
-
-const HP_TARGET: StatTarget = { priorities: [['HP Increase']], note: 'Finish this slot last.' }
+const ATTACK_TARGET = ['Max Attack', 'Attack Bonus'] as const
+const ACCURACY_TARGET = ['Power Shard Damage Bonus', 'Critical Hit', 'Accuracy Bonus'] as const
+const HP_TARGET = ['HP Increase'] as const
 
 const COMMON_TARGETS = {
   1: ATTACK_TARGET,
@@ -126,11 +116,8 @@ export const GENUS_ROWS = SLOT_DEFINITIONS.map((slot) => ({
     key: `${board.id}|${slot.id}`,
     boardId: board.id,
     boardLabel: board.label,
-    ...(slot.id === 4 ? board.damage : slot.id === 7 ? board.defense : COMMON_TARGETS[slot.id]),
+    stats: slot.id === 4 ? board.damage : slot.id === 7 ? board.defense : COMMON_TARGETS[slot.id],
   })),
 }))
 
 export const GENUS_LINE_KEYS = GENUS_ROWS.flatMap((row) => row.lines.map((line) => line.key))
-
-export type GenusStat = keyof typeof HEROIC_RANGES
-export type GenusSelections = Partial<Record<string, GenusStat | true>>
