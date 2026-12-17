@@ -2,7 +2,7 @@ import { Box, type BoxProps, Flex, Stack, type StackProps, Text } from '@chakra-
 import { forwardRef, type ReactNode } from 'react'
 
 type ProgressSegment = {
-  color: BoxProps['bg']
+  color: BoxProps['color']
   completed: boolean
   label: string
 }
@@ -15,7 +15,7 @@ type SegmentedProgressProps = Omit<StackProps, 'aria-label' | 'children' | 'valu
     | { segments?: never; total: number; value: number }
   )
 
-/** Use total and value for cumulative progress, or ordered segments for independently completed items. */
+/** Ordered segments keep their color and fill when complete. Cumulative progress fills from the start. */
 const SegmentedProgress = forwardRef<HTMLDivElement, SegmentedProgressProps>(function SegmentedProgress(
   { 'aria-label': ariaLabel, label, segments, total: count, value: current, ...props },
   ref,
@@ -49,12 +49,11 @@ const SegmentedProgress = forwardRef<HTMLDivElement, SegmentedProgressProps>(fun
           return (
             <Box
               aria-hidden="true"
-              bg={completed ? (segment?.color ?? 'success.fg') : 'border.default'}
-              borderRadius="full"
-              h={2}
+              color={segment?.color ?? (completed ? 'success.fg' : 'border.default')}
+              data-state={segment && !completed ? 'pending' : undefined}
               key={segment?.label ?? index}
+              layerStyle="progressSegment"
               title={segment ? `${segment.label} · ${completed ? 'Complete' : 'Incomplete'}` : undefined}
-              w={{ base: 4, md: 6 }}
             />
           )
         })}

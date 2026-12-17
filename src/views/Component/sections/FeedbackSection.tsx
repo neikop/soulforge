@@ -39,10 +39,10 @@ export function FeedbackSection() {
             aria-label="Independent steps"
             label={<Text textStyle="titleCompact">Independent steps</Text>}
             segments={[
-              { label: 'Step 1', color: 'info.fg', completed: false },
-              { label: 'Step 2', color: 'success.fg', completed: true },
-              { label: 'Step 3', color: 'info.fg', completed: false },
-              { label: 'Step 4', color: 'warning.fg', completed: true },
+              { label: 'Step 1', color: 'matrix.s.fg', completed: false },
+              { label: 'Step 2', color: 'matrix.a.fg', completed: true },
+              { label: 'Step 3', color: 'matrix.aplus.fg', completed: false },
+              { label: 'Step 4', color: 'matrix.top.fg', completed: true },
             ]}
           />
         </SimpleGrid>
