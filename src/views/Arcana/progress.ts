@@ -1,10 +1,12 @@
 import type { ArcanaCard, ArcanaEquippedSets, ArcanaRoll, ArcanaRolls, ArcanaSkill } from './data'
 
+import { isRecord, parseStoredRecord } from '../../storage/progressStore.ts'
 import {
   ARCANA_CARDS,
+  ARCANA_SKILL_GROUPS,
   ARCANA_SKILLS,
-  ARCANA_TIERS,
-  getArcanaTier,
+  compareArcanaTiers,
+  getArcanaSetCounts,
   getEligibleArcanaSets,
   MAX_ARCANA_SKILL_LEVELS,
   MAX_ARCANA_SKILLS,
@@ -13,25 +15,14 @@ import {
 export const ARCANA_STORAGE_KEY = 'aion2.gladiator.arcana-rolls.v1'
 export const ARCANA_EQUIPPED_SETS_KEY = 'aion2.gladiator.arcana-equipped-sets.v1'
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
 export function parseEquippedArcanaSets(stored: null | string): ArcanaEquippedSets {
   const equippedSets: ArcanaEquippedSets = {}
-  if (!stored) return equippedSets
+  const parsed = parseStoredRecord(stored)
 
-  try {
-    const parsed: unknown = JSON.parse(stored)
-    if (!isRecord(parsed)) return equippedSets
-
-    for (const card of ARCANA_CARDS) {
-      const saved = parsed[card.id]
-      const eligible = getEligibleArcanaSets(card.id).find(({ id }) => id === saved)
-      if (saved === null || eligible) equippedSets[card.id] = eligible?.id ?? null
-    }
-  } catch {
-    // Invalid JSON falls back to the preset sets.
+  for (const card of ARCANA_CARDS) {
+    const saved = parsed[card.id]
+    const eligible = getEligibleArcanaSets(card.id).find(({ id }) => id === saved)
+    if (saved === null || eligible) equippedSets[card.id] = eligible?.id ?? null
   }
 
   return equippedSets
@@ -39,44 +30,36 @@ export function parseEquippedArcanaSets(stored: null | string): ArcanaEquippedSe
 
 export function parseArcanaRolls(stored: null | string): ArcanaRolls {
   const rolls: ArcanaRolls = {}
-  if (!stored) return rolls
+  const parsed = parseStoredRecord(stored)
 
-  try {
-    const parsed: unknown = JSON.parse(stored)
-    if (!isRecord(parsed)) return rolls
+  for (const card of ARCANA_CARDS) {
+    const saved = parsed[card.id]
+    if (!isRecord(saved)) continue
 
-    for (const card of ARCANA_CARDS) {
-      const saved = parsed[card.id]
-      if (!isRecord(saved)) continue
-
-      const roll: ArcanaRoll = {}
-      for (const skill of card.pool) {
-        if (Object.keys(roll).length === MAX_ARCANA_SKILLS) break
-        const levels = saved[skill]
-        if (
-          typeof levels === 'number' &&
-          Number.isInteger(levels) &&
-          levels >= 1 &&
-          levels <= MAX_ARCANA_SKILL_LEVELS
-        ) {
-          roll[skill] = levels
-        }
+    const roll: ArcanaRoll = {}
+    for (const skill of card.pool) {
+      if (Object.keys(roll).length === MAX_ARCANA_SKILLS) break
+      const levels = saved[skill]
+      if (typeof levels === 'number' && Number.isInteger(levels) && levels >= 1 && levels <= MAX_ARCANA_SKILL_LEVELS) {
+        roll[skill] = levels
       }
-      if (Object.keys(roll).length) rolls[card.id] = roll
     }
-  } catch {
-    // Invalid JSON starts an empty tracker.
+    if (Object.keys(roll).length) rolls[card.id] = roll
   }
 
   return rolls
+}
+
+export function canIncreaseRoll(roll: ArcanaRoll, skill: ArcanaSkill) {
+  const current = roll[skill] ?? 0
+  return current < MAX_ARCANA_SKILL_LEVELS && (current > 0 || Object.keys(roll).length < MAX_ARCANA_SKILLS)
 }
 
 export function adjustCardRolls(rolls: ArcanaRolls, card: ArcanaCard, skill: ArcanaSkill, delta: -1 | 1): ArcanaRolls {
   const roll = rolls[card.id] ?? {}
   const current = roll[skill] ?? 0
   const nextLevel = current + delta
-  if (!card.pool.includes(skill) || nextLevel < 0 || nextLevel > MAX_ARCANA_SKILL_LEVELS) return rolls
-  if (!current && Object.keys(roll).length >= MAX_ARCANA_SKILLS) return rolls
+  if (!card.pool.includes(skill) || nextLevel < 0 || (delta === 1 && !canIncreaseRoll(roll, skill))) return rolls
 
   const nextRoll = { ...roll }
   if (nextLevel) nextRoll[skill] = nextLevel
@@ -88,8 +71,7 @@ export function adjustCardRolls(rolls: ArcanaRolls, card: ArcanaCard, skill: Arc
   return next
 }
 
-export type ArcanaCardProgress = {
-  card: ArcanaCard
+export type ArcanaCardProgress = (typeof ARCANA_SKILL_GROUPS)[number] & {
   covered: number
   matched: number
   target: number
@@ -101,8 +83,9 @@ export function getArcanaProgress(rolls: ArcanaRolls) {
   const extras: { skill: ArcanaSkill; source: ArcanaCardProgress }[] = []
 
   // Reserve exact matches first. Each missing level can be covered once by the same skill on another card.
-  const cards = ARCANA_CARDS.map((card) => {
-    const source: ArcanaCardProgress = { card, matched: 0, target: 0, covered: 0 }
+  const cards = ARCANA_SKILL_GROUPS.map((group) => {
+    const { card } = group
+    const source: ArcanaCardProgress = { ...group, matched: 0, target: 0, covered: 0 }
     for (const skill of card.pool) {
       const current = rolls[card.id]?.[skill] ?? 0
       const planned = card.targets.find((option) => option.skill === skill)?.levels ?? 0
@@ -152,7 +135,7 @@ export function getArcanaProgress(rolls: ArcanaRolls) {
 
   const totals = [...skillTotals.values()].sort(
     (first, second) =>
-      ARCANA_TIERS[getArcanaTier(first.skill)].rank - ARCANA_TIERS[getArcanaTier(second.skill)].rank ||
+      compareArcanaTiers(first.skill, second.skill) ||
       second.target - first.target ||
       ARCANA_SKILLS[first.skill].localeCompare(ARCANA_SKILLS[second.skill]),
   )
@@ -165,4 +148,16 @@ export function getArcanaProgress(rolls: ArcanaRolls) {
   )
 
   return { cards, progress, totals }
+}
+
+export function getArcanaSetProgress(equippedSets: ArcanaEquippedSets) {
+  const sets = getArcanaSetCounts(equippedSets).map((set) => {
+    const bonuses = set.bonuses.map((bonus) => ({ ...bonus, isMet: set.equipped >= bonus.pieces }))
+    const unlocked = bonuses.filter((bonus) => bonus.isMet).length
+    return { ...set, bonuses, unlocked }
+  })
+  const activeSets = sets.filter((set) => set.unlocked > 0)
+  const otherSets = sets.filter((set) => set.unlocked === 0)
+  const activeCount = activeSets.reduce((count, set) => count + set.unlocked, 0)
+  return { activeCount, activeSets, otherSets }
 }

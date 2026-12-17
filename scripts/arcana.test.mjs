@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { ARCANA_CARDS, getArcanaSetCounts, getEquippedArcanaSet } from '../src/views/Arcana/data.ts'
+import {
+  ARCANA_CARDS,
+  ARCANA_SKILL_GROUPS,
+  getArcanaSetCounts,
+  getEquippedArcanaSet,
+} from '../src/views/Arcana/data.ts'
 import {
   adjustCardRolls,
   getArcanaProgress,
+  getArcanaSetProgress,
   parseArcanaRolls,
   parseEquippedArcanaSets,
 } from '../src/views/Arcana/progress.ts'
@@ -159,4 +165,26 @@ test('useful points beyond a full card cover the matching plan, even through ano
   assert.equal(byCard.scales.covered, 1)
   const short = { ...rolls, compass: { ...preset.compass, crushingWave: 0, mockingBlade: 3 } }
   assert.equal(checkProgress(short, 53).byCard.compass.matched, 8)
+})
+
+test('Arcana groups expose the entire eligible pool once and keep targets in the main list', () => {
+  for (const { card, mainAlternatives, otherSkills } of ARCANA_SKILL_GROUPS) {
+    const main = [...card.targets.map(({ skill }) => skill), ...mainAlternatives]
+    assert.equal(main.length, Math.min(6, card.pool.length))
+    assert.deepEqual([...main, ...otherSkills].sort(), [...card.pool].sort())
+  }
+})
+
+test('set progress counts thresholds separately and keeps all inactive sets available', () => {
+  assert.equal(getArcanaSetProgress({}).activeCount, 3)
+  const partial = getArcanaSetProgress({ scales: null, chalice: null })
+  assert.equal(partial.activeCount, 1)
+  assert.deepEqual(
+    partial.activeSets.map((set) => set.id),
+    ['punishment'],
+  )
+  const empty = getArcanaSetProgress(Object.fromEntries(ARCANA_CARDS.map((card) => [card.id, null])))
+  assert.equal(empty.activeCount, 0)
+  assert.equal(empty.activeSets.length, 0)
+  assert.equal(empty.otherSets.length, 5)
 })

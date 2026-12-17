@@ -97,309 +97,103 @@ const LUDRA_BRACELETS = [1, 2].map<GearSlot>((number) => {
   }
 })
 
+type StatDefinition = Pick<StatLine, 'category' | 'isUnique' | 'label'>
+
+function attack(label: string, isUnique = false): StatDefinition {
+  return { category: 'attack', label, isUnique }
+}
+
+function defense(label: string, isUnique = false): StatDefinition {
+  return { category: 'defense', label, isUnique }
+}
+
+function weaponLines(slotId: string): StatGroups {
+  const line = (label: string, tone: StatLine['tone']): StatLine => ({
+    ...attack(label),
+    key: slotId + '|' + label,
+    tone,
+  })
+  return [
+    [line('Damage Boost %', 'top'), line('Combat Speed %', 'top'), line('Weapon Damage Boost %', 'top')],
+    [line('Multi-hit Chance %', 's')],
+    mightAndPrecision(slotId),
+    [flatAttack(slotId), line('Status Effect Chance %', 'pvp')],
+  ]
+}
+
+type ArmorStats = {
+  attack: string[]
+  defense: string[]
+  pvp: StatDefinition[]
+  top: StatDefinition
+}
+
+function armorLines(slotId: string, stats: ArmorStats): StatGroups {
+  const line = (stat: StatDefinition, tone: StatLine['tone']): StatLine => {
+    const storageLabel = stat.label === 'Restoration %' ? 'Regeneration %' : stat.label
+    return { ...stat, key: slotId + '|' + storageLabel, tone }
+  }
+  return [
+    [line(stats.top, 'top')],
+    stats.attack.map((label) => line(attack(label), 's')),
+    stats.defense.map((label) => line(defense(label), 'aplus')),
+    [flatAttack(slotId), ...stats.pvp.map((stat) => line(stat, 'pvp'))],
+  ]
+}
+
 export const GEAR_SLOTS: GearSlot[] = [
   {
     id: 'greatsword',
-    progressTarget: 5,
     label: 'Greatsword',
     note: 'Weapons',
-    lines: [
-      [
-        {
-          label: 'Damage Boost %',
-          key: 'greatsword|Damage Boost %',
-          tone: 'top',
-          isUnique: false,
-          category: 'attack',
-        },
-        {
-          label: 'Combat Speed %',
-          key: 'greatsword|Combat Speed %',
-          tone: 'top',
-          isUnique: false,
-          category: 'attack',
-        },
-        {
-          label: 'Weapon Damage Boost %',
-          key: 'greatsword|Weapon Damage Boost %',
-          tone: 'top',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Multi-hit Chance %',
-          key: 'greatsword|Multi-hit Chance %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      mightAndPrecision('greatsword'),
-      [
-        flatAttack('greatsword'),
-        {
-          label: 'Status Effect Chance %',
-          key: 'greatsword|Status Effect Chance %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-    ],
+    progressTarget: 5,
+    lines: weaponLines('greatsword'),
   },
   {
     id: 'guard',
-    progressTarget: CRAFTED_GEAR_ROLLS,
     label: 'Guard',
     note: 'Subhand',
-    lines: [
-      [
-        {
-          label: 'Damage Boost %',
-          key: 'guard|Damage Boost %',
-          tone: 'top',
-          isUnique: false,
-          category: 'attack',
-        },
-        {
-          label: 'Combat Speed %',
-          key: 'guard|Combat Speed %',
-          tone: 'top',
-          isUnique: false,
-          category: 'attack',
-        },
-        {
-          label: 'Weapon Damage Boost %',
-          key: 'guard|Weapon Damage Boost %',
-          tone: 'top',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Multi-hit Chance %',
-          key: 'guard|Multi-hit Chance %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      mightAndPrecision('guard'),
-      [
-        flatAttack('guard'),
-        {
-          label: 'Status Effect Chance %',
-          key: 'guard|Status Effect Chance %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-    ],
+    progressTarget: CRAFTED_GEAR_ROLLS,
+    lines: weaponLines('guard'),
   },
   {
     id: 'helmet',
-    progressTarget: CRAFTED_GEAR_ROLLS,
-    bonusGroup: skillGroup('helmet', 'Passive skills', PASSIVE_SKILLS),
     label: 'Helmet',
     note: 'Helm',
-    lines: [
-      [
-        {
-          label: 'Incoming Heal %',
-          key: 'helmet|Incoming Heal %',
-          tone: 'top',
-          isUnique: true,
-          category: 'defense',
-        },
-      ],
-      [
-        {
-          label: 'Double Chance %',
-          key: 'helmet|Double Chance %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-        {
-          label: 'Attack Increase %',
-          key: 'helmet|Attack Increase %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Endurance %',
-          key: 'helmet|Endurance %',
-          tone: 'aplus',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-      [
-        flatAttack('helmet'),
-        {
-          label: 'Status Effect Resist %',
-          key: 'helmet|Status Effect Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Perfect Resist %',
-          key: 'helmet|Perfect Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Weapon Damage Tolerance %',
-          key: 'helmet|Weapon Damage Tolerance %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-    ],
+    progressTarget: CRAFTED_GEAR_ROLLS,
+    bonusGroup: skillGroup('helmet', 'Passive skills', PASSIVE_SKILLS),
+    lines: armorLines('helmet', {
+      top: defense('Incoming Heal %', true),
+      attack: ['Double Chance %', 'Attack Increase %'],
+      defense: ['Endurance %'],
+      pvp: [defense('Status Effect Resist %'), defense('Perfect Resist %'), defense('Weapon Damage Tolerance %')],
+    }),
   },
   {
     id: 'pauldrons',
-    progressTarget: CRAFTED_GEAR_ROLLS,
-    bonusGroup: skillGroup('pauldrons', 'Passive skills', PASSIVE_SKILLS),
     label: 'Pauldrons',
     note: 'Shoulder',
-    lines: [
-      [
-        {
-          label: 'Critical Damage Boost %',
-          key: 'pauldrons|Critical Damage Boost %',
-          tone: 'top',
-          isUnique: true,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Double Chance %',
-          key: 'pauldrons|Double Chance %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Defense Increase %',
-          key: 'pauldrons|Defense Increase %',
-          tone: 'aplus',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Restoration %',
-          key: 'pauldrons|Regeneration %',
-          tone: 'aplus',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-      [
-        flatAttack('pauldrons'),
-        {
-          label: 'Status Effect Resist %',
-          key: 'pauldrons|Status Effect Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Endurance Penetration %',
-          key: 'pauldrons|Endurance Penetration %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'attack',
-        },
-        {
-          label: 'Perfect Resist %',
-          key: 'pauldrons|Perfect Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-    ],
+    progressTarget: CRAFTED_GEAR_ROLLS,
+    bonusGroup: skillGroup('pauldrons', 'Passive skills', PASSIVE_SKILLS),
+    lines: armorLines('pauldrons', {
+      top: attack('Critical Damage Boost %', true),
+      attack: ['Double Chance %'],
+      defense: ['Defense Increase %', 'Restoration %'],
+      pvp: [defense('Status Effect Resist %'), attack('Endurance Penetration %'), defense('Perfect Resist %')],
+    }),
   },
   {
     id: 'chest',
-    progressTarget: CRAFTED_GEAR_ROLLS,
-    bonusGroup: skillGroup('chest', 'Passive skills', PASSIVE_SKILLS),
     label: 'Chest',
     note: 'Top',
-    lines: [
-      [
-        {
-          label: 'Damage Boost %',
-          key: 'chest|Damage Boost %',
-          tone: 'top',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Perfect Chance %',
-          key: 'chest|Perfect Chance %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Defense Increase %',
-          key: 'chest|Defense Increase %',
-          tone: 'aplus',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Restoration %',
-          key: 'chest|Regeneration %',
-          tone: 'aplus',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-      [
-        flatAttack('chest'),
-        {
-          label: 'Status Effect Resist %',
-          key: 'chest|Status Effect Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Double Resist %',
-          key: 'chest|Double Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Weapon Damage Tolerance %',
-          key: 'chest|Weapon Damage Tolerance %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-    ],
+    progressTarget: CRAFTED_GEAR_ROLLS,
+    bonusGroup: skillGroup('chest', 'Passive skills', PASSIVE_SKILLS),
+    lines: armorLines('chest', {
+      top: attack('Damage Boost %'),
+      attack: ['Perfect Chance %'],
+      defense: ['Defense Increase %', 'Restoration %'],
+      pvp: [defense('Status Effect Resist %'), defense('Double Resist %'), defense('Weapon Damage Tolerance %')],
+    }),
   },
   {
     id: 'belt',
@@ -410,271 +204,55 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'legs',
-    progressTarget: CRAFTED_GEAR_ROLLS,
-    bonusGroup: skillGroup('legs', 'Passive skills', PASSIVE_SKILLS),
     label: 'Legs',
     note: 'Pants',
-    lines: [
-      [
-        {
-          label: 'Damage Tolerance %',
-          key: 'legs|Damage Tolerance %',
-          tone: 'top',
-          isUnique: true,
-          category: 'defense',
-        },
-      ],
-      [
-        {
-          label: 'Perfect Chance %',
-          key: 'legs|Perfect Chance %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-        {
-          label: 'Attack Increase %',
-          key: 'legs|Attack Increase %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Endurance %',
-          key: 'legs|Endurance %',
-          tone: 'aplus',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-      [
-        flatAttack('legs'),
-        {
-          label: 'Status Effect Resist %',
-          key: 'legs|Status Effect Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Double Resist %',
-          key: 'legs|Double Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Multi-hit Resist %',
-          key: 'legs|Multi-hit Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-    ],
+    progressTarget: CRAFTED_GEAR_ROLLS,
+    bonusGroup: skillGroup('legs', 'Passive skills', PASSIVE_SKILLS),
+    lines: armorLines('legs', {
+      top: defense('Damage Tolerance %', true),
+      attack: ['Perfect Chance %', 'Attack Increase %'],
+      defense: ['Endurance %'],
+      pvp: [defense('Status Effect Resist %'), defense('Double Resist %'), defense('Multi-hit Resist %')],
+    }),
   },
   {
     id: 'gloves',
-    progressTarget: CRAFTED_GEAR_ROLLS,
-    bonusGroup: skillGroup('gloves', 'Passive skills', PASSIVE_SKILLS),
     label: 'Gloves',
     note: 'Gloves',
-    lines: [
-      [
-        {
-          label: 'Combat Speed %',
-          key: 'gloves|Combat Speed %',
-          tone: 'top',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Perfect Chance %',
-          key: 'gloves|Perfect Chance %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Defense Increase %',
-          key: 'gloves|Defense Increase %',
-          tone: 'aplus',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Restoration %',
-          key: 'gloves|Regeneration %',
-          tone: 'aplus',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-      [
-        flatAttack('gloves'),
-        {
-          label: 'Status Effect Resist %',
-          key: 'gloves|Status Effect Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Endurance Penetration %',
-          key: 'gloves|Endurance Penetration %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'attack',
-        },
-        {
-          label: 'Multi-hit Resist %',
-          key: 'gloves|Multi-hit Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-    ],
+    progressTarget: CRAFTED_GEAR_ROLLS,
+    bonusGroup: skillGroup('gloves', 'Passive skills', PASSIVE_SKILLS),
+    lines: armorLines('gloves', {
+      top: attack('Combat Speed %'),
+      attack: ['Perfect Chance %'],
+      defense: ['Defense Increase %', 'Restoration %'],
+      pvp: [defense('Status Effect Resist %'), attack('Endurance Penetration %'), defense('Multi-hit Resist %')],
+    }),
   },
   {
     id: 'cloak',
-    progressTarget: CRAFTED_GEAR_ROLLS,
-    bonusGroup: skillGroup('cloak', 'Passive skills', PASSIVE_SKILLS),
     label: 'Cloak',
     note: 'Cape',
-    lines: [
-      [
-        {
-          label: 'Critical Damage Tolerance %',
-          key: 'cloak|Critical Damage Tolerance %',
-          tone: 'top',
-          isUnique: true,
-          category: 'defense',
-        },
-      ],
-      [
-        {
-          label: 'Double Chance %',
-          key: 'cloak|Double Chance %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-        {
-          label: 'Attack Increase %',
-          key: 'cloak|Attack Increase %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Endurance %',
-          key: 'cloak|Endurance %',
-          tone: 'aplus',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-      [
-        flatAttack('cloak'),
-        {
-          label: 'Status Effect Resist %',
-          key: 'cloak|Status Effect Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Endurance Penetration %',
-          key: 'cloak|Endurance Penetration %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'attack',
-        },
-        {
-          label: 'Weapon Damage Tolerance %',
-          key: 'cloak|Weapon Damage Tolerance %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-    ],
+    progressTarget: CRAFTED_GEAR_ROLLS,
+    bonusGroup: skillGroup('cloak', 'Passive skills', PASSIVE_SKILLS),
+    lines: armorLines('cloak', {
+      top: defense('Critical Damage Tolerance %', true),
+      attack: ['Double Chance %', 'Attack Increase %'],
+      defense: ['Endurance %'],
+      pvp: [defense('Status Effect Resist %'), attack('Endurance Penetration %'), defense('Weapon Damage Tolerance %')],
+    }),
   },
   {
     id: 'shoes',
-    progressTarget: CRAFTED_GEAR_ROLLS,
-    bonusGroup: skillGroup('shoes', 'Passive skills', PASSIVE_SKILLS),
     label: 'Shoes',
     note: 'Boots',
-    lines: [
-      [
-        {
-          label: 'Move Speed %',
-          key: 'shoes|Move Speed %',
-          tone: 'top',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Perfect Chance %',
-          key: 'shoes|Perfect Chance %',
-          tone: 's',
-          isUnique: false,
-          category: 'attack',
-        },
-      ],
-      [
-        {
-          label: 'Defense Increase %',
-          key: 'shoes|Defense Increase %',
-          tone: 'aplus',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Restoration %',
-          key: 'shoes|Regeneration %',
-          tone: 'aplus',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-      [
-        flatAttack('shoes'),
-        {
-          label: 'Status Effect Resist %',
-          key: 'shoes|Status Effect Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-        {
-          label: 'Endurance Penetration %',
-          key: 'shoes|Endurance Penetration %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'attack',
-        },
-        {
-          label: 'Perfect Resist %',
-          key: 'shoes|Perfect Resist %',
-          tone: 'pvp',
-          isUnique: false,
-          category: 'defense',
-        },
-      ],
-    ],
+    progressTarget: CRAFTED_GEAR_ROLLS,
+    bonusGroup: skillGroup('shoes', 'Passive skills', PASSIVE_SKILLS),
+    lines: armorLines('shoes', {
+      top: attack('Move Speed %'),
+      attack: ['Perfect Chance %'],
+      defense: ['Defense Increase %', 'Restoration %'],
+      pvp: [defense('Status Effect Resist %'), attack('Endurance Penetration %'), defense('Perfect Resist %')],
+    }),
   },
   {
     id: 'earring-1',

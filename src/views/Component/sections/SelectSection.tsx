@@ -1,7 +1,7 @@
 import { Checkbox, Code, Heading, Separator, SimpleGrid, Stack, Text } from '@chakra-ui/react'
 import Select, { ChakraSelect, type SelectOption } from 'components/select'
 import { FormField } from 'components/ui'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 
 import { SectionHeading } from '../shared'
 
@@ -17,7 +17,7 @@ const frameworkOptions: SelectOption[] = [
   { label: 'Chakra UI', value: 'chakra' },
   { label: 'Ark UI', value: 'ark' },
   { label: 'Panda CSS', value: 'panda' },
-  { label: 'Phpag Select', value: 'react-select' },
+  { label: 'React Select', value: 'react-select' },
 ]
 
 export function SelectSection() {
@@ -26,15 +26,15 @@ export function SelectSection() {
   const [wrapperValue, setWrapperValue] = useState<null | SelectOption>(frameworkOptions[0] ?? null)
   const [chakraValue, setChakraValue] = useState('chakra')
 
-  const wrapperLabel = useMemo(() => wrapperValue?.label || 'No value selected', [wrapperValue])
-  const chakraLabel = useMemo(() => formatFrameworkValue(chakraValue), [chakraValue])
+  const wrapperLabel = wrapperValue?.label ?? 'No value selected'
+  const chakraLabel = formatFrameworkValue(chakraValue)
 
   return (
-    <Stack gap={5} id="selects" scrollMarginTop="28">
+    <Stack gap={5} id="selects">
       <SectionHeading
         eyebrow="Selects"
-        subtitle="This group compares the custom react-select wrapper with Chakra v3 Select so you can evaluate ergonomics, styling control and UX differences side by side."
-        title="Two select implementations, one comparison surface."
+        subtitle="Type in the React Select field to filter, use arrow keys to move and press Enter to choose. Escape closes the menu and keeps focus on the field."
+        title="Searchable and simple lists"
       />
 
       <Stack gap={0} layerStyle="panel">
@@ -101,7 +101,7 @@ export function SelectSection() {
               <Checkbox.Control>
                 <Checkbox.Indicator />
               </Checkbox.Control>
-              <Checkbox.Label>Keep menu open</Checkbox.Label>
+              <Checkbox.Label>Open menu</Checkbox.Label>
             </Checkbox.Root>
 
             <Select
@@ -109,12 +109,13 @@ export function SelectSection() {
               menuIsOpen={isMenuPinnedOpen}
               onChange={(value) => setSelectedFruit(value)}
               onMenuClose={() => setIsMenuPinnedOpen(false)}
+              onMenuOpen={() => setIsMenuPinnedOpen(true)}
               options={fruitOptions.concat(frameworkOptions)}
               placeholder="Open state can be controlled"
               value={selectedFruit}
             />
             <Text color="fg.subtle" textStyle="body">
-              Toggle the checkbox to pin the menu open, then close it from the control flow.
+              The checkbox and field share the same open state.
             </Text>
           </FormField>
         </SimpleGrid>
@@ -142,6 +143,15 @@ export function SelectSection() {
             />
           </FormField>
 
+          <FormField htmlFor="guide-chakra-default" label="Uncontrolled">
+            <ChakraSelect
+              defaultValue="ark"
+              id="guide-chakra-default"
+              isClearable
+              options={frameworkOptions}
+              placeholder="Choose a stack"
+            />
+          </FormField>
           <FormField htmlFor="guide-chakra-select-readonly" label="Chakra read only">
             <ChakraSelect
               id="guide-chakra-select-readonly"

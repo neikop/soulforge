@@ -11,11 +11,14 @@ conventions belong in [DESIGN.md](../DESIGN.md); the development workflow belong
 | `src/views/Soulforge/data.ts`                | Gear slots, stat pools, stat groups and Bracelet recommendations.                          |
 | `src/views/Soulforge/types.ts`               | Soul Binding data shapes, tiers and tones.                                                 |
 | `src/views/Soulforge/progress.ts`            | Soul Binding storage keys, parsing and legacy-key migrations.                              |
-| `src/views/Soulforge/useProgress.ts`         | Soul Binding interaction state and browser persistence.                                    |
+| `src/views/Soulforge/useProgress.ts`         | Soul Binding interaction state and storage subscription.                                   |
 | `src/views/GenusInsight/data.ts`             | Board definitions, slot targets, priorities, tiers and completion keys.                    |
 | `src/views/GenusInsight/progress.ts`         | Genus selection parsing and compatibility with archived PvE rolls.                         |
-| `src/views/GenusInsight/useGenusProgress.ts` | Independent board progress, derived counts and browser persistence.                        |
+| `src/views/GenusInsight/useGenusProgress.ts` | Board interactions, derived progress and storage subscription.                             |
 | `src/views/Arcana/`                          | Gladiator Arcana card pools, hybrid targets, progress calculation and browser persistence. |
+
+The shared browser boundary lives in `src/storage/progressStore.ts` and `src/hooks/useStoredProgress.ts`. It handles storage
+access, subscriptions and warnings. Feature hooks own the changes requested by users.
 
 Keep definitions in these modules rather than copying pools, targets or counts into JSX or shared UI. The data modules
 are authoritative for current values; this document records their contract and evidence, not a second target matrix.
@@ -23,7 +26,10 @@ are authoritative for current values; this document records their contract and e
 ## Soul Binding display contract
 
 - Gear List uses one card per item, with two cards per row on desktop and one on narrow screens. Each card separates
-  Attack and Defense; empty cards retain those columns and a minimum empty row of 24px.
+  Attack and Defense into columns that stack on narrow screens. Attack uses the full width if Defense has no options.
+  Empty cards retain both columns and a minimum empty row of 24px.
+- The page header sums per-item counts capped at each item's target. Extra selections stay checked.
+  The item shows the full number selected.
 - Progress uses Season 2 Heroic crafted targets of five for Greatsword and six for Guard, armor and accessories.
   Ludra bracelets track four rolls each. Belt and Amulet have no random rolls or progress bars.
 - Armor, Greatsword and Guard show percentage lines and flat Attack at tier A.
@@ -74,10 +80,10 @@ are authoritative for current values; this document records their contract and e
 - Each Unique card tracks up to four eligible skill rolls at +1 through +4. Reducing a skill to zero frees its roll slot.
 - Each card has an equipped-set selector. Sets with an unlocked bonus appear directly under Set bonuses. Other sets are
   available in a disclosure. Unlocked thresholds come from the current selections. A slot with No set contributes zero pieces.
-- The equipped-set menu supports search by set name. Its width adjusts to the viewport to fit the card icons and short
+- Type in the equipped-set field to search by set name. The menu fits the viewport and shows card icons with short
   2-piece and 4-piece effects.
-- Each card shows up to six main options, with target skills first and eligible alternatives ordered by tier. The footer
-  chevron expands a bounded, scrollable list of the remaining skills.
+- Each card shows up to six main options, with target skills first and eligible alternatives ordered by tier.
+  The footer shows how many extra skills are selected and expands a scrollable list of the remaining skills.
 - Skill totals are ordered by tier. The three core actives are S+, passives are S, secondary actives with a +2 target
   are A, and the remaining actives are B. Tiers express this hybrid build's priorities.
 - Skill totals show all rolled levels. The header sums the smaller of the current and target levels for each skill
@@ -104,8 +110,12 @@ Progress remains local to the browser origin. `localhost`, `127.0.0.1`, differen
 share localStorage. To transfer progress manually, export the values of the relevant keys from the old origin, set
 the same keys at the destination origin and reload. Do not commit personal progress to the repository.
 
+Reading or migrating progress never writes it back until a user edits that checklist. Tabs on the same
+origin refresh from storage events. Each edit reads the latest available value first. Concurrent writes can still conflict.
+
 Malformed or unavailable storage must leave a usable checklist. Saving failures show the shared warning toast and
-keep interaction available for the current session. Derive visible counts from recognized data keys rather than every
+keep unsaved changes across routes until reload or tab close. A subsequent edit retries a save only when the
+stored value still matches the last successful read. Derive visible counts from recognized data keys rather than every
 entry found in storage.
 
 ### Existing Soul Binding migrations

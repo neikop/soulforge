@@ -1,26 +1,31 @@
 import { Box, Center, Flex, Heading, Image, SimpleGrid, Stack, Text } from '@chakra-ui/react'
 import { SegmentedProgress } from 'components/ui'
 
-import type { GearSlot, OwnedLines, PillLine } from '../types'
+import type { getGearProgress } from '../progress'
+import type { OwnedLines, PillLine } from '../types'
 
 import { BASE_CHANCES } from '../baseChances'
-import { slotLines } from '../data'
 import { StatPill } from '../StatPill'
 import { GearStatGrid } from './GearStatGrid'
 
 type GearListProps = {
-  label: string
   onToggle: (key: string) => void
   ownedLines: OwnedLines
-  slots: GearSlot[]
+  slots: ReturnType<typeof getGearProgress>['slots']
 }
 
-export function GearList({ label, slots, ownedLines, onToggle }: GearListProps) {
+export function GearList({ slots, ownedLines, onToggle }: GearListProps) {
   return (
-    <SimpleGrid aria-label={label} columns={{ base: 1, lg: 2 }} gap={4} id="gearList">
-      {slots.map((slot) => {
+    <SimpleGrid
+      alignItems="start"
+      aria-label="Gear List"
+      as="section"
+      columns={{ base: 1, lg: 2 }}
+      gap={4}
+      id="gearList"
+    >
+      {slots.map(({ slot, count, selected }) => {
         const target = slot.progressTarget
-        const count = Math.min(target, slotLines(slot).filter((line) => ownedLines[line.key]).length)
         function renderPill(line: PillLine) {
           return (
             <StatPill
@@ -47,7 +52,7 @@ export function GearList({ label, slots, ownedLines, onToggle }: GearListProps) 
               as="header"
               bg="bg.elevated"
               borderBottomWidth="1px"
-              borderTopRadius="lg"
+              borderTopRadius="inherit"
               gap={3}
               px={4}
               py={3}
@@ -59,6 +64,11 @@ export function GearList({ label, slots, ownedLines, onToggle }: GearListProps) 
                 <Heading as="h2" id={`gear-${slot.id}`} textStyle="title">
                   {slot.label}
                 </Heading>
+                {!target && (
+                  <Text color="fg.muted" textStyle="actionCompact">
+                    No random rolls
+                  </Text>
+                )}
                 {slot.note && slot.note !== slot.label && (
                   <Text color="fg.muted" textStyle="actionCompact">
                     {slot.note}
@@ -66,7 +76,14 @@ export function GearList({ label, slots, ownedLines, onToggle }: GearListProps) 
                 )}
               </Stack>
               {target > 0 && (
-                <SegmentedProgress aria-label={`${slot.label} progress`} flexShrink={0} total={target} value={count} />
+                <Stack flexShrink={0} gap={1}>
+                  <SegmentedProgress aria-label={`${slot.label} progress`} total={target} value={count} />
+                  {selected > target && (
+                    <Text color="warning.fg" textAlign="end" textStyle="bodyCompact">
+                      {selected} selected
+                    </Text>
+                  )}
+                </Stack>
               )}
             </Flex>
             {slot.lines.length !== 0 && <GearStatGrid lines={slot.lines} renderPill={renderPill} />}

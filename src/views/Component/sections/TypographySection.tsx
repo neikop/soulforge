@@ -99,7 +99,7 @@ const matrixTypographyItems = [
 
 export function TypographySection() {
   return (
-    <Stack gap={5} id="typography" scrollMarginTop="28">
+    <Stack gap={5} id="typography">
       <SectionHeading
         eyebrow="Typography"
         subtitle="Content and control roles each own a fixed size, line-height and weight combination. Product UI uses only normal, mid and bold weights."
@@ -111,10 +111,14 @@ export function TypographySection() {
           {typographyItems.map((item) => (
             <Stack borderRadius="md" borderWidth={1} gap={3} key={item.label} p={4}>
               <Stack alignItems="flex-start" gap={2}>
-                <Badge background="primary.surface" color="primary.strong">
+                <Badge background="primary.surface" color="primary.strong" maxW="full" whiteSpace="normal">
                   {item.label} · {item.metrics}
                 </Badge>
-                <Text color={item.label === 'meta' ? 'primary.main' : undefined} textStyle={item.label}>
+                <Text
+                  color={item.label === 'meta' ? 'primary.main' : undefined}
+                  overflowWrap="anywhere"
+                  textStyle={item.label}
+                >
                   {item.preview}
                 </Text>
               </Stack>
@@ -130,7 +134,13 @@ export function TypographySection() {
         <Stack gap={4}>
           {controlTypographyItems.map((item) => (
             <Stack borderRadius="md" borderWidth={1} gap={2} key={item.label} p={4}>
-              <Badge alignSelf="flex-start" background="primary.surface" color="primary.strong">
+              <Badge
+                alignSelf="flex-start"
+                background="primary.surface"
+                color="primary.strong"
+                maxW="full"
+                whiteSpace="normal"
+              >
                 {item.label} · {item.metrics}
               </Badge>
               <Text textStyle={item.label}>{item.preview}</Text>

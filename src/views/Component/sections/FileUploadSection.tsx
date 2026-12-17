@@ -15,11 +15,11 @@ export function FileUploadSection() {
   const [logoFiles, setLogoFiles] = useState<File[]>([])
 
   return (
-    <Stack gap={5} id="file-upload" scrollMarginTop="28">
+    <Stack gap={5} id="file-upload">
       <SectionHeading
         eyebrow="File Upload"
-        subtitle="The shared field owns selection, constraints, removal and local preview. Features still own remote URLs, API uploads and persistence."
-        title="Validate files before a feature starts uploading."
+        subtitle="Click anywhere in the dropzone or focus it and press Enter. Files stay in this browser."
+        title="Check files before uploading."
       />
 
       <SimpleGrid columns={{ base: 1, lg: 2 }} gap={5}>
@@ -32,7 +32,7 @@ export function FileUploadSection() {
           >
             <FileUploadField
               accept={IMAGE_ACCEPT}
-              description="PNG, JPG, SVG or WebP · maximum 2 MB"
+              chooseLabel="Choose logo"
               files={logoFiles}
               inputProps={{
                 'aria-describedby': 'guide-logo-upload-help',
@@ -57,6 +57,7 @@ export function FileUploadSection() {
           >
             <FileUploadField
               accept={{ 'application/pdf': ['.pdf'], 'text/csv': ['.csv'] }}
+              chooseLabel="Choose documents"
               description="PDF or CSV · up to three files"
               inputProps={{
                 'aria-describedby': 'guide-document-upload-help',

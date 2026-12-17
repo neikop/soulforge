@@ -14,8 +14,7 @@ pnpm dev
 ```
 
 Open [localhost:3008](http://localhost:3008). Installation also generates Chakra types through `postinstall`.
-The planners do not require environment variables. If adding API-backed features, start with [.env.example](.env.example)
-and the existing configuration under `src/config/`.
+The planners run locally without environment variables.
 
 ## Pages
 
@@ -30,8 +29,9 @@ All routes share a compact header, navigation, theme controls and workspace. The
 the selected mode. Wide tables scroll within their container on smaller screens. Tab indicators respect reduced motion.
 UI copy uses English and preserves in-game stat names.
 
-Checklists save to this browser's localStorage. Each ring, earring and Genus board is tracked independently. Storage is
-specific to the origin: a different hostname, port or deployment has separate progress. See the
+Checklists save on edit and update across tabs on the same origin. If saving fails, changes stay in memory until the tab
+reloads or closes. Each ring, earring, bracelet and Genus board is tracked independently. A different hostname,
+port or deployment has separate progress. See the
 [data and progress contract](docs/game-data.md#browser-progress) before changing identifiers or migrating progress.
 
 ## Documentation
@@ -50,20 +50,20 @@ alongside changes instead of maintaining competing definitions.
 
 ## Source map
 
-| Location                                       | Responsibility                                                     |
-| ---------------------------------------------- | ------------------------------------------------------------------ |
-| `src/App.tsx`, `src/routes/`                   | Route composition and route identifiers.                           |
-| `src/views/Soulforge/`                         | Soul Binding data, rendering and checklist state.                  |
-| `src/views/GenusInsight/`                      | Genus targets, board matrix and independent progress.              |
-| `src/views/Arcana/`                            | Gladiator Arcana pools, targets and saved skill rolls.             |
-| `src/views/Component/`                         | Shared UI reference examples.                                      |
-| `src/components/layouts/`                      | App shell and route headings.                                      |
-| `src/components/theme/`                        | Semantic colors, typography, surface styles and Chakra recipes.    |
-| `src/components/ui/`, `src/components/select/` | Domain-neutral controls and third-party adapters.                  |
-| `src/components/app/`                          | Providers, global feedback and theme controls.                     |
-| `src/services/`, `src/config/`, `src/store/`   | HTTP boundary, runtime configuration and cross-route client state. |
-| `scripts/`                                     | Theme contrast checks and progress regression tests.               |
-| `public/`                                      | Brand assets, favicons, home-screen icons and web manifest.        |
+| Location                                       | Responsibility                                                         |
+| ---------------------------------------------- | ---------------------------------------------------------------------- |
+| `src/App.tsx`, `src/routes/`                   | Route composition and route identifiers.                               |
+| `src/views/Soulforge/`                         | Soul Binding data, rendering and checklist state.                      |
+| `src/views/GenusInsight/`                      | Genus targets, board matrix and independent progress.                  |
+| `src/views/Arcana/`                            | Gladiator Arcana pools, targets and saved skill rolls.                 |
+| `src/views/Component/`                         | Shared UI reference examples.                                          |
+| `src/components/layouts/`                      | App shell and route headings.                                          |
+| `src/components/theme/`                        | Semantic colors, typography, surface styles and Chakra recipes.        |
+| `src/components/ui/`, `src/components/select/` | Domain-neutral controls and third-party adapters.                      |
+| `src/components/app/`                          | Providers, global feedback and theme controls.                         |
+| `src/storage/`, `src/hooks/`                   | Browser persistence, progress subscriptions and shared feedback hooks. |
+| `scripts/`                                     | Theme contrast checks and progress regression tests.                   |
+| `public/`                                      | Brand assets, favicons, home-screen icons and web manifest.            |
 
 See [DESIGN.md](DESIGN.md#logic-ownership) before placing new logic or promoting a feature component to shared UI.
 

@@ -1,34 +1,19 @@
 import type { CSSProperties, RefAttributes } from 'react'
-import type {
-  FocusDirection,
-  GroupBase,
-  InputActionMeta,
-  PropsValue,
-  SelectComponentsConfig,
-  SelectInstance,
-  StylesConfig,
-} from 'react-select'
+import type { GroupBase, SelectComponentsConfig, SelectInstance, StylesConfig } from 'react-select'
 
-import { mergeRefs, useControllableState, useEnvironmentContext, useToken } from '@chakra-ui/react'
-import { forwardRef, useCallback, useId, useMemo, useRef, useState } from 'react'
+import { useEnvironmentContext, useToken } from '@chakra-ui/react'
+import { forwardRef, useId, useMemo } from 'react'
 import ReactSelect, { mergeStyles } from 'react-select'
 
-import type { InternalSelectProps, SelectProps } from './types'
+import type { SelectProps } from './types'
 
 import ClearIndicator from './ClearIndicator'
 import DropdownIndicator from './DropdownIndicator'
-import Input from './Input'
-import Menu from './Menu'
 import MultiValueRemove from './MultiValueRemove'
 import OptionComponent from './Option'
 import { selectSizeTokens } from './types'
-import ValueContainer from './ValueContainer'
 
 export type { SelectOption } from './types'
-
-function getEmptyValue<Option>(isMulti: boolean) {
-  return (isMulti ? [] : null) as PropsValue<Option>
-}
 
 function getPortalTarget(rootNode: Document | Node | ShadowRoot) {
   if (typeof ShadowRoot !== 'undefined' && rootNode instanceof ShadowRoot) {
@@ -49,35 +34,20 @@ function getPortalTarget(rootNode: Document | Node | ShadowRoot) {
 function SelectComponent<Option, IsMulti extends boolean = false, Group extends GroupBase<Option> = GroupBase<Option>>(
   {
     components: customComponents,
-    defaultValue,
-    inputValue: inputValueProp,
     instanceId,
     isInvalid = false,
     isMulti,
-    isSearchable = true,
-    menuIsOpen: menuIsOpenProp,
     menuPortalTarget,
     menuPosition = 'absolute',
-    onBlur,
-    onChange,
-    onFocus,
-    onInputChange,
-    onMenuClose,
-    onMenuOpen,
-    placeholder,
-    searchInputPlacement = 'menu',
     size = 'md',
     styles,
-    value,
     ...props
   }: SelectProps<Option, IsMulti, Group>,
   ref: React.ForwardedRef<SelectInstance<Option, IsMulti, Group>>,
 ) {
-  const localRef = useRef<null | SelectInstance<Option, IsMulti, Group>>(null)
   const inputId = useId()
   const { getRootNode } = useEnvironmentContext()
   const currentSizeTokens = selectSizeTokens[size]
-  const menuSearchEnabled = Boolean(isSearchable) && searchInputPlacement === 'menu'
   const [fontSize = 'inherit'] = useToken('fontSizes', [currentSizeTokens.fontSizeToken])
   const [lineHeight = 'normal'] = useToken('lineHeights', [currentSizeTokens.lineHeightToken])
   const [controlHeight = 'auto', multiValueHeight = 'auto'] = useToken('sizes', [
@@ -132,124 +102,45 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
     'bg.subtle',
     'border.default',
     'error.border',
-    'gray.focusRing',
+    'primary.focusRing',
     'fg.subtle',
     'fg.muted',
     'fg.default',
+    'border.control',
+    'fg.placeholder',
   ])
-  const [bgCanvas, bgMuted, bgSubtle, borderDefault, errorBorder, focusRingColor, fgSubtle, fgMuted, fgDefault] = tokens
+  const [
+    bgCanvas,
+    bgMuted,
+    bgSubtle,
+    borderDefault,
+    errorBorder,
+    focusRingColor,
+    fgSubtle,
+    fgMuted,
+    fgDefault,
+    controlBorder,
+    placeholderColor,
+  ] = tokens
   const [radiusSm] = useToken('radii', ['sm'])
   const [shadowSm] = useToken('shadows', ['sm'])
   const [fontWeightNormal, fontWeightMid] = useToken('fontWeights', ['normal', 'mid'])
   const [spaceHalf, spaceOne, spaceOneHalf, spaceTwo] = useToken('spacing', ['0.5', '1', '1.5', '2'])
-
-  const [menuFocused, setMenuFocused] = useState(false)
-  const [uncontrolledInputValue, setUncontrolledInputValue] = useState('')
-  const resolvedInputValue = inputValueProp ?? uncontrolledInputValue
-
-  const [selectedValue, setSelectedValue] = useControllableState<PropsValue<Option>>({
-    defaultValue: defaultValue !== undefined ? defaultValue : getEmptyValue<Option>(Boolean(isMulti)),
-    value,
-  })
-
-  const closeMenu = useCallback(() => {
-    if (menuIsOpenProp === undefined) {
-      setMenuFocused(false)
-    }
-    if (inputValueProp === undefined) {
-      setUncontrolledInputValue('')
-    }
-  }, [inputValueProp, menuIsOpenProp])
-
-  const focusMenuOption = useCallback((direction?: FocusDirection) => {
-    localRef.current?.focusOption(direction)
-  }, [])
-
-  const selectFocusedOption = useCallback(() => {
-    const focusedOption = localRef.current?.state.focusedOption
-
-    if (focusedOption) {
-      localRef.current?.selectOption(focusedOption)
-    }
-  }, [])
-
-  const handleMenuInputChange = useCallback(
-    (nextValue: string, actionMeta: InputActionMeta) => {
-      const callbackResult = onInputChange?.(nextValue, actionMeta)
-      const finalValue = typeof callbackResult === 'string' ? callbackResult : nextValue
-
-      if (inputValueProp === undefined) {
-        setUncontrolledInputValue(finalValue)
-      }
-
-      return finalValue
-    },
-    [inputValueProp, onInputChange],
-  )
-
-  const internalSelectProps = useMemo(
-    () =>
-      ({
-        __focusMenuOption: focusMenuOption,
-        __fontSize: fontSize,
-        __lineHeight: lineHeight,
-        __menuInputPlaceholder: typeof placeholder === 'string' ? placeholder : undefined,
-        __menuInputValue: resolvedInputValue,
-        __menuSearchEnabled: menuSearchEnabled,
-        __onMenuBlur: closeMenu,
-        __onMenuFocus: () => {
-          if (menuIsOpenProp === undefined) {
-            setMenuFocused(true)
-          }
-        },
-        __onMenuInputChange: handleMenuInputChange,
-        __selectFocusedOption: selectFocusedOption,
-      }) satisfies Pick<
-        InternalSelectProps<Option, IsMulti, Group>,
-        | '__focusMenuOption'
-        | '__fontSize'
-        | '__lineHeight'
-        | '__menuInputPlaceholder'
-        | '__menuInputValue'
-        | '__menuSearchEnabled'
-        | '__onMenuBlur'
-        | '__onMenuFocus'
-        | '__onMenuInputChange'
-        | '__selectFocusedOption'
-      >,
-    [
-      closeMenu,
-      focusMenuOption,
-      fontSize,
-      handleMenuInputChange,
-      lineHeight,
-      menuIsOpenProp,
-      menuSearchEnabled,
-      placeholder,
-      resolvedInputValue,
-      selectFocusedOption,
-    ],
-  )
 
   const mergedComponents = useMemo<SelectComponentsConfig<Option, IsMulti, Group>>(
     () => ({
       ClearIndicator,
       DropdownIndicator,
       IndicatorSeparator: null,
-      ...(menuSearchEnabled ? { Input, Menu, ValueContainer } : {}),
       MultiValueRemove,
       Option: OptionComponent,
       ...customComponents,
     }),
-    [customComponents, menuSearchEnabled],
+    [customComponents],
   )
 
   const mergedStyles = useMemo<StylesConfig<Option, IsMulti, Group>>(() => {
     const controlFocusColor = isInvalid ? errorBorder : focusRingColor
-    const inlineControlValue = menuSearchEnabled
-    const centeredSingleControlValue = !isMulti && !inlineControlValue
-    const paddedValueContainer = isMulti || inlineControlValue
-
     const defaultStyles: StylesConfig<Option, IsMulti, Group> = {
       clearIndicator: (base) => ({
         ...base,
@@ -269,15 +160,17 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
         Reflect.deleteProperty(controlBase, 'outline')
 
         const isControlActive = !state.isDisabled && (state.isFocused || state.menuIsOpen)
-        const idleBorderColor = isInvalid ? errorBorder : borderDefault
+        const idleBorderColor = isInvalid ? errorBorder : controlBorder
         const controlBorderColor = isControlActive ? 'var(--focus-ring-color)' : idleBorderColor
 
         return {
           ...controlBase,
           '--focus-ring-color': controlFocusColor,
           ':hover': {
-            borderColor: controlBorderColor,
+            borderColor: state.isDisabled || isInvalid ? controlBorderColor : focusRingColor,
+            '& .chakra-select__placeholder': { color: state.isDisabled ? placeholderColor : fgMuted },
           },
+          '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
           backgroundColor: state.isDisabled ? bgMuted : bgCanvas,
           borderColor: controlBorderColor,
           borderRadius: radiusSm,
@@ -327,20 +220,10 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
       input: (base) => ({
         ...base,
         color: fgDefault,
-        display: menuSearchEnabled ? 'inline-grid' : 'flex',
         fontSize,
         lineHeight,
         margin: 0,
         padding: 0,
-        ...(menuSearchEnabled
-          ? {
-              opacity: 0,
-              overflow: 'hidden',
-              pointerEvents: 'none',
-              position: 'absolute',
-              width: 0,
-            }
-          : {}),
       }),
       loadingMessage: (base) => ({
         ...base,
@@ -359,7 +242,7 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
       menuList: (base) => ({
         ...base,
         display: 'grid',
-        gap: menuSearchEnabled ? spaceHalf : undefined,
+        gap: spaceHalf,
         gridTemplateColumns: 'minmax(0, 1fr)',
         padding: currentSize.menuPadding,
       }),
@@ -412,7 +295,7 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
           borderColor: state.isDisabled ? 'transparent' : borderDefault,
         },
         ':active': {
-          backgroundColor: bgMuted,
+          backgroundColor: state.isDisabled ? bgCanvas : bgMuted,
         },
         backgroundColor: state.isSelected ? bgMuted : state.isFocused ? bgSubtle : bgCanvas,
         borderColor: state.isFocused || state.isSelected ? borderDefault : 'transparent',
@@ -428,13 +311,12 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
       }),
       placeholder: (base) => ({
         ...base,
-        color: fgSubtle,
+        color: placeholderColor,
+        fontStyle: 'italic',
+        fontSynthesis: 'style',
         fontSize,
         lineHeight,
         margin: 0,
-        position: inlineControlValue ? 'static' : centeredSingleControlValue ? 'absolute' : base.position,
-        top: centeredSingleControlValue ? '50%' : base.top,
-        transform: inlineControlValue ? 'none' : centeredSingleControlValue ? 'translateY(-50%)' : base.transform,
       }),
       singleValue: (base, state) => ({
         ...base,
@@ -443,18 +325,13 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
         lineHeight,
         margin: 0,
         maxWidth: '100%',
-        position: inlineControlValue ? 'static' : centeredSingleControlValue ? 'absolute' : base.position,
-        top: centeredSingleControlValue ? '50%' : base.top,
-        transform: inlineControlValue ? 'none' : centeredSingleControlValue ? 'translateY(-50%)' : base.transform,
       }),
       valueContainer: (base) => ({
         ...base,
         alignItems: 'center',
-        display: 'flex',
         gap: spaceOne,
-        inset: 'auto',
-        minHeight: paddedValueContainer ? `calc(${currentSize.controlHeight} - 2px)` : undefined,
-        padding: paddedValueContainer
+        minHeight: isMulti ? `calc(${currentSize.controlHeight} - 2px)` : undefined,
+        padding: isMulti
           ? `${currentSize.valuePaddingY} ${currentSize.valuePaddingX}`
           : `0 ${currentSize.valuePaddingX}`,
         position: 'relative',
@@ -464,6 +341,8 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
     return mergeStyles(defaultStyles, styles ?? {})
   }, [
     currentSize,
+    controlBorder,
+    placeholderColor,
     bgCanvas,
     bgMuted,
     bgSubtle,
@@ -479,7 +358,6 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
     isInvalid,
     isMulti,
     lineHeight,
-    menuSearchEnabled,
     radiusSm,
     shadowSm,
     spaceHalf,
@@ -501,55 +379,19 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
     return getPortalTarget(getRootNode())
   }, [getRootNode, menuPortalTarget, menuPosition])
 
-  const controlledStateProps = useMemo(
-    () => ({
-      ...(menuSearchEnabled && menuFocused && menuIsOpenProp === undefined ? { menuIsOpen: true } : {}),
-      ...(menuIsOpenProp !== undefined ? { menuIsOpen: menuIsOpenProp } : {}),
-      ...(menuSearchEnabled || inputValueProp !== undefined ? { inputValue: resolvedInputValue } : {}),
-    }),
-    [inputValueProp, menuFocused, menuIsOpenProp, menuSearchEnabled, resolvedInputValue],
-  )
-
   return (
     <ReactSelect<Option, IsMulti, Group>
       {...props}
-      {...internalSelectProps}
-      {...controlledStateProps}
-      aria-invalid={isInvalid || undefined}
+      aria-invalid={isInvalid || props['aria-invalid']}
       classNamePrefix="chakra-select"
       components={mergedComponents}
       instanceId={instanceId ?? inputId}
       isMulti={isMulti}
-      isSearchable={isSearchable}
       menuPortalTarget={resolvedMenuPortalTarget}
       menuPosition={menuPosition}
-      onBlur={onBlur}
-      onChange={(nextValue, actionMeta) => {
-        if (menuSearchEnabled && !isMulti) {
-          closeMenu()
-        }
-        setSelectedValue(nextValue as PropsValue<Option>)
-        onChange?.(nextValue, actionMeta)
-      }}
-      onFocus={(event) => {
-        if (menuSearchEnabled && menuIsOpenProp === undefined) {
-          setMenuFocused(true)
-        }
-        onFocus?.(event)
-      }}
-      onInputChange={handleMenuInputChange}
-      onMenuClose={onMenuClose}
-      onMenuOpen={() => {
-        if (menuSearchEnabled && menuIsOpenProp === undefined) {
-          setMenuFocused(true)
-        }
-        onMenuOpen?.()
-      }}
-      placeholder={placeholder}
-      ref={mergeRefs(localRef, ref)}
+      ref={ref}
       styles={mergedStyles}
       unstyled
-      value={selectedValue}
     />
   )
 }
@@ -557,8 +399,8 @@ function SelectComponent<Option, IsMulti extends boolean = false, Group extends 
 /**
  * React Select adapter that aligns third-party behavior with shared control geometry and semantic theme tokens.
  *
- * It supports controlled and uncontrolled values, forwards the Select instance ref and keeps menu-search interaction
- * local. Pass normal React Select labelling props such as `inputId`, `name` and `aria-label` from the owning field.
+ * React Select owns search, keyboard navigation and controlled or uncontrolled values. The ref targets the Select
+ * instance. Label the input with an external label and inputId or an accessible name.
  */
 const Select = forwardRef(SelectComponent) as <
   Option,

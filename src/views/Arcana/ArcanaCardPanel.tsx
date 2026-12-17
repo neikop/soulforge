@@ -1,5 +1,6 @@
 import {
   Box,
+  Button,
   Center,
   Collapsible,
   Flex,
@@ -19,11 +20,11 @@ import type { ArcanaCard, ArcanaCardId, ArcanaRoll, ArcanaSetId, ArcanaSkill } f
 import type { ArcanaCardProgress } from './progress'
 
 import { ArcanaSetSelect } from './ArcanaSetSelect'
-import { ARCANA_SKILLS, ARCANA_TIERS, getArcanaTier, MAX_ARCANA_SKILL_LEVELS, MAX_ARCANA_SKILLS } from './data'
+import { ARCANA_SKILLS, ARCANA_TIERS, getArcanaTier, MAX_ARCANA_SKILLS } from './data'
+import { canIncreaseRoll } from './progress'
 
 const SKILL_COLUMNS = 'minmax(0, 1fr) {sizes.14} {sizes.24}'
 const SKILL_LIST_PADDING = { base: 2, sm: 4 }
-const MAIN_SKILL_LIMIT = 6
 const CARD_SYMBOLS = {
   bell: GiRingingBell,
   chalice: GiChaliceDrops,
@@ -50,14 +51,10 @@ export function ArcanaCardPanel({
   progress,
   roll,
 }: ArcanaCardPanelProps) {
-  const { card, matched, target, covered } = progress
+  const { card, matched, target, covered, mainAlternatives, otherSkills } = progress
   const CardSymbol = CARD_SYMBOLS[card.id]
-  const rankedAlternatives = card.pool
-    .filter((skill) => !card.targets.some((option) => option.skill === skill))
-    .sort((first, second) => ARCANA_TIERS[getArcanaTier(first)].rank - ARCANA_TIERS[getArcanaTier(second)].rank)
-  const mainAlternatives = rankedAlternatives.slice(0, Math.max(0, MAIN_SKILL_LIMIT - card.targets.length))
-  const otherSkills = rankedAlternatives.slice(mainAlternatives.length)
-  const hasFullRoll = Object.keys(roll).length >= MAX_ARCANA_SKILLS
+  const usedSkills = Object.keys(roll).length
+  const extraCount = otherSkills.filter((skill) => roll[skill]).length
   const headingId = `arcana-${card.id}`
 
   function renderSkill(skill: ArcanaSkill, targetLevels = 0) {
@@ -116,7 +113,7 @@ export function ArcanaCardPanel({
           <IconButton
             aria-label={`Increase ${name} on ${card.label}`}
             colorPalette={isMet ? 'success' : undefined}
-            disabled={current >= MAX_ARCANA_SKILL_LEVELS || (current === 0 && hasFullRoll)}
+            disabled={!canIncreaseRoll(roll, skill)}
             onClick={() => onAdjust(card, skill, 1)}
             size="xs"
             variant="outline"
@@ -161,14 +158,14 @@ export function ArcanaCardPanel({
         />
       </Flex>
 
-      <Box borderBottomWidth="1px" px={SKILL_LIST_PADDING} py={2}>
+      <Stack borderBottomWidth="1px" gap={2} px={SKILL_LIST_PADDING} py={2}>
         <ArcanaSetSelect card={card} equippedSet={equippedSet} onSelectSet={onSelectSet} />
         {covered > 0 && (
-          <Text color="fg.muted" mt={2} textStyle="bodyCompact">
+          <Text color="fg.muted" textStyle="bodyCompact">
             Includes {covered} {covered === 1 ? 'point' : 'points'} from other cards.
           </Text>
         )}
-      </Box>
+      </Stack>
 
       <Box px={SKILL_LIST_PADDING} py={3}>
         <Grid
@@ -181,7 +178,9 @@ export function ArcanaCardPanel({
           textStyle="meta"
           whiteSpace="nowrap"
         >
-          <Text>Skill</Text>
+          <Text>
+            Skill · {usedSkills}/{MAX_ARCANA_SKILLS}
+          </Text>
           <Text textAlign="center">Plan</Text>
           <Text textAlign="center">Current</Text>
         </Grid>
@@ -195,11 +194,12 @@ export function ArcanaCardPanel({
         <Collapsible.Root borderTopWidth="1px" unmountOnExit>
           <Flex justify="center" px={4} py={2}>
             <Collapsible.Trigger asChild>
-              <IconButton aria-label={`Other skills on ${card.label}`} size="sm" variant="ghost">
+              <Button size="sm" variant="ghost" w="full">
+                Other skills{extraCount > 0 && ' · ' + extraCount + ' selected'}
                 <Collapsible.Indicator _motionReduce={{ transition: 'none' }} _open={{ rotate: '180deg' }}>
                   <FiChevronDown aria-hidden="true" />
                 </Collapsible.Indicator>
-              </IconButton>
+              </Button>
             </Collapsible.Trigger>
           </Flex>
           <Collapsible.Content pb={3}>

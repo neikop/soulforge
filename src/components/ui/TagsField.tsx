@@ -113,6 +113,7 @@ const TagsField = forwardRef<HTMLInputElement, TagsFieldProps>(function TagsFiel
       <TagsInput.Root
         blurBehavior="add"
         disabled={disabled}
+        ids={id ? { input: id } : undefined}
         invalid={invalid}
         name={name}
         onValueChange={(details) => setValue(details.value)}
@@ -130,7 +131,6 @@ const TagsField = forwardRef<HTMLInputElement, TagsFieldProps>(function TagsFiel
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
             autoComplete={autoComplete}
-            id={id}
             onCompositionEnd={(event) => {
               isComposingRef.current = false
               syncInputValue(event.currentTarget)

@@ -4,7 +4,8 @@ import { test } from 'node:test'
 import { GENUS_ROWS } from '../src/views/GenusInsight/data.ts'
 import { getGenusProgress, getVisibleGenusSelection, parseGenusSelections } from '../src/views/GenusInsight/progress.ts'
 import { GEAR_SLOTS, slotLines } from '../src/views/Soulforge/data.ts'
-import { parseOwnedLines } from '../src/views/Soulforge/progress.ts'
+import { createProgressStore } from '../src/storage/progressStore.ts'
+import { getGearProgress, parseOwnedLines } from '../src/views/Soulforge/progress.ts'
 
 test('saved ring rolls count once toward each crafted ring after reloading legacy progress', () => {
   const stored = {
@@ -126,4 +127,110 @@ test('Genus progress retains old PvE rolls without applying them to current targ
     lines.filter(({ key, stats }) => getVisibleGenusSelection(stats, selections[key])).map(({ key }) => key),
   )
   assert.deepEqual(visible, ['special|4', 'fera|7'])
+})
+
+test('gear progress caps each item independently and ignores unknown and hidden lines', () => {
+  const first = GEAR_SLOTS.find((slot) => slot.id === 'bracelet-1')
+  const second = GEAR_SLOTS.find((slot) => slot.id === 'bracelet-2')
+  const selected = [...slotLines(first), slotLines(second)[0]]
+  const owned = Object.fromEntries(selected.map(({ key }) => [key, true]))
+  const { slots, total, value } = getGearProgress({ ...owned, 'amulet|Attack': true, 'helmet|HP': true })
+  assert.equal(value, 5)
+  assert.equal(
+    total,
+    GEAR_SLOTS.reduce((sum, slot) => sum + slot.progressTarget, 0),
+  )
+  assert.deepEqual(
+    slots.filter(({ count }) => count).map(({ selected, count }) => [selected, count]),
+    [
+      [8, 4],
+      [1, 1],
+    ],
+  )
+})
+
+test('every gear target has enough distinct lines and stable item-specific keys', () => {
+  const keys = GEAR_SLOTS.flatMap((slot) => {
+    const lines = slotLines(slot)
+    assert.ok(lines.length >= slot.progressTarget)
+    assert.equal(new Set(lines.map((line) => line.label)).size, lines.length)
+    assert.ok(lines.every((line) => line.key.startsWith(slot.id + '|')))
+    return lines.map((line) => line.key)
+  })
+  assert.equal(new Set(keys).size, keys.length)
+})
+
+function stubStorage(t) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const data = new Map()
+  const storage = {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, raw) => data.set(key, raw),
+  }
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage })
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original)
+    else delete globalThis.localStorage
+  })
+  return { data, storage }
+}
+
+test('reading and migrating does not write until the user edits, including after a different tab changes storage', (t) => {
+  const { data } = stubStorage(t)
+  const store = createProgressStore('gear', parseOwnedLines)
+  data.set('gear', '{broken')
+  assert.deepEqual(store.getSnapshot(), {})
+  assert.equal(data.get('gear'), '{broken')
+  data.set('gear', '{"rings|Attack":true}')
+  const initial = store.getSnapshot()
+  assert.deepEqual(initial, { 'ring-1|Attack': true })
+  assert.equal(initial, store.getSnapshot())
+  assert.equal(data.get('gear'), '{"rings|Attack":true}')
+  data.set('gear', '{"rings|Might":true}')
+  assert.equal(
+    store.update((previous) => ({ ...previous, 'ring-2|Attack': true })),
+    true,
+  )
+  assert.deepEqual(JSON.parse(data.get('gear')), { 'ring-1|Might': true, 'ring-2|Attack': true })
+})
+
+test('a blocked read never overwrites stored progress even if writes are allowed', (t) => {
+  const { data, storage } = stubStorage(t)
+  data.set('gear', '{"rings|Might":true}')
+  const store = createProgressStore('gear', parseOwnedLines)
+  const read = storage.getItem
+  storage.getItem = () => {
+    throw new Error('blocked')
+  }
+  assert.equal(
+    store.update(() => ({ 'ring-2|Attack': true })),
+    false,
+  )
+  storage.getItem = read
+  assert.equal(
+    store.update((previous) => ({ ...previous, 'chest|Attack': true })),
+    false,
+  )
+  assert.deepEqual(store.getSnapshot(), { 'ring-2|Attack': true, 'chest|Attack': true })
+  assert.equal(data.get('gear'), '{"rings|Might":true}')
+})
+
+test('unsaved edits survive a failed write and retry on the next edit', (t) => {
+  const { data, storage } = stubStorage(t)
+  const store = createProgressStore('gear', parseOwnedLines)
+  const save = storage.setItem
+  storage.setItem = () => {
+    throw new Error('quota')
+  }
+  assert.equal(
+    store.update(() => ({ 'chest|Attack': true })),
+    false,
+  )
+  assert.deepEqual(store.getSnapshot(), { 'chest|Attack': true })
+  storage.setItem = save
+  assert.equal(
+    store.update((previous) => ({ ...previous, 'guard|Attack': true })),
+    true,
+  )
+  assert.deepEqual(JSON.parse(data.get('gear')), { 'chest|Attack': true, 'guard|Attack': true })
 })

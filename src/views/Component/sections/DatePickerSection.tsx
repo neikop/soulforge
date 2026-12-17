@@ -7,7 +7,7 @@ import {
   type DateTimeValue,
   FormField,
 } from 'components/ui'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 
 import { DocsCard, SectionHeading } from '../shared'
 
@@ -18,22 +18,10 @@ export function DatePickerSection() {
   const [dateRange, setDateRange] = useState<DateRangeValue>(['2026-04-07', '2026-04-14'])
   const [dateTime, setDateTime] = useState<DateTimeValue>({ date: '2026-04-07', time: '14:30' })
 
-  const formattedDate = useMemo(() => {
-    if (!selectedDate) {
-      return 'No date selected'
-    }
-
-    const [year, month, day] = selectedDate.split('-')
-
-    if (!year || !month || !day) {
-      return selectedDate
-    }
-
-    return `${day}/${month}/${year}`
-  }, [selectedDate])
+  const formattedDate = selectedDate || 'No date selected'
 
   return (
-    <Stack gap={5} id="date-picker" scrollMarginTop="28">
+    <Stack gap={5} id="date-picker">
       <SectionHeading
         eyebrow="Date Picker"
         subtitle="Use the shared Chakra Date Picker wrapper instead of native date inputs so forms keep the same interaction pattern and surface styling."
@@ -95,7 +83,7 @@ export function DatePickerSection() {
               label="Invalid"
               messageId="guide-date-invalid-message"
             >
-              <DatePickerInput aria-describedby="guide-date-invalid-message" id="guide-date-invalid" invalid value="" />
+              <DatePickerInput aria-describedby="guide-date-invalid-message" id="guide-date-invalid" invalid />
             </FormField>
 
             <FormField htmlFor="guide-date-required" label="Required" required>
@@ -104,22 +92,38 @@ export function DatePickerSection() {
           </SimpleGrid>
 
           <SimpleGrid columns={{ base: 1, xl: 2 }} gap={4}>
-            <FormField label="Date range">
-              <DateRangePickerInput onChange={setDateRange} value={dateRange} />
+            <FormField htmlFor="guide-range-start" label="Date range">
+              <DateRangePickerInput
+                endId="guide-range-end"
+                onChange={setDateRange}
+                startId="guide-range-start"
+                value={dateRange}
+              />
               <Text color="fg.subtle" textStyle="body">
                 {dateRange.filter(Boolean).join(' – ') || 'No range selected'}
               </Text>
             </FormField>
 
-            <FormField label="Local date and time">
-              <DateTimePickerInput onChange={setDateTime} value={dateTime} />
+            <FormField htmlFor="guide-local-date" label="Local date and time">
+              <DateTimePickerInput dateId="guide-local-date" onChange={setDateTime} value={dateTime} />
               <Text color="fg.subtle" textStyle="body">
                 {dateTime.date && dateTime.time ? `${dateTime.date}T${dateTime.time}` : 'Incomplete date-time'}
               </Text>
             </FormField>
 
-            <FormField error="Enter both a valid date and time." label="Invalid local date and time">
-              <DateTimePickerInput defaultValue={{ date: '2026-04-07', time: '' }} invalid />
+            <FormField
+              error="Enter both a valid date and time."
+              htmlFor="guide-invalid-date"
+              label="Invalid local date and time"
+              messageId="guide-datetime-error"
+            >
+              <DateTimePickerInput
+                dateId="guide-invalid-date"
+                dateInputProps={{ 'aria-describedby': 'guide-datetime-error' }}
+                defaultValue={{ date: '2026-04-07', time: '' }}
+                invalid
+                timeInputProps={{ 'aria-describedby': 'guide-datetime-error' }}
+              />
             </FormField>
           </SimpleGrid>
         </Stack>

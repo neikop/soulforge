@@ -1,34 +1,14 @@
-import { toaster } from 'components/ui'
-import { useEffect, useState } from 'react'
+import { useStoredProgress } from 'hooks/useStoredProgress'
+import { createProgressStore } from 'storage/progressStore'
 
-import type { GenusSelections, GenusStat } from './data'
+import type { GenusStat } from './data'
 
 import { GENUS_STORAGE_KEY, getGenusProgress, parseGenusSelections } from './progress'
 
-function readSelections(): GenusSelections {
-  try {
-    return parseGenusSelections(localStorage.getItem(GENUS_STORAGE_KEY))
-  } catch {
-    // Invalid or unavailable browser storage starts an empty, usable checklist.
-    return {}
-  }
-}
+const selectionsStore = createProgressStore(GENUS_STORAGE_KEY, parseGenusSelections)
 
 export function useGenusProgress() {
-  const [selections, setSelections] = useState(readSelections)
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(GENUS_STORAGE_KEY, JSON.stringify(selections))
-    } catch {
-      toaster.create({
-        id: 'genus-checklist-storage',
-        type: 'warning',
-        title: 'This browser cannot save Genus Insight progress.',
-        description: 'Your progress will only last for this session.',
-      })
-    }
-  }, [selections])
+  const [selections, setSelections] = useStoredProgress(selectionsStore, 'Genus Insight progress')
 
   function toggleStat(key: string, stat: GenusStat) {
     setSelections((previous) => {

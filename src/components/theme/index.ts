@@ -102,7 +102,7 @@ const theme: SystemConfig = {
       tabs: tabsRecipe,
     },
     layerStyles,
-    semanticTokens,
+    semanticTokens: { ...semanticTokens, sizes: { matrixSlot: { value: { base: '{sizes.20}', sm: '{sizes.32}' } } } },
     textStyles,
     tokens: {
       fonts: {
@@ -135,7 +135,6 @@ const theme: SystemConfig = {
       sizes: {
         workspace: { value: '1600px' },
         matrix: { value: '1180px' },
-        matrixSlot: { value: '128px' },
         control: {
           lg: { value: '{sizes.10}' },
           md: { value: '{sizes.9}' },
@@ -156,7 +155,7 @@ const config = defineConfig({
   globalCss: {
     '*, *::before, *::after': { borderColor: 'border.default', borderStyle: 'solid' },
     body: { background: 'bg.page', color: 'fg.default', colorPalette: 'primary' },
-    html: { '&.dark': { colorScheme: 'dark' }, colorScheme: 'light' },
+    html: { scrollPaddingTop: { base: 32, md: 36, lg: 28 }, '&.dark': { colorScheme: 'dark' }, colorScheme: 'light' },
   },
   ...theme,
 })

@@ -218,7 +218,7 @@ const usageCards = [
 
 export function TokenSection() {
   return (
-    <Stack gap={5} id="tokens" scrollMarginTop="28">
+    <Stack gap={5} id="tokens">
       <SectionHeading
         eyebrow="Tokens"
         subtitle="The current theme exposes a compact neutral base plus semantic families that now power both app-level styling and Chakra recipe `colorPalette` behavior."

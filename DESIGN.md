@@ -34,9 +34,10 @@ do not add a second convention document with competing rules.
   `components/theme` stays inside its named folder.
 - Shared UI must not import feature types, services, stores, or route-level views.
 - HTTP URLs, DTOs, and response normalization belong in `services/`.
-- React Query owns server data, caching, loading, errors, refetching, and invalidation.
+- The app is local-only. If server data is introduced, use React Query for caching, loading, errors, refetching and invalidation.
 - React Hook Form owns form values, validation, touched state, and submission state.
-- Zustand owns only cross-route client state; do not copy React Query or form state into a store.
+- Subscribe to browser progress through `useStoredProgress`. Keep parsing and update rules in the owning feature.
+- Reserve Zustand for other cross-route client state. Keep server data and form state with their owners.
 - React Router and URL state own navigation and shareable filters.
 - Local interaction state stays in the nearest component.
 - Avoid circular dependencies, especially through barrel files.
@@ -181,7 +182,7 @@ Before creating or promoting a common component, choose the smallest correct abs
   its label. Avoid repeated tab headings, introductory copy and separate summary cards above planner tables; put
   detailed guidance behind a disclosure when needed.
 - Use `panel`, `tableContainer` and `tierCard` layer styles for shared surfaces. Use the `matrix` table, `planner` tabs,
-  `stat` button and `target` checkbox variants for the planner UI.
+  `stat` and `targetRow` buttons and `target` checkbox variants for the planner UI.
 - Tables with target cards use `layout="grid"` and set `--table-data-columns` to their data-column count. Subgrid aligns
   columns and stretches cards within each row; do not force percentage heights inside native table cells.
 - Keep neutral colors in `semantic-palettes.json` and priority colors in `matrix-palette.json`. Feature styles must not
@@ -305,7 +306,7 @@ Before creating or promoting a common component, choose the smallest correct abs
   server requests, filter resets, and URL state in the owning feature.
 - Use React Hook Form `Controller` for controlled third-party inputs.
 - Normalize optional, date, and formatted numeric values before calling services.
-- Use the shared `apiClient`; do not create Axios clients inside features.
+- If HTTP is needed, define one shared client in `services/` and keep it out of features.
 - Query hooks own stable query keys and request lifecycle.
 - Do not mirror query loading or error state in local state.
 - Guard duplicate mutations and form submissions with loading or disabled state.

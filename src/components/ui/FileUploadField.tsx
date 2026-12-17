@@ -1,7 +1,7 @@
 import type { FileUploadFileRejection } from '@chakra-ui/react'
 import type { ComponentProps, ReactNode, Ref } from 'react'
 
-import { Button, FileUpload, HStack, IconButton, Text } from '@chakra-ui/react'
+import { FileUpload, HStack, IconButton, Text } from '@chakra-ui/react'
 import { forwardRef, useId, useState } from 'react'
 import { FiFile, FiUploadCloud, FiX } from 'react-icons/fi'
 
@@ -63,6 +63,7 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
     ...rootProps
   } = props
   const [rejectionMessage, setRejectionMessage] = useState('')
+  const labelId = useId()
   const rejectionMessageId = useId()
   const isInvalid = invalid || Boolean(rejectionMessage)
   const describedBy = [inputProps?.['aria-describedby'], rejectionMessage ? rejectionMessageId : undefined]
@@ -72,10 +73,12 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
 
   return (
     <FileUpload.Root
+      width="full"
       {...rootProps}
       acceptedFiles={files}
       defaultAcceptedFiles={defaultFiles}
       disabled={disabled}
+      ids={inputProps?.id ? { ...rootProps.ids, hiddenInput: inputProps.id } : rootProps.ids}
       invalid={isInvalid}
       onFileChange={(details) => {
         onChange?.(details.acceptedFiles)
@@ -118,6 +121,8 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
           background: isInvalid ? 'error.subtle' : 'bg.subtle',
           borderColor: isInvalid ? 'error.border' : 'border.default',
         }}
+        aria-describedby={describedBy || undefined}
+        aria-labelledby={labelId}
         background={isInvalid ? 'error.subtle' : 'bg.canvas'}
         borderColor={isInvalid ? 'error.border' : 'border.default'}
         borderRadius="md"
@@ -125,19 +130,17 @@ const FileUploadField = forwardRef<HTMLInputElement, FileUploadFieldProps>(funct
         minHeight="9rem"
       >
         <FiUploadCloud aria-hidden="true" />
-        <FileUpload.DropzoneContent>
-          <Text textStyle="title">{dropzoneLabel}</Text>
+        <FileUpload.DropzoneContent id={labelId}>
+          <Text textStyle="title">{dropzoneLabel} </Text>
           {description ? (
             <Text color="fg.subtle" textStyle="body">
-              {description}
+              {description}{' '}
             </Text>
           ) : null}
-        </FileUpload.DropzoneContent>
-        <FileUpload.Trigger asChild>
-          <Button size="sm" variant="outline">
+          <Text as="span" color={disabled || readOnly ? 'fg.muted' : 'primary.fg'} textStyle="action">
             {chooseLabel}
-          </Button>
-        </FileUpload.Trigger>
+          </Text>
+        </FileUpload.DropzoneContent>
       </FileUpload.Dropzone>
 
       {rejectionMessage ? (

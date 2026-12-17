@@ -1,6 +1,6 @@
 import { Box, Grid, HStack, Link, Stack, Text } from '@chakra-ui/react'
 import { PageHeader } from 'components/layouts'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { guideSections } from './constants'
 import {
@@ -21,60 +21,18 @@ import {
   TypographySection,
 } from './sections'
 
-function getScrollParent(node: HTMLElement | null) {
-  let current = node?.parentElement || null
-
-  while (current) {
-    const style = window.getComputedStyle(current)
-    const overflowY = style.overflowY
-
-    if (['auto', 'overlay', 'scroll'].includes(overflowY) && current.scrollHeight > current.clientHeight) {
-      return current
-    }
-
-    current = current.parentElement
-  }
-
-  return window
-}
-
 const Guide = () => {
-  const containerRef = useRef<HTMLDivElement | null>(null)
   const [activeSectionId, setActiveSectionId] = useState<(typeof guideSections)[number]['id']>(guideSections[0].id)
 
   useEffect(() => {
-    const container = containerRef.current
+    const sections = guideSections.flatMap(({ id }) => {
+      const element = document.getElementById(id)
+      return element ? [{ id, element }] : []
+    })
 
-    if (!container) {
-      return undefined
-    }
-
-    const scrollParent = getScrollParent(container)
-    const sections = guideSections
-      .map((section) => ({
-        element: document.getElementById(section.id),
-        id: section.id,
-      }))
-      .filter(
-        (
-          section,
-        ): section is {
-          element: HTMLElement
-          id: (typeof guideSections)[number]['id']
-        } => Boolean(section.element),
-      )
-
-    const firstSection = sections[0]
-
-    if (!firstSection) {
-      return undefined
-    }
-
-    const updateActiveSection = () => {
-      const rootTop = scrollParent === window ? 0 : (scrollParent as HTMLElement).getBoundingClientRect().top
-      const threshold = rootTop + 128
-
-      let nextActiveSection = firstSection.id
+    function updateActiveSection() {
+      const threshold = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 1
+      let nextActiveSection: (typeof guideSections)[number]['id'] = guideSections[0].id
 
       for (const section of sections) {
         if (section.element.getBoundingClientRect().top <= threshold) {
@@ -84,17 +42,17 @@ const Guide = () => {
         }
       }
 
-      setActiveSectionId((current) => (current === nextActiveSection ? current : nextActiveSection))
+      setActiveSectionId(nextActiveSection)
     }
 
+    const anchor = sections.find(({ id }) => '#' + id === window.location.hash)
+    anchor?.element.scrollIntoView()
     updateActiveSection()
-
-    const target = scrollParent === window ? window : scrollParent
-    target.addEventListener('scroll', updateActiveSection, { passive: true })
+    window.addEventListener('scroll', updateActiveSection, { passive: true })
     window.addEventListener('resize', updateActiveSection)
 
     return () => {
-      target.removeEventListener('scroll', updateActiveSection)
+      window.removeEventListener('scroll', updateActiveSection)
       window.removeEventListener('resize', updateActiveSection)
     }
   }, [])
@@ -105,7 +63,6 @@ const Guide = () => {
       <Grid
         alignItems="start"
         gap={{ base: 8, xl: 10 }}
-        ref={containerRef}
         templateColumns={{ base: 'minmax(0, 1fr)', xl: 'minmax(0, 1fr) 17rem' }}
       >
         <Stack gap={{ base: 8, md: 10 }}>

@@ -11,7 +11,7 @@ const products = [
 
 export function TableSection() {
   return (
-    <Stack gap={5} id="tables" scrollMarginTop="28">
+    <Stack gap={5} id="tables">
       <SectionHeading
         eyebrow="Tables"
         subtitle="The theme owns density, typography and boundaries. Features still own columns, row actions, sorting and responsive overflow."
@@ -20,14 +20,14 @@ export function TableSection() {
 
       <DocsCard title="Planner matrix">
         <Text color="fg.muted" textStyle="body">
-          Both planners use the matrix variant. Grid layout keeps target controls equal in height as content wraps.
+          Genus Insight uses the matrix variant. Grid layout keeps target controls equal in height as content wraps.
         </Text>
-        <Box layerStyle="tableContainer">
+        <Box aria-label="Matrix preview" layerStyle="tableContainer" role="region" tabIndex={0}>
           <Table.Root
             aria-label="Planner matrix example"
             css={{ '--table-data-columns': 2 }}
             layout="grid"
-            minW="full"
+            minW="lg"
             variant="matrix"
           >
             <Table.Header>
@@ -71,7 +71,7 @@ export function TableSection() {
 
       <DocsCard title="Default interactive table">
         <Stack gap={2}>
-          <Table.ScrollArea>
+          <Table.ScrollArea aria-label="Product ownership" role="region" tabIndex={0}>
             <Table.Root aria-describedby="product-ownership-table-description" interactive minWidth="38rem">
               <Table.Header>
                 <Table.Row>
@@ -112,7 +112,7 @@ export function TableSection() {
           Compact density and column dividers are explicit opt-ins; regular tables inherit the consistent md and outline
           defaults.
         </Text>
-        <Table.ScrollArea>
+        <Table.ScrollArea aria-label="Environment versions" role="region" tabIndex={0}>
           <Table.Root minWidth="30rem" showColumnBorder size="sm">
             <Table.Header>
               <Table.Row>

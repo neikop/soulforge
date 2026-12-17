@@ -9,7 +9,7 @@ export function InputSection() {
   const [role, setRole] = useState('user')
 
   return (
-    <Stack gap={5} id="inputs" scrollMarginTop="28">
+    <Stack gap={5} id="inputs">
       <SectionHeading
         eyebrow="Inputs"
         subtitle="Use the base Chakra input styles for standard text entry so forms stay aligned with the same neutral surfaces, borders and sizing rhythm."
@@ -61,8 +61,8 @@ export function InputSection() {
               <Input
                 aria-describedby="guide-input-invalid-message"
                 aria-invalid="true"
+                defaultValue="!"
                 id="guide-input-invalid"
-                value="!"
               />
             </FormField>
 

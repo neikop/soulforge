@@ -13,7 +13,7 @@ export function OverviewSection() {
   }
 
   return (
-    <Stack gap={5} id="overview" scrollMarginTop="28">
+    <Stack gap={5} id="overview">
       <SectionHeading
         eyebrow="Overview"
         subtitle="A shared navy and cyan palette, compact spacing and clear type hierarchy keep every screen consistent."
@@ -107,6 +107,25 @@ export function OverviewSection() {
             <Checkbox.Label>Unavailable target · A</Checkbox.Label>
           </Checkbox.Root>
         </SimpleGrid>
+      </DocsCard>
+      <DocsCard title="Target rows">
+        <Stack data-tone="s" gap={1} layerStyle="tierCard" p={2}>
+          {(['s', 'pvp'] as const).map((tone) => (
+            <Button
+              aria-pressed={Boolean(selectedStats['row-' + tone])}
+              data-tone={tone}
+              key={tone}
+              onClick={() => handleToggleStat('row-' + tone)}
+              variant="targetRow"
+            >
+              <Text as="span">{tone === 's' ? 'Primary target' : 'PvP target'}</Text>
+              <Text as="span" textStyle="meta">
+                1–3%
+              </Text>
+              {selectedStats['row-' + tone] && <FiCheck aria-hidden="true" />}
+            </Button>
+          ))}
+        </Stack>
       </DocsCard>
       <DocsCard title="Collapsible sections">
         <Text color="fg.muted" textStyle="bodyCompact">

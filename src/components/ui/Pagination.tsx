@@ -1,6 +1,6 @@
 import type { PaginationRootProps } from '@chakra-ui/react'
 
-import { Box, Button, Pagination as ChakraPagination, HStack, IconButton, Text } from '@chakra-ui/react'
+import { Box, Button, Center, Pagination as ChakraPagination, HStack, IconButton, Text } from '@chakra-ui/react'
 import Select, { type SelectOption } from 'components/select'
 import { forwardRef } from 'react'
 import { FiChevronLeft, FiChevronRight, FiMoreHorizontal } from 'react-icons/fi'
@@ -127,9 +127,15 @@ const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function Paginati
               <HStack display={{ base: 'none', sm: 'flex' }} gap={1}>
                 <ChakraPagination.Items
                   ellipsis={
-                    <IconButton aria-label={labels?.morePages ?? 'More pages'} as="span" size={size} variant="ghost">
-                      <FiMoreHorizontal />
-                    </IconButton>
+                    <Center
+                      aria-label={labels?.morePages ?? 'More pages'}
+                      as="span"
+                      boxSize={'control.' + size}
+                      color="fg.muted"
+                      role="img"
+                    >
+                      <FiMoreHorizontal aria-hidden="true" />
+                    </Center>
                   }
                   render={(page) => (
                     <Button

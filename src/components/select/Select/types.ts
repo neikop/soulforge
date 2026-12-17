@@ -1,14 +1,4 @@
-import type {
-  ActionMeta,
-  FocusDirection,
-  GroupBase,
-  InputActionMeta,
-  OnChangeValue,
-  PropsValue,
-  Props as ReactSelectProps,
-  SelectComponentsConfig,
-  StylesConfig,
-} from 'react-select'
+import type { GroupBase, Props as ReactSelectProps } from 'react-select'
 
 export type SelectOption = {
   label: string
@@ -73,38 +63,11 @@ export const selectSizeTokens: Record<SelectSize, SelectSizeTokens> = {
   },
 }
 
-export type InternalSelectProps<
-  Option,
-  IsMulti extends boolean = false,
-  Group extends GroupBase<Option> = GroupBase<Option>,
-> = {
-  __focusMenuOption: (direction?: FocusDirection) => void
-  __fontSize: string
-  __lineHeight: string
-  __menuInputPlaceholder?: string
-  __menuInputValue: string
-  __menuSearchEnabled: boolean
-  __onMenuBlur: () => void
-  __onMenuFocus: () => void
-  __onMenuInputChange: (nextValue: string, actionMeta: InputActionMeta) => string
-  __selectFocusedOption: () => void
-} & SelectProps<Option, IsMulti, Group>
-
 export type SelectProps<
   Option,
   IsMulti extends boolean = false,
   Group extends GroupBase<Option> = GroupBase<Option>,
-> = {
-  components?: SelectComponentsConfig<Option, IsMulti, Group>
-  defaultValue?: PropsValue<Option>
+> = Omit<ReactSelectProps<Option, IsMulti, Group>, 'size' | 'theme' | 'unstyled'> & {
   isInvalid?: boolean
-  menuPortalTarget?: HTMLElement | null
-  onChange?: (value: OnChangeValue<Option, IsMulti>, actionMeta: ActionMeta<Option>) => void
-  searchInputPlacement?: 'control' | 'menu'
   size?: SelectSize
-  styles?: StylesConfig<Option, IsMulti, Group>
-  value?: PropsValue<Option>
-} & Omit<
-  ReactSelectProps<Option, IsMulti, Group>,
-  'components' | 'defaultValue' | 'menuPortalTarget' | 'onChange' | 'size' | 'styles' | 'theme' | 'unstyled' | 'value'
->
+}

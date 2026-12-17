@@ -9,7 +9,7 @@ export function PaginationSection() {
   const [pageSize, setPageSize] = useState(10)
 
   return (
-    <Stack gap={5} id="pagination" scrollMarginTop="28">
+    <Stack gap={5} id="pagination">
       <SectionHeading
         eyebrow="Pagination"
         subtitle="The common component owns navigation anatomy, responsive controls, result summary and page-size selection. Features own query state, URL synchronization and data fetching."
@@ -19,6 +19,7 @@ export function PaginationSection() {
       <DocsCard title="Controlled pagination">
         <Stack gap={4}>
           <Pagination
+            aria-label="Results"
             count={137}
             isPageSizeVisible
             onPageChange={setPage}
@@ -38,11 +39,18 @@ export function PaginationSection() {
 
       <SimpleGrid columns={{ base: 1, xl: 2 }} gap={4}>
         <DocsCard title="Uncontrolled outline variant">
-          <Pagination count={80} defaultPage={4} isSummaryVisible={false} pageSize={10} variant="outline" />
+          <Pagination
+            aria-label="Outline example"
+            count={80}
+            defaultPage={4}
+            isSummaryVisible={false}
+            pageSize={10}
+            variant="outline"
+          />
         </DocsCard>
 
         <DocsCard title="Empty boundary">
-          <Pagination count={0} isPageSizeVisible />
+          <Pagination aria-label="Empty results" count={0} isPageSizeVisible />
         </DocsCard>
       </SimpleGrid>
     </Stack>

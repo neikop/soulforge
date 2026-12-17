@@ -8,7 +8,7 @@ export const appRoutes = {
     path: '/components',
   },
   home: {
-    label: 'Soulforge',
+    label: 'Soul Binding',
     path: '/',
   },
   genusInsight: {

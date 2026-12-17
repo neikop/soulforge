@@ -23,7 +23,7 @@ export function SharedUiSection() {
   const [densities, setDensities] = useState(['comfortable'])
 
   return (
-    <Stack gap={5} id="shared-ui" scrollMarginTop="28">
+    <Stack gap={5} id="shared-ui">
       <SectionHeading
         eyebrow="Shared UI"
         subtitle="These wrappers own reusable interaction policy while labels, state and domain decisions stay with the consuming feature."
@@ -35,7 +35,7 @@ export function SharedUiSection() {
           <Stack gap={5}>
             <FormField htmlFor="guide-tags" label="Technologies">
               <TagsField
-                helperText="Add a tag or choose a suggestion."
+                helperText="Type a tag and press Enter, or choose a suggestion."
                 id="guide-tags"
                 onValueChange={setTags}
                 placeholder="Add a technology"
@@ -50,10 +50,10 @@ export function SharedUiSection() {
 
             <FormField htmlFor="guide-tags-invalid" label="Invalid">
               <TagsField
+                defaultValue={['invalid']}
                 helperText="Tags must match the required project format."
                 id="guide-tags-invalid"
                 invalid
-                value={['invalid']}
               />
             </FormField>
           </Stack>
@@ -74,6 +74,15 @@ export function SharedUiSection() {
               Selected: {densities.join(', ') || 'none'}
             </Text>
           </Stack>
+          <Text textStyle="meta">Uncontrolled</Text>
+          <ToggleButtonGroup aria-label="Uncontrolled density" defaultValue={['compact']} options={densityOptions} />
+          <Text textStyle="meta">Disabled</Text>
+          <ToggleButtonGroup
+            aria-label="Disabled density"
+            defaultValue={['comfortable']}
+            disabled
+            options={densityOptions}
+          />
         </DocsCard>
 
         <DocsCard title="Tooltip">
@@ -109,7 +118,8 @@ export function SharedUiSection() {
                 openAlertDialog({
                   confirmColorPalette: 'error',
                   confirmText: 'Continue',
-                  description: 'Use the shared alert dialog for decisions that require explicit confirmation.',
+                  description:
+                    'Confirm to show a toast. Press Escape to cancel. If an action fails, the dialog stays open so you can retry.',
                   onConfirm: () => toaster.success({ title: 'Action confirmed' }),
                   title: 'Confirm this action?',
                 })

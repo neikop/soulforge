@@ -10,7 +10,7 @@ export function SkeletonSection() {
   const [isLoading, setIsLoading] = useState(true)
 
   return (
-    <Stack gap={5} id="skeletons" scrollMarginTop="28">
+    <Stack gap={5} id="skeletons">
       <SectionHeading
         eyebrow="Skeletons"
         subtitle="Skeleton is implemented locally with semantic theme colors. Its required height makes the loading footprint explicit instead of relying on content to reserve space."
@@ -66,7 +66,7 @@ export function SkeletonSection() {
           sync, while the regular Skeleton keeps its individual shimmer for standalone regions. The table itself
           inherits the same md and outline defaults as loaded and empty states.
         </Text>
-        <Table.ScrollArea>
+        <Table.ScrollArea aria-label="Loading table preview" role="region" tabIndex={0}>
           <Table.Root aria-busy="true" minWidth="32rem">
             <Table.Header>
               <Table.Row>

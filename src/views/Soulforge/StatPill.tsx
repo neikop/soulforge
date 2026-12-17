@@ -19,7 +19,7 @@ export function StatPill({ baseChance, line, slot, isOwned, onToggle }: StatPill
   const chanceLabel = baseChance === undefined ? '' : `${syncPercent.format(baseChance)}%`
   return (
     <Button
-      aria-label={`${slot} · ${line.label}${chanceLabel ? ` · ${chanceLabel}` : ''}${line.isUnique ? ' · Unique' : ''} · ${isOwned ? 'Owned' : 'Not owned'}`}
+      aria-label={`${slot} · ${line.label}${chanceLabel ? ` · ${chanceLabel}` : ''}${line.isUnique ? ' · Unique' : ''}`}
       aria-pressed={isOwned}
       data-owned-key={line.key}
       data-stat={line.label}
@@ -31,7 +31,8 @@ export function StatPill({ baseChance, line, slot, isOwned, onToggle }: StatPill
       variant="stat"
     >
       <Box as="span" minW={0}>
-        {line.label} {baseChance !== undefined && <SyncChance chance={baseChance} formatted={chanceLabel} />}
+        {line.label.replace(/ %$/, '\u00a0%')}{' '}
+        {baseChance !== undefined && <SyncChance chance={baseChance} formatted={chanceLabel} />}
       </Box>
       {line.isUnique && (
         <Box as="span" color="warning.fg" flexShrink="0" fontWeight="mid">

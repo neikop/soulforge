@@ -15,9 +15,10 @@ type GenusMatrixProps = {
 export function GenusMatrix({ onToggle, rows }: GenusMatrixProps) {
   return (
     <Box
-      aria-label="Genus Insight boards and slots; scroll horizontally to view all five boards"
+      aria-label="Genus Insight boards and slots; scroll horizontally to view all boards"
       layerStyle="tableContainer"
       role="region"
+      scrollPaddingInlineStart="matrixSlot"
       tabIndex={0}
     >
       <Table.Root
@@ -50,7 +51,7 @@ export function GenusMatrix({ onToggle, rows }: GenusMatrixProps) {
             return (
               <Table.Row gridTemplateRows={`repeat(${statCount}, auto)`} key={row.id}>
                 <Table.ColumnHeader color="fg.default" gridRow="1 / -1" scope="row">
-                  <Flex align="baseline" gap={2}>
+                  <Flex align="baseline" direction={{ base: 'column', sm: 'row' }} gap={{ base: 1, sm: 2 }}>
                     <Text textStyle="titleCompact">Slot {row.id}</Text>
                     <Text color={`matrix.${GENUS_TIERS[row.tier].tone}.fg`} textStyle="matrixTier">
                       <VisuallyHidden as="span">Tier </VisuallyHidden>
@@ -84,31 +85,12 @@ export function GenusMatrix({ onToggle, rows }: GenusMatrixProps) {
 
                           return (
                             <Button
-                              _hover={{ bg: `matrix.${statTone}.hover`, color: `matrix.${statTone}.fg` }}
-                              _pressed={{
-                                bg: 'success.muted',
-                                color: 'success.fg',
-                                _hover: { bg: 'success.surface', color: 'success.fg' },
-                              }}
-                              alignItems="start"
                               aria-pressed={selected === stat}
-                              bg={isPvP ? 'matrix.pvp.surface' : undefined}
-                              color={`matrix.${statTone}.fg`}
                               data-tone={statTone}
-                              display="grid"
-                              gap={1}
-                              gridTemplateColumns="minmax(0, 1fr) auto {sizes.4}"
-                              h="auto"
                               key={stat}
-                              minH={6}
-                              minW={0}
                               onClick={() => onToggle(line.key, stat)}
-                              px={2}
-                              py={1}
-                              textAlign="start"
                               type="button"
-                              variant="ghost"
-                              whiteSpace="normal"
+                              variant="targetRow"
                             >
                               <Text as="span" textStyle="actionCompact">
                                 {stat}

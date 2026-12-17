@@ -1,23 +1,12 @@
-import { toaster } from 'components/ui'
-import { useEffect, useState } from 'react'
+import { useStoredProgress } from 'hooks/useStoredProgress'
+import { createProgressStore } from 'storage/progressStore'
 
-import { OWNED_STORAGE_KEY, readOwnedLines } from './progress'
+import { OWNED_STORAGE_KEY, parseOwnedLines } from './progress'
+
+const ownedLinesStore = createProgressStore(OWNED_STORAGE_KEY, parseOwnedLines)
 
 export function useProgress() {
-  const [ownedLines, setOwnedLines] = useState(readOwnedLines)
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(OWNED_STORAGE_KEY, JSON.stringify(ownedLines))
-    } catch {
-      toaster.create({
-        id: 'checklist-storage',
-        type: 'warning',
-        title: 'This browser cannot save progress.',
-        description: 'Your progress will only last for this session.',
-      })
-    }
-  }, [ownedLines])
+  const [ownedLines, setOwnedLines] = useStoredProgress(ownedLinesStore, 'Soul Binding progress')
 
   function toggleOwned(key: string) {
     setOwnedLines((previous) => {

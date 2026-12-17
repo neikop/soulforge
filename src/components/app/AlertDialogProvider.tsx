@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react'
 
 import { Button, Dialog, Text } from '@chakra-ui/react'
-import { DialogContent } from 'components/ui'
+import { DialogContent, toaster } from 'components/ui'
 import { AlertDialogContext, type AlertDialogOptions } from 'hooks/useAlertDialog'
 import { useCallback, useMemo, useState } from 'react'
 
@@ -18,16 +18,18 @@ function AlertDialogProvider({ children }: PropsWithChildren) {
   }, [])
 
   const handleConfirm = useCallback(async () => {
-    if (!options) return
+    if (!options || isConfirming) return
 
     try {
       setIsConfirming(true)
       await options.onConfirm?.()
-      setOptions(null)
+      setOptions((current) => (current === options ? null : current))
+    } catch {
+      toaster.error({ title: 'Could not complete the action.', description: 'Please try again.' })
     } finally {
       setIsConfirming(false)
     }
-  }, [options])
+  }, [isConfirming, options])
 
   const value = useMemo(() => ({ closeAlertDialog, openAlertDialog }), [closeAlertDialog, openAlertDialog])
 
@@ -35,6 +37,8 @@ function AlertDialogProvider({ children }: PropsWithChildren) {
     <AlertDialogContext.Provider value={value}>
       {children}
       <Dialog.Root
+        closeOnEscape={!isConfirming}
+        closeOnInteractOutside={!isConfirming}
         onOpenChange={(details) => {
           if (!details.open) closeAlertDialog()
         }}
@@ -49,7 +53,9 @@ function AlertDialogProvider({ children }: PropsWithChildren) {
           </Dialog.Header>
           <Dialog.Body>
             {typeof options?.description === 'string' ? (
-              <Text textStyle="body">{options.description}</Text>
+              <Dialog.Description asChild>
+                <Text textStyle="body">{options.description}</Text>
+              </Dialog.Description>
             ) : (
               options?.description
             )}

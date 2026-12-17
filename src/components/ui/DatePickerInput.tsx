@@ -63,6 +63,7 @@ const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps>(funct
   },
   ref,
 ) {
+  const inputId = id ?? inputProps?.id
   const isInteractive = !disabled && !readOnly
   const [currentValue, setCurrentValue] = useControllableState({
     defaultValue,
@@ -132,6 +133,7 @@ const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps>(funct
       disabled={disabled}
       fixedWeeks
       format={(date) => formatDateValue(date.toString())}
+      ids={inputId ? { input: () => inputId } : undefined}
       invalid={invalid}
       lazyMount
       name={name}
@@ -140,7 +142,7 @@ const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps>(funct
         setCurrentValue(details.value[0]?.toString() || '')
       }}
       openOnClick
-      parse={(inputValue) => parseDateInput(inputValue)}
+      parse={parseDateInput}
       positioning={{ sameWidth: true }}
       readOnly={readOnly}
       required={required}
@@ -162,7 +164,7 @@ const DatePickerInput = forwardRef<HTMLInputElement, DatePickerInputProps>(funct
           autoComplete={autoComplete ?? inputProps?.autoComplete}
           disabled={disabled}
           fixOnBlur={false}
-          id={id ?? inputProps?.id}
+          id={inputId}
           index={0}
           onBlur={(event) => {
             inputProps?.onBlur?.(event)

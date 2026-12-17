@@ -152,11 +152,7 @@ const PASSIVE_SKILLS = new Set<ArcanaSkill>([...BELL_POOL, ...MIRROR_POOL])
 export function getArcanaTier(skill: ArcanaSkill): keyof typeof ARCANA_TIERS {
   if (CORE_ACTIVE_SKILLS.has(skill)) return 'S+'
   if (PASSIVE_SKILLS.has(skill)) return 'S'
-  const targetLevels = ARCANA_CARDS.reduce(
-    (total, card) => total + (card.targets.find((target) => target.skill === skill)?.levels ?? 0),
-    0,
-  )
-  return targetLevels === 2 ? 'A' : 'B'
+  return skillTargets.get(skill) === 2 ? 'A' : 'B'
 }
 
 const PASSIVE_TARGETS = [
@@ -224,6 +220,31 @@ export const ARCANA_CARDS: readonly ArcanaCard[] = [
     targets: [...PASSIVE_TARGETS, { skill: 'attackPreparation', levels: 1 }],
   },
 ]
+
+const skillTargets = new Map<ArcanaSkill, number>()
+for (const card of ARCANA_CARDS) {
+  for (const { skill, levels } of card.targets) {
+    skillTargets.set(skill, (skillTargets.get(skill) ?? 0) + levels)
+  }
+}
+
+export function compareArcanaTiers(first: ArcanaSkill, second: ArcanaSkill) {
+  return ARCANA_TIERS[getArcanaTier(first)].rank - ARCANA_TIERS[getArcanaTier(second)].rank
+}
+
+const MAIN_SKILL_LIMIT = 6
+
+export const ARCANA_SKILL_GROUPS = ARCANA_CARDS.map((card) => {
+  const alternatives = card.pool
+    .filter((skill) => !card.targets.some((target) => target.skill === skill))
+    .sort(compareArcanaTiers)
+  const remaining = Math.max(0, MAIN_SKILL_LIMIT - card.targets.length)
+  return {
+    card,
+    mainAlternatives: alternatives.slice(0, remaining),
+    otherSkills: alternatives.slice(remaining),
+  }
+})
 
 export function getEligibleArcanaSets(cardId: ArcanaCardId) {
   return ARCANA_SETS.filter(({ id }) => cardId !== 'scales' || (id !== 'vigor' && id !== 'magic'))

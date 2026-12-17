@@ -1,7 +1,6 @@
 import { Button, Code, HStack, Input, SimpleGrid, Stack } from '@chakra-ui/react'
 import Select, { type SelectOption } from 'components/select'
 import { FormField, InputNumber, toaster } from 'components/ui'
-import { DateTime } from 'luxon'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
@@ -35,16 +34,16 @@ export function FormSection() {
     },
   })
 
-  const onSubmit = handleSubmit(async (values) => {
+  const onSubmit = handleSubmit((values) => {
     setPayload(values)
     toaster.success({
-      description: DateTime.now().toLocaleString(DateTime.DATETIME_MED),
+      description: new Date().toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }),
       title: 'Typed form submitted',
     })
   })
 
   return (
-    <Stack gap={5} id="forms" scrollMarginTop="28">
+    <Stack gap={5} id="forms">
       <SectionHeading
         eyebrow="Forms"
         subtitle="Compose the shared wrappers with React Hook Form while keeping validation and submission state in the owning feature."
@@ -88,10 +87,12 @@ export function FormSection() {
                   <Select
                     inputId="project-framework"
                     isClearable
+                    name={field.name}
                     onBlur={field.onBlur}
                     onChange={field.onChange}
                     options={options}
                     placeholder="Search a framework"
+                    ref={field.ref}
                     value={field.value}
                   />
                 </FormField>
@@ -102,7 +103,14 @@ export function FormSection() {
               <Button colorPalette="primary" loading={isSubmitting} type="submit" variant="solid">
                 Submit
               </Button>
-              <Button onClick={() => reset()} type="button" variant="outline">
+              <Button
+                onClick={() => {
+                  reset()
+                  setPayload(null)
+                }}
+                type="button"
+                variant="outline"
+              >
                 Reset
               </Button>
             </HStack>

@@ -2,7 +2,7 @@ import type { DatePickerInputProps as ChakraDatePickerInputProps, DatePickerRoot
 import type { FocusEventHandler, InputEvent as ReactInputEvent, RefObject } from 'react'
 
 import { DatePicker, HStack, Icon, parseDate, useControllableState } from '@chakra-ui/react'
-import { forwardRef, useMemo } from 'react'
+import { forwardRef, useId, useMemo } from 'react'
 import { FiArrowRight } from 'react-icons/fi'
 
 import DatePickerCalendar from './DatePicker/DatePickerCalendar'
@@ -79,6 +79,9 @@ const DateRangePickerInput = forwardRef<HTMLInputElement, DateRangePickerInputPr
       startPlaceholder = 'dd/mm/yyyy',
       value,
     } = props
+    const generatedId = useId()
+    const startInputId = startId ?? startInputProps?.id ?? generatedId + '-start'
+    const endInputId = endId ?? endInputProps?.id ?? generatedId + '-end'
     const isInteractive = !disabled && !readOnly
     const [currentValue, setCurrentValue] = useControllableState<DateRangeValue>({
       defaultValue,
@@ -139,6 +142,7 @@ const DateRangePickerInput = forwardRef<HTMLInputElement, DateRangePickerInputPr
         disabled={disabled}
         fixedWeeks
         format={(date) => formatDateValue(date.toString())}
+        ids={{ input: (index) => (index === 0 ? startInputId : endInputId) }}
         invalid={invalid}
         lazyMount
         name={name}
@@ -171,7 +175,7 @@ const DateRangePickerInput = forwardRef<HTMLInputElement, DateRangePickerInputPr
               disabled={disabled}
               fixOnBlur={false}
               flex="1 1 0"
-              id={startId ?? startInputProps?.id}
+              id={startInputId}
               index={0}
               minWidth={0}
               onBlur={(event) => {
@@ -202,7 +206,7 @@ const DateRangePickerInput = forwardRef<HTMLInputElement, DateRangePickerInputPr
               disabled={disabled}
               fixOnBlur={false}
               flex="1 1 0"
-              id={endId ?? endInputProps?.id}
+              id={endInputId}
               index={1}
               minWidth={0}
               onBlur={(event) => {

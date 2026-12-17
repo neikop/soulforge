@@ -1,20 +1,28 @@
-import { Box, Button, Grid, HStack, Image, Skeleton, Stack, Text } from '@chakra-ui/react'
+import { Box, Button, Grid, HStack, Image, SkipNavLink, Stack, Text } from '@chakra-ui/react'
 import { ColorModeButton } from 'components/app'
-import { Suspense } from 'react'
+import { Skeleton } from 'components/ui'
+import { Suspense, useEffect } from 'react'
 import { FiBookOpen, FiCheckSquare, FiGrid, FiLayers } from 'react-icons/fi'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { matchPath, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { appRoutes } from 'routes'
 
 const NAV_ITEMS = [
-  { icon: FiGrid, label: 'Soul Binding', path: appRoutes.home.path },
-  { icon: FiLayers, label: appRoutes.arcana.label, path: appRoutes.arcana.path },
-  { icon: FiCheckSquare, label: appRoutes.genusInsight.label, path: appRoutes.genusInsight.path },
+  { icon: FiGrid, ...appRoutes.home },
+  { icon: FiLayers, ...appRoutes.arcana },
+  { icon: FiCheckSquare, ...appRoutes.genusInsight },
 ]
 
 /** Shared app shell with persistent planner navigation, theme controls and a responsive workspace. */
 export default function AppLayout() {
-  const { pathname } = useLocation()
-  const activeNavIndex = NAV_ITEMS.findIndex(({ path }) => pathname === path)
+  const { hash, pathname } = useLocation()
+  const activeNavIndex = NAV_ITEMS.findIndex(({ path }) => matchPath(path, pathname))
+
+  const navigationType = useNavigationType()
+  const pageLabel = NAV_ITEMS[activeNavIndex]?.label ?? appRoutes.components.label
+  useEffect(() => {
+    document.title = pageLabel + ' · Soulforge'
+    if (navigationType !== 'POP' && !hash) window.scrollTo(0, 0)
+  }, [hash, pageLabel, navigationType])
 
   return (
     <Grid
@@ -25,6 +33,7 @@ export default function AppLayout() {
       minH="100vh"
       templateColumns="minmax(0, 1fr)"
     >
+      <SkipNavLink id="main">Skip to content</SkipNavLink>
       <Grid
         _print={{ display: 'none' }}
         as="header"
@@ -85,7 +94,7 @@ export default function AppLayout() {
               transitionTimingFunction="ease-in-out"
             />
             {NAV_ITEMS.map(({ icon: ItemIcon, label, path }, index) => {
-              const isActive = pathname === path
+              const isActive = activeNavIndex === index
 
               return (
                 <Button
@@ -105,7 +114,7 @@ export default function AppLayout() {
                   variant="ghost"
                   whiteSpace={{ base: 'normal', md: 'nowrap' }}
                 >
-                  <NavLink end to={path}>
+                  <NavLink to={path}>
                     <Box aria-hidden="true" as="span" display={{ base: 'none', sm: 'inline-flex' }}>
                       <ItemIcon />
                     </Box>
@@ -117,9 +126,9 @@ export default function AppLayout() {
           </Grid>
           <HStack gap={1} gridColumn={{ base: '2', lg: '3' }} gridRow="1" justifySelf="end">
             <Button
-              aria-label="Component guide"
+              aria-label={appRoutes.components.label}
               asChild
-              color={pathname === appRoutes.components.path ? 'primary.fg' : 'fg.muted'}
+              color={matchPath(appRoutes.components.path, pathname) ? 'primary.fg' : 'fg.muted'}
               size="sm"
               title="Component guide"
               variant="ghost"
@@ -127,7 +136,7 @@ export default function AppLayout() {
               <NavLink to={appRoutes.components.path}>
                 <FiBookOpen aria-hidden="true" />
                 <Text as="span" display={{ base: 'none', lg: 'inline' }}>
-                  Components
+                  {appRoutes.components.label}
                 </Text>
               </NavLink>
             </Button>
@@ -139,18 +148,20 @@ export default function AppLayout() {
       <Box
         _print={{ p: 0 }}
         as="main"
+        id="main"
         maxW="workspace"
         minW={0}
         pb={12}
         pt={{ base: 5, md: 7 }}
         px={{ base: 3, md: 5, lg: 6 }}
+        tabIndex={-1}
         w="full"
       >
         <Suspense
           fallback={
             <Stack aria-busy="true" aria-label="Loading page" gap={6} minH="60vh" role="status">
-              <Skeleton h={24} />
-              <Skeleton h="60vh" />
+              <Skeleton height={24} />
+              <Skeleton height="60vh" />
             </Stack>
           }
         >

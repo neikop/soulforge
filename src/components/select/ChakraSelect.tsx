@@ -20,6 +20,7 @@ type ChakraSelectAccessibilityProps = Pick<
 
 export type ChakraSelectProps = ChakraSelectAccessibilityProps &
   Pick<SelectRootProps<ChakraSelectOption>, 'disabled' | 'invalid' | 'name' | 'readOnly' | 'required'> & {
+    defaultValue?: string
     id?: string
     isClearable?: boolean
     onBlur?: FocusEventHandler<HTMLButtonElement>
@@ -28,11 +29,11 @@ export type ChakraSelectProps = ChakraSelectAccessibilityProps &
     options: ChakraSelectOption[]
     placeholder: string
     size?: 'lg' | 'md' | 'sm'
-    value: string
+    value?: string
   }
 
 /**
- * Controlled single-value adapter around Chakra Select for simple string option lists.
+ * Controlled or uncontrolled single-value adapter around Chakra Select for simple string option lists.
  *
  * The forwarded ref targets the trigger button. Consumers must provide a visible external label or an accessible name
  * through their owning field composition. State and form props flow through the compound root, accessible descriptions
@@ -44,6 +45,7 @@ const ChakraSelect = forwardRef<HTMLButtonElement, ChakraSelectProps>(function C
     'aria-errormessage': ariaErrorMessage,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
+    defaultValue,
     disabled = false,
     id,
     invalid = false,
@@ -66,6 +68,7 @@ const ChakraSelect = forwardRef<HTMLButtonElement, ChakraSelectProps>(function C
   return (
     <Select.Root
       collection={collection}
+      defaultValue={defaultValue ? [defaultValue] : []}
       disabled={disabled}
       ids={id ? { trigger: id } : undefined}
       invalid={invalid}
@@ -75,7 +78,7 @@ const ChakraSelect = forwardRef<HTMLButtonElement, ChakraSelectProps>(function C
       readOnly={readOnly}
       required={required}
       size={size}
-      value={value ? [value] : []}
+      value={value === undefined ? undefined : value ? [value] : []}
       width="full"
     >
       <Select.HiddenSelect />
@@ -93,11 +96,11 @@ const ChakraSelect = forwardRef<HTMLButtonElement, ChakraSelectProps>(function C
           <Select.ValueText placeholder={placeholder} />
         </Select.Trigger>
         <Select.IndicatorGroup>
-          {isClearable && value ? (
+          {isClearable && !readOnly && (
             <Select.ClearTrigger asChild>
-              <CloseButton size="2xs" variant="ghost" />
+              <CloseButton aria-label="Clear selection" size="2xs" variant="ghost" />
             </Select.ClearTrigger>
-          ) : null}
+          )}
           <Select.Indicator />
         </Select.IndicatorGroup>
       </Select.Control>
