@@ -3,7 +3,43 @@ import { test } from 'node:test'
 
 import { GENUS_ROWS } from '../src/views/GenusInsight/data.ts'
 import { getVisibleGenusSelection, parseGenusSelections } from '../src/views/GenusInsight/progress.ts'
+import { GEAR_SLOTS, slotLines } from '../src/views/Soulforge/data.ts'
 import { parseOwnedLines } from '../src/views/Soulforge/progress.ts'
+
+test('saved ring rolls count once toward each crafted ring after reloading legacy progress', () => {
+  const stored = {
+    'rings|Might': true,
+    'rings|Precision': true,
+    'rings|Overhead Slam +1': true,
+    'rings|Rending Blow +1': true,
+    'rings|Ruinous Blow +1': true,
+    'rings|Intelligence': true,
+    'ring-2|Intelligence': true,
+    'ring-2|Might': false,
+  }
+  const migrated = parseOwnedLines(JSON.stringify(stored))
+  const owned = parseOwnedLines(JSON.stringify(migrated))
+  const rings = GEAR_SLOTS.filter((slot) => slot.id.startsWith('ring-'))
+  const progress = rings.map((ring) => [slotLines(ring).filter((line) => owned[line.key]).length, ring.progressTarget])
+  assert.deepEqual(progress, [
+    [6, 6],
+    [1, 6],
+  ])
+})
+
+test('previously saved Restoration rolls remain usable alongside flat Attack', () => {
+  const owned = parseOwnedLines('{"chest|Regeneration %":true,"chest|Attack":true,"gloves|Regeneration %":true}')
+  const selected = GEAR_SLOTS.flatMap((slot) =>
+    slotLines(slot)
+      .filter((line) => owned[line.key])
+      .map((line) => [slot.id, line.label]),
+  )
+  assert.deepEqual(selected, [
+    ['chest', 'Restoration %'],
+    ['chest', 'Attack'],
+    ['gloves', 'Restoration %'],
+  ])
+})
 
 test('old paired slots keep progress on item one, while item two remains independent', () => {
   const owned = parseOwnedLines(

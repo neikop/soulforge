@@ -19,7 +19,7 @@ export function GearList({ label, slots, ownedLines, onToggle }: GearListProps) 
   return (
     <SimpleGrid aria-label={label} columns={{ base: 1, lg: 2 }} gap={4} id="gearList">
       {slots.map((slot) => {
-        const target = slot.progressTarget ?? 5
+        const target = slot.progressTarget
         const count = Math.min(target, slotLines(slot).filter((line) => ownedLines[line.key]).length)
         function renderPill(line: PillLine) {
           return (
@@ -65,7 +65,9 @@ export function GearList({ label, slots, ownedLines, onToggle }: GearListProps) 
                   </Text>
                 )}
               </Stack>
-              <SegmentedProgress aria-label={`${slot.label} progress`} flexShrink={0} total={target} value={count} />
+              {target > 0 && (
+                <SegmentedProgress aria-label={`${slot.label} progress`} flexShrink={0} total={target} value={count} />
+              )}
             </Flex>
             {slot.lines.length !== 0 && <GearStatGrid lines={slot.lines} renderPill={renderPill} />}
             {slot.bonusGroup && (

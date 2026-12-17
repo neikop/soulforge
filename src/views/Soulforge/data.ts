@@ -1,6 +1,13 @@
 import type { GearSlot, PillLine, StatGroups, StatLine } from './types'
 
-const PASSIVE_SKILLS = ['Experienced Counterstrike +1', 'Murderous Burst +1', 'Impact Hit +1', 'Attack Preparation +1']
+const CRAFTED_GEAR_ROLLS = 6
+const PASSIVE_SKILLS = [
+  'Experienced Counterstrike +1',
+  'Murderous Burst +1',
+  'Impact Hit +1',
+  'Attack Preparation +1',
+  'Identify Weakness +1',
+]
 const RING_SKILLS = ['Overhead Slam +1', 'Rending Blow +1', 'Ruinous Blow +1']
 
 function skillGroup(slotId: string, label: string, skills: string[]) {
@@ -11,6 +18,10 @@ function skillGroup(slotId: string, label: string, skills: string[]) {
     tone: 'skill',
   }))
   return { label, rows: [lines] }
+}
+
+function flatAttack(slotId: string): StatLine {
+  return { label: 'Attack', key: `${slotId}|Attack`, category: 'attack', tone: 'a', isUnique: false }
 }
 
 function mightAndPrecision(slotId: string): StatLine[] {
@@ -37,12 +48,25 @@ function accessoryLines(slotId: string, speedStat?: 'Combat Speed %' | 'Move Spe
     [...(speedStat ? flatLines([speedStat], 'attack', 's') : []), ...flatLines(['Evasion', 'Block'], 'defense')],
     [...mightAndPrecision(slotId), ...flatLines(['Defense', 'HP', 'MP'], 'defense')],
     [
-      ...flatLines(['Attack', 'Critical Hit', 'Accuracy'], 'attack'),
+      flatAttack(slotId),
+      ...flatLines(['Critical Hit', 'Accuracy'], 'attack'),
       ...flatLines(['Natural HP Regen', 'Natural MP Regen'], 'defense'),
     ],
-    [...flatLines(['Intelligence'], 'attack'), ...flatLines(['Critical Hit Resist', 'Flight Power'], 'defense')],
+    [...flatLines(['Intelligence'], 'attack', 'pvp'), ...flatLines(['Critical Hit Resist', 'Flight Power'], 'defense')],
   ]
 }
+
+const RINGS = [1, 2].map<GearSlot>((number) => {
+  const id = `ring-${number}`
+  return {
+    id,
+    label: `Ring ${number}`,
+    note: 'Accessory · 20% for any class skill',
+    progressTarget: CRAFTED_GEAR_ROLLS,
+    lines: accessoryLines(id),
+    bonusGroup: skillGroup(id, 'Active skills', RING_SKILLS),
+  }
+})
 
 const LUDRA_DEITY_TIERS = [
   { tone: 'top', labels: ['Destruction · Zikel', 'Wisdom · Lumiel', 'Illusion · Kaisinel'] },
@@ -76,6 +100,7 @@ const LUDRA_BRACELETS = [1, 2].map<GearSlot>((number) => {
 export const GEAR_SLOTS: GearSlot[] = [
   {
     id: 'greatsword',
+    progressTarget: 5,
     label: 'Greatsword',
     note: 'Weapons',
     lines: [
@@ -113,6 +138,7 @@ export const GEAR_SLOTS: GearSlot[] = [
       ],
       mightAndPrecision('greatsword'),
       [
+        flatAttack('greatsword'),
         {
           label: 'Status Effect Chance %',
           key: 'greatsword|Status Effect Chance %',
@@ -125,6 +151,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'guard',
+    progressTarget: CRAFTED_GEAR_ROLLS,
     label: 'Guard',
     note: 'Subhand',
     lines: [
@@ -162,6 +189,7 @@ export const GEAR_SLOTS: GearSlot[] = [
       ],
       mightAndPrecision('guard'),
       [
+        flatAttack('guard'),
         {
           label: 'Status Effect Chance %',
           key: 'guard|Status Effect Chance %',
@@ -174,6 +202,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'helmet',
+    progressTarget: CRAFTED_GEAR_ROLLS,
     bonusGroup: skillGroup('helmet', 'Passive skills', PASSIVE_SKILLS),
     label: 'Helmet',
     note: 'Helm',
@@ -213,6 +242,7 @@ export const GEAR_SLOTS: GearSlot[] = [
         },
       ],
       [
+        flatAttack('helmet'),
         {
           label: 'Status Effect Resist %',
           key: 'helmet|Status Effect Resist %',
@@ -239,6 +269,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'pauldrons',
+    progressTarget: CRAFTED_GEAR_ROLLS,
     bonusGroup: skillGroup('pauldrons', 'Passive skills', PASSIVE_SKILLS),
     label: 'Pauldrons',
     note: 'Shoulder',
@@ -270,7 +301,7 @@ export const GEAR_SLOTS: GearSlot[] = [
           category: 'defense',
         },
         {
-          label: 'Regeneration %',
+          label: 'Restoration %',
           key: 'pauldrons|Regeneration %',
           tone: 'aplus',
           isUnique: false,
@@ -278,6 +309,7 @@ export const GEAR_SLOTS: GearSlot[] = [
         },
       ],
       [
+        flatAttack('pauldrons'),
         {
           label: 'Status Effect Resist %',
           key: 'pauldrons|Status Effect Resist %',
@@ -304,6 +336,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'chest',
+    progressTarget: CRAFTED_GEAR_ROLLS,
     bonusGroup: skillGroup('chest', 'Passive skills', PASSIVE_SKILLS),
     label: 'Chest',
     note: 'Top',
@@ -335,7 +368,7 @@ export const GEAR_SLOTS: GearSlot[] = [
           category: 'defense',
         },
         {
-          label: 'Regeneration %',
+          label: 'Restoration %',
           key: 'chest|Regeneration %',
           tone: 'aplus',
           isUnique: false,
@@ -343,6 +376,7 @@ export const GEAR_SLOTS: GearSlot[] = [
         },
       ],
       [
+        flatAttack('chest'),
         {
           label: 'Status Effect Resist %',
           key: 'chest|Status Effect Resist %',
@@ -369,12 +403,14 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'belt',
+    progressTarget: 0,
     label: 'Belt',
     note: '',
     lines: [[], [], [], []],
   },
   {
     id: 'legs',
+    progressTarget: CRAFTED_GEAR_ROLLS,
     bonusGroup: skillGroup('legs', 'Passive skills', PASSIVE_SKILLS),
     label: 'Legs',
     note: 'Pants',
@@ -414,6 +450,7 @@ export const GEAR_SLOTS: GearSlot[] = [
         },
       ],
       [
+        flatAttack('legs'),
         {
           label: 'Status Effect Resist %',
           key: 'legs|Status Effect Resist %',
@@ -440,6 +477,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'gloves',
+    progressTarget: CRAFTED_GEAR_ROLLS,
     bonusGroup: skillGroup('gloves', 'Passive skills', PASSIVE_SKILLS),
     label: 'Gloves',
     note: 'Gloves',
@@ -471,7 +509,7 @@ export const GEAR_SLOTS: GearSlot[] = [
           category: 'defense',
         },
         {
-          label: 'Regeneration %',
+          label: 'Restoration %',
           key: 'gloves|Regeneration %',
           tone: 'aplus',
           isUnique: false,
@@ -479,6 +517,7 @@ export const GEAR_SLOTS: GearSlot[] = [
         },
       ],
       [
+        flatAttack('gloves'),
         {
           label: 'Status Effect Resist %',
           key: 'gloves|Status Effect Resist %',
@@ -505,6 +544,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'cloak',
+    progressTarget: CRAFTED_GEAR_ROLLS,
     bonusGroup: skillGroup('cloak', 'Passive skills', PASSIVE_SKILLS),
     label: 'Cloak',
     note: 'Cape',
@@ -544,6 +584,7 @@ export const GEAR_SLOTS: GearSlot[] = [
         },
       ],
       [
+        flatAttack('cloak'),
         {
           label: 'Status Effect Resist %',
           key: 'cloak|Status Effect Resist %',
@@ -570,6 +611,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'shoes',
+    progressTarget: CRAFTED_GEAR_ROLLS,
     bonusGroup: skillGroup('shoes', 'Passive skills', PASSIVE_SKILLS),
     label: 'Shoes',
     note: 'Boots',
@@ -601,7 +643,7 @@ export const GEAR_SLOTS: GearSlot[] = [
           category: 'defense',
         },
         {
-          label: 'Regeneration %',
+          label: 'Restoration %',
           key: 'shoes|Regeneration %',
           tone: 'aplus',
           isUnique: false,
@@ -609,6 +651,7 @@ export const GEAR_SLOTS: GearSlot[] = [
         },
       ],
       [
+        flatAttack('shoes'),
         {
           label: 'Status Effect Resist %',
           key: 'shoes|Status Effect Resist %',
@@ -635,6 +678,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'earring-1',
+    progressTarget: CRAFTED_GEAR_ROLLS,
     label: 'Earring 1',
     note: 'Accessory',
     lines: accessoryLines('earring-1', 'Move Speed %'),
@@ -642,6 +686,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'earring-2',
+    progressTarget: CRAFTED_GEAR_ROLLS,
     label: 'Earring 2',
     note: 'Accessory',
     lines: accessoryLines('earring-2', 'Move Speed %'),
@@ -649,6 +694,7 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'necklace',
+    progressTarget: CRAFTED_GEAR_ROLLS,
     label: 'Necklace',
     note: 'Accessory',
     lines: accessoryLines('necklace', 'Combat Speed %'),
@@ -656,24 +702,12 @@ export const GEAR_SLOTS: GearSlot[] = [
   },
   {
     id: 'amulet',
+    progressTarget: 0,
     label: 'Amulet',
     note: '',
     lines: [[], [], [], []],
   },
-  {
-    id: 'ring-1',
-    label: 'Ring 1',
-    note: 'Accessory · 20% for any class skill',
-    lines: accessoryLines('ring-1'),
-    bonusGroup: skillGroup('ring-1', 'Active skills', RING_SKILLS),
-  },
-  {
-    id: 'ring-2',
-    label: 'Ring 2',
-    note: 'Accessory · 20% for any class skill',
-    lines: accessoryLines('ring-2'),
-    bonusGroup: skillGroup('ring-2', 'Active skills', RING_SKILLS),
-  },
+  ...RINGS,
   ...LUDRA_BRACELETS,
 ]
 

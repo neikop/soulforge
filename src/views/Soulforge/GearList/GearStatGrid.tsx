@@ -6,8 +6,7 @@ import { LuSwords } from 'react-icons/lu'
 
 import type { StatGroups, StatLine } from '../types'
 
-const STAT_TIERS = ['S+', 'S', 'A+', 'PvP'] as const
-const ACCESSORY_TIERS = ['S+', 'S', 'A+', 'A', 'A'] as const
+const STAT_TIERS = ['S+', 'S', 'A+', 'A', 'A'] as const
 
 const STAT_GROUP_SURFACE = { borderInlineStartWidth: '2px', borderRadius: 'sm', p: 1.5 }
 
@@ -18,6 +17,7 @@ const STAT_COLUMNS = [
 
 export function GearStatGrid({ lines, renderPill }: { lines: StatGroups; renderPill: (line: StatLine) => ReactNode }) {
   const pvpLines = lines.flat().filter((line) => line.tone === 'pvp')
+  const isAccessory = lines.length === STAT_TIERS.length
 
   return (
     <SimpleGrid columnGap={3} columns={2} p={4} rowGap={2}>
@@ -39,19 +39,14 @@ export function GearStatGrid({ lines, renderPill }: { lines: StatGroups; renderP
       ))}
       {lines.flatMap((row, index) => {
         const group = row.filter((line) => line.tone !== 'pvp')
-        if (row.length > 0 && group.length === 0) return []
-        if (
-          !group.length &&
-          (lines.length === ACCESSORY_TIERS.length || (index > 0 && !lines.some((lines) => lines.length)))
-        )
-          return []
-        const tier = (lines.length === ACCESSORY_TIERS.length ? ACCESSORY_TIERS : STAT_TIERS)[index]
+        if (!group.length && (isAccessory || index > 0)) return []
+        const tier = STAT_TIERS[index]
         return STAT_COLUMNS.map((column) => (
           <Flex
             align="start"
             alignContent="start"
             aria-label={
-              lines.length === ACCESSORY_TIERS.length && column.category === 'defense' && index > 0
+              isAccessory && column.category === 'defense' && index > 0
                 ? `Defense · Group ${index}`
                 : `${column.label} · ${tier}`
             }

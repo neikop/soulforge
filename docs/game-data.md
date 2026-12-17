@@ -26,11 +26,18 @@ are authoritative for current values; this document records their contract and e
 
 - Gear List uses one card per item, with two cards per row on desktop and one on narrow screens. Each card separates
   Attack and Defense; empty cards retain those columns and a minimum empty row of 24px.
-- Armor, Greatsword and Guard show percentage lines. Greatsword and Guard omit active-skill recommendations.
+- Progress uses Season 2 Heroic crafted targets of five for Greatsword and six for Guard, armor and accessories.
+  Ludra bracelets track four rolls each. Belt and Amulet have no random rolls or progress bars.
+- Armor, Greatsword and Guard show percentage lines and flat Attack at tier A.
+  Greatsword and Guard omit active-skill recommendations.
   Earrings, Necklace and Rings group their flat attack stats into two rows. Tier A+ lists Might then Precision.
   Tier A lists Attack, Critical Hit and Accuracy in that order.
 - Earring Move Speed % and Necklace Combat Speed % are tier S. Ring 1 and Ring 2 each include the recommended active
   skills Overhead Slam +1, Rending Blow +1 and Ruinous Blow +1 in the Active skills group at the bottom of each card.
+  The hybrid recommendation pairs those skills with Might, Precision
+  and Intelligence. Other checked options also count toward the target.
+- Armor, Earrings and Necklace include Identify Weakness +1 as an optional fifth passive choice.
+  Both Earrings, Necklace and both Rings group Intelligence under PvP using its existing storage key.
 - Earrings, Necklace and Rings use a separate tier A row for flat stats. The four Defense rows list Evasion and Block,
   then Defense, HP and MP, then Natural HP
   Regen and Natural MP Regen, and finally Critical Hit Resist and Flight Power. The Regen labels use the original storage
@@ -110,6 +117,7 @@ The parser preserves progress while applying these corrections:
 - `Attack increase` and `Defense increase` become `Attack Increase` and `Defense Increase` within keys.
 - Helmet, Legs and Cloak keys ending in `Endurance` become `Endurance %`.
 - Explicit values at the corrected key take precedence over a legacy key, including an explicit `false` value.
+- Pauldrons, Chest, Gloves and Shoes display Restoration % and keep their original `Regeneration %` storage keys.
 - Natural HP/MP Regen labels were expanded to Regeneration without changing their stored keys. Hidden flat-stat
   progress remains available if those lines are displayed again.
 
@@ -218,9 +226,8 @@ Ring skill upgrades were supported by the [LUM.GG Soul Binding guide](https://lu
 and the Gladiator +1 pool on [Abyssal Ring](https://aion2data.com/items/310330095-abyssal-ring). The three recommended
 skills follow the [Gladiator guide](https://aion2-meta.com/guides/gladiator/); they are not the complete Ring skill pool.
 
-Reviewed 2026-11-28. Both earrings and the necklace show the four recommended passives below the stat grid.
-The seven armor slots (including cloak) list the same four passives below their stat groups. The earlier Greatsword and
-Guard recommendations highlighted Overhead Slam +1 for reaching skill level 16 or 20, following the
+The 2026-11-28 review selected four core passives for both earrings, the necklace and seven armor slots including cloak.
+The earlier Greatsword and Guard recommendations highlighted Overhead Slam +1 for reaching skill level 16 or 20, following the
 [Gladiator PvE build](https://aion2data.com/guides/gladiator/pve). The KR reference pools for
 [Greatsword](https://gamewith.ai/aion2/en/soul-engrave-simulator/greatsword) and
 [Guard](https://gamewith.ai/aion2/en/soul-engrave-simulator/guard) list a 1.666% base chance for Overhead Slam.
@@ -229,6 +236,26 @@ PvE gear usage in the guide's Korean Gladiator sample. The
 [Abyssal Earrings](https://aion2.app/db/items/310230095) and [Abyssal Necklace](https://aion2.app/db/items/310130093)
 list all four among ten equally weighted passives. The planner's 20% base skill pool gives 2% per named passive before
 existing lines are excluded. This is a base chance estimate for the reference pool; individual live-item odds can differ.
+
+On 2026-12-17, the Season 2 review used MetaBot's Global client build 0.0.4387.0 for
+[Greatsword](https://metabot.gg/en/aion-2/items/splendent-noble-dragon-lord-greatsword),
+[Guard](https://metabot.gg/en/aion-2/items/ancient-spirit-guard),
+[armor](https://metabot.gg/en/aion-2/items/ancient-spirit-breastplate),
+[Earrings](https://metabot.gg/en/aion-2/items/ancient-spirit-earrings),
+[Necklace](https://metabot.gg/en/aion-2/items/ancient-spirit-necklace) and
+[crafted Ring](https://metabot.gg/en/aion-2/items/splendent-noble-dragon-lord-ring).
+The percentage pools matched across the reviewed dungeon and crafted tiers, with Restoration as the Global label.
+The crafted targets use the Lv.118 Horned and Lv.126 Splendent Noble Dragon Lord sets, including the
+[crafted Guard](https://metabot.gg/en/aion-2/items/splendent-noble-dragon-lord-guard),
+[Breastplate](https://metabot.gg/en/aion-2/items/horned-dragon-lord-breastplate) and
+[Necklace](https://metabot.gg/en/aion-2/items/splendent-noble-dragon-lord-necklace).
+[Fighting Spirit Belt](https://metabot.gg/en/aion-2/items/fighting-spirit-belt) and
+[Fierce Battle Amulet](https://metabot.gg/en/aion-2/items/fierce-battle-amulet) list zero random stats.
+
+The planner applies its 80% stat and 20% skill split to the listed pool weights
+to estimate Attack at 5.6% on Greatsword and Guard and 3.2% on armor, and Identify Weakness +1 at 2% per eligible line.
+These estimates have not been verified in the live Sync panel. Intelligence increases Status Effect Chance
+according to the [Global stat table](https://metabot.gg/en/aion-2/stats). Its PvP grouping is a build preference.
 
 ### Tier interpretation
 

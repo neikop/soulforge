@@ -7,8 +7,8 @@ import { appRoutes } from 'routes'
 
 const NAV_ITEMS = [
   { icon: FiGrid, label: 'Soul Binding', path: appRoutes.home.path },
-  { icon: FiCheckSquare, label: appRoutes.genusInsight.label, path: appRoutes.genusInsight.path },
   { icon: FiLayers, label: appRoutes.arcana.label, path: appRoutes.arcana.path },
+  { icon: FiCheckSquare, label: appRoutes.genusInsight.label, path: appRoutes.genusInsight.path },
   { icon: FiMap, label: appRoutes.interactiveMap.label, path: appRoutes.interactiveMap.path },
 ]
 

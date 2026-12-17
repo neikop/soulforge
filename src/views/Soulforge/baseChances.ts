@@ -1,6 +1,7 @@
 type StatChances = Readonly<Partial<Record<string, number>>>
 
 const weapon: StatChances = {
+  Attack: 5.6,
   Might: 4.8,
   Precision: 5.6,
   'Weapon Damage Boost %': 3.2,
@@ -17,10 +18,12 @@ const passiveSkillChances = {
   'Murderous Burst +1': 2,
   'Impact Hit +1': 2,
   'Attack Preparation +1': 2,
+  'Identify Weakness +1': 2,
 }
 
 const armor: StatChances = {
   ...passiveSkillChances,
+  Attack: 3.2,
   'Incoming Heal %': 2.4,
   'Damage Boost %': 2.4,
   'Critical Damage Boost %': 2.4,
@@ -38,7 +41,7 @@ const armor: StatChances = {
   'Multi-hit Resist %': 0.96,
   'Perfect Chance %': 0.96,
   'Perfect Resist %': 0.96,
-  'Regeneration %': 0.96,
+  'Restoration %': 0.96,
   'Weapon Damage Tolerance %': 0.96,
 }
 
