@@ -24,7 +24,7 @@ export function GearList({ slots, ownedLines, onToggle }: GearListProps) {
       gap={4}
       id="gearList"
     >
-      {slots.map(({ slot, count, selected }) => {
+      {slots.map(({ slot, selected }) => {
         const target = slot.progressTarget
         function renderPill(line: PillLine) {
           return (
@@ -76,14 +76,12 @@ export function GearList({ slots, ownedLines, onToggle }: GearListProps) {
                 )}
               </Stack>
               {target > 0 && (
-                <Stack flexShrink={0} gap={1}>
-                  <SegmentedProgress aria-label={`${slot.label} progress`} total={target} value={count} />
-                  {selected > target && (
-                    <Text color="warning.fg" textAlign="end" textStyle="bodyCompact">
-                      {selected} selected
-                    </Text>
-                  )}
-                </Stack>
+                <SegmentedProgress
+                  aria-label={`${slot.label} progress`}
+                  flexShrink={0}
+                  total={target}
+                  value={selected}
+                />
               )}
             </Flex>
             {slot.lines.length !== 0 && <GearStatGrid lines={slot.lines} renderPill={renderPill} />}

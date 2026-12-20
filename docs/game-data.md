@@ -29,8 +29,9 @@ are authoritative for current values; this document records their contract and e
   Attack and Defense into columns that stack on narrow screens. Attack uses the full width if Defense has no options.
   Empty cards retain both columns and a minimum empty row of 24px.
 - The page header sums per-item counts capped at each item's target. Extra selections stay checked.
-  The item shows the full number selected.
-- Progress uses Season 2 Heroic crafted targets of five for Greatsword and six for Guard, armor and accessories.
+  Each item shows the full count against its target (for example, 7/6) with a full bar and no extra warning.
+- The planner targets six rolls for Greatsword, Guard, armor and non-bracelet accessories with random rolls.
+  The Greatsword target is a planner preference.
   Ludra bracelets track four rolls each. Belt and Amulet have no random rolls or progress bars.
 - Armor, Greatsword and Guard show percentage lines and flat Attack at tier A.
   Greatsword and Guard omit active-skill recommendations.
@@ -68,7 +69,8 @@ are authoritative for current values; this document records their contract and e
 - Slot-specific targets and alternatives come from `data.ts`; do not infer a shared stat pool from a slot number alone.
 - Tier colors express the planner's priorities. Slot 4 is S+, Slots 1/5 are S, Slots 3/6/9 are A+, and HP and defense are A.
 - PvE-only stats are omitted. Slot 7 includes Status Effect Resist on all five boards, with other options from each
-  board's pool. Weapon Damage Tolerance appears on Fera.
+  board's pool. Weapon Damage Tolerance appears on Fera. Cogni and Special use the PvP color for Critical Damage
+  Tolerance based on the [Kanon testing reference](#tier-interpretation).
 - Status Effect Resist, Weapon Damage Tolerance, Multi-hit Resist, Perfect Resist and Double Resist use the PvP color.
 - Select one owned stat per board/slot. Stat rows are borderless with a hover background.
   The selected stat has a persistent green background and checkmark, and the cell has a green border.

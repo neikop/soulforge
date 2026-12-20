@@ -146,7 +146,7 @@ export const GEAR_SLOTS: GearSlot[] = [
     id: 'greatsword',
     label: 'Greatsword',
     note: 'Weapons',
-    progressTarget: 5,
+    progressTarget: CRAFTED_GEAR_ROLLS,
     lines: weaponLines('greatsword'),
   },
   {

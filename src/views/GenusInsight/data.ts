@@ -37,6 +37,7 @@ export type ArchivedGenusStat = 'PvE Accuracy' | 'PvE Damage Boost' | 'PvE Damag
 export type GenusSelections = Partial<Record<string, ArchivedGenusStat | GenusStat | true>>
 
 export const GENUS_PVP_STATS = new Set<GenusStat>([
+  'Critical Damage Tolerance',
   'Double Resist',
   'Multi-hit Resist',
   'Perfect Resist',

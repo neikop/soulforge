@@ -15,7 +15,7 @@ type SegmentedProgressProps = Omit<StackProps, 'aria-label' | 'children' | 'valu
     | { segments?: never; total: number; value: number }
   )
 
-/** Ordered segments keep their color and fill when complete. Cumulative progress fills from the start. */
+/** Ordered segments keep their colors. Cumulative counts can exceed the target while the bar stays full. */
 const SegmentedProgress = forwardRef<HTMLDivElement, SegmentedProgressProps>(function SegmentedProgress(
   { 'aria-label': ariaLabel, label, segments, total: count, value: current, ...props },
   ref,
@@ -36,7 +36,7 @@ const SegmentedProgress = forwardRef<HTMLDivElement, SegmentedProgressProps>(fun
         aria-label={ariaLabel}
         aria-valuemax={total}
         aria-valuemin={0}
-        aria-valuenow={value}
+        aria-valuenow={Math.min(value, total)}
         aria-valuetext={completedLabels.length ? `${valueText}, ${completedLabels.join(', ')}` : valueText}
         gap={1}
         justify="end"

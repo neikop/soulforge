@@ -36,6 +36,12 @@ export function FeedbackSection() {
             value={9}
           />
           <SegmentedProgress
+            aria-label="Checklist above target"
+            label={<Text textStyle="titleCompact">Above target</Text>}
+            total={6}
+            value={7}
+          />
+          <SegmentedProgress
             aria-label="Independent steps"
             label={<Text textStyle="titleCompact">Independent steps</Text>}
             segments={[
