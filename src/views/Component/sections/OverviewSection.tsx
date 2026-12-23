@@ -6,7 +6,7 @@ import { FiCheck } from 'react-icons/fi'
 import { DocsCard, SectionHeading } from '../shared'
 
 export function OverviewSection() {
-  const [selectedStats, setSelectedStats] = useState<Record<string, boolean>>({ owned: true })
+  const [selectedStats, setSelectedStats] = useState<Record<string, boolean>>({ owned: true, 'number-aplus': true })
 
   function handleToggleStat(key: string) {
     setSelectedStats((previous) => ({ ...previous, [key]: !previous[key] }))
@@ -109,6 +109,23 @@ export function OverviewSection() {
         </SimpleGrid>
       </DocsCard>
       <DocsCard title="Target rows">
+        <Stack gap={1}>
+          {(['skill', 'aplus', 'top'] as const).map((tone, index) => (
+            <Button
+              aria-pressed={Boolean(selectedStats['number-' + tone])}
+              data-tone={tone}
+              disabled={index === 2}
+              key={tone}
+              onClick={() => handleToggleStat('number-' + tone)}
+              variant="numberedRow"
+            >
+              <Text as="span" data-number="">
+                {index + 1}
+              </Text>
+              {['First option', 'Second option', 'Unavailable option'][index]}
+            </Button>
+          ))}
+        </Stack>
         <Stack data-tone="s" gap={1} layerStyle="tierCard" p={2}>
           {(['s', 'pvp'] as const).map((tone) => (
             <Button

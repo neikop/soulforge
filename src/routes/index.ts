@@ -1,4 +1,8 @@
 export const appRoutes = {
+  presets: {
+    label: 'Presets',
+    path: '/presets',
+  },
   arcana: {
     label: 'Arcana',
     path: '/arcana',

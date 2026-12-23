@@ -21,7 +21,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
     "prepare": "husky",
-    "test:matrix": "node --experimental-strip-types --test scripts/progress.test.mjs scripts/arcana.test.mjs"
+    "test:matrix": "node --experimental-strip-types --test scripts/progress.test.mjs scripts/arcana.test.mjs scripts/presets.test.mjs"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.36.1",

@@ -16,6 +16,9 @@ conventions belong in [DESIGN.md](../DESIGN.md); the development workflow belong
 | `src/views/GenusInsight/progress.ts`         | Genus selection parsing and compatibility with archived PvE rolls.                         |
 | `src/views/GenusInsight/useGenusProgress.ts` | Board interactions, derived progress and storage subscription.                             |
 | `src/views/Arcana/`                          | Gladiator Arcana card pools, hybrid targets, progress calculation and browser persistence. |
+| `src/views/Presets/catalog.ts`               | English skill names, icons, effects and recommended specializations.                       |
+| `src/views/Presets/data.ts`                  | Class builds, skill priorities, chains, rotations, sample levels and Stigma loadouts.      |
+| `src/views/Presets/progress.ts`              | Preset lookup, point calculations, upgrade order and saved value validation.               |
 
 The shared browser boundary lives in `src/storage/progressStore.ts` and `src/hooks/useStoredProgress.ts`. It handles storage
 access, subscriptions and warnings. Feature hooks own the changes requested by users.
@@ -95,6 +98,17 @@ are authoritative for current values; this document records their contract and e
   for the same skill. Any remaining credit goes to the card whose planned skill it covers, passing along earlier
   shared credit if needed. Cards show how many points came from other cards. Their counts sum to the header value.
 
+## Presets
+
+`/presets` accepts `class`, `mode` and `tab` in the URL. Missing or invalid parameters default independently to Cleric,
+Solo Nightmare and Setup. The Outer Abyss plan assumes all skills are normalized to Lv20.
+For Nightmare and Conquest, start all six equipped Stigmas at Lv5 in slot order. Each preset's `stigmaOrder`
+then recommends skill and level pairs for a Lv45 alt. Setup derives its targets from this sequence.
+The catalog highlights two useful effects per skill, including optional later unlocks. Outer has no upgrade steps.
+
+The 255 base skill points are an example. The available skill total starts blank. Base
+levels cost points up to Lv10. Equipment, Arcana and Daevanion bonuses count toward effective levels up to Lv20.
+
 ## Browser progress
 
 Legacy Genus selections with a single eligible stat resolve to that stat. A previously marked slot with several
@@ -107,6 +121,12 @@ current targets.
 | `aion2.genus-insight.completed.v1`        | Board/slot keys map to an eligible stat name or a legacy completion flag.             | Genus progress hook.                   |
 | `aion2.gladiator.arcana-rolls.v1`         | Card IDs map to eligible skill IDs and their current levels. Empty rolls are omitted. | Arcana progress parser and hook.       |
 | `aion2.gladiator.arcana-equipped-sets.v1` | Card IDs map to equipped set IDs or null for No set. Missing entries use the preset.  | Arcana progress parser and hook.       |
+
+The Presets key `aion2.presets.v1` stores integer overrides. Retired budget and mission counter entries are
+ignored on read and dropped on the next edit. Other progress keys stay unchanged.
+`<class>.<mode>.points` and `<class>.<mode>.<skillId>.base` or `.bonus` are activity-specific. Each active skill can override its recommended
+specializations in all three modes. `<class>.<mode>.<skillId>.spec.<option>` stores 0 for off or 1 for on.
+Missing options follow the recommendation at the target level. Unknown keys and out-of-range values are ignored.
 
 Progress remains local to the browser origin. `localhost`, `127.0.0.1`, different ports and deployment domains do not
 share localStorage. To transfer progress manually, export the values of the relevant keys from the old origin, set
@@ -258,6 +278,26 @@ The 28 option icons in `public/arcana/` are the corresponding card artwork index
 The four Punishment and two Indomitability targets follow the selected Gladiator hybrid build, with Attack Preparation
 +1 as the default flexible target on Scales. The baseline retains the original Parchment and Compass allocations
 because specialization swaps depend on the rest of the character's skill levels.
+
+### Presets reference
+
+Reviewed for AION 2 Global Season 2 on 2026-12-23. The [December 16 update](https://aion2.plaync.com/en-us/board/update/view?articleId=6b224500b91033e0fd9468f2)
+and [December 23 update](https://aion2.plaync.com/en-us/board/update/view?articleId=6b2b7f80792f576aeb6565a1)
+take precedence over older skill text. Presets use six slots and apply the removal of the Heal Boost penalty on
+Tempest’s Call.
+
+English names and effects use the [Questlog Global skill builder](https://questlog.gg/aion-2/en/skill-builder)
+and Shugo’s [Cleric](https://shugo.gg/skills/cleric) and [Chanter](https://shugo.gg/skills/chanter) pages.
+The 63 distinct skill icons, two class emblems and two portraits in `public/skills/` are NC game artwork from
+Questlog’s CDN. Some skills share an icon. Defiance is shared across both classes.
+
+The weekly [Cleric](https://questlog.gg/aion-2/en/combat-logs/classes/cleric?region=as&period=week&bracket=1)
+and [Chanter](https://questlog.gg/aion-2/en/combat-logs/classes/chanter?region=as&period=week&bracket=1)
+samples for Asia and Global below 145k CP include earlier patches and mixed modes. Damage shares cannot establish
+selection rates or performance on a specific server. [RaidRelay](https://raidrelay.com/aion-2-cleric-guide)
+compared Condemnation chain order at higher CP. [GuideMMO](https://guidemmo.com/guide-aede-aion-2-en/) describes
+the Chanter macro. The six builds, delays, upgrade order and point splits are recommendations for Lv45 alts.
+Outer normalization is a player-supplied assumption. These configurations have no in-game benchmark.
 
 ### Updating evidence
 

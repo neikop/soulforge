@@ -1,7 +1,7 @@
 # Soulforge
 
 A browser-based AION 2 planner built with React, TypeScript and Chakra UI. Track Gladiator Soul Binding stats,
-Arcana skill rolls and the five Genus Insight boards.
+Arcana skill rolls and the five Genus Insight boards, or plan Cleric and Chanter builds.
 Data is bundled with the app; no account or backend is required.
 
 ## Get started
@@ -18,12 +18,13 @@ The planners run locally without environment variables.
 
 ## Pages
 
-| Route            | Page            | Purpose                                                                           |
-| ---------------- | --------------- | --------------------------------------------------------------------------------- |
-| `/`              | Soul Binding    | Gladiator Gear List checklist, including both Ludra bracelets.                    |
-| `/arcana`        | Arcana          | Six Gladiator Arcana cards with roll tracking, card targets and totals by skill.  |
-| `/genus-insight` | Genus Insight   | Five boards with nine independent targets each and board-specific roll choices.   |
-| `/components`    | Component Guide | Interactive examples of shared UI, typography, theme tokens and component states. |
+| Route            | Page            | Purpose                                                                             |
+| ---------------- | --------------- | ----------------------------------------------------------------------------------- |
+| `/`              | Soul Binding    | Gladiator Gear List checklist, including both Ludra bracelets.                      |
+| `/arcana`        | Arcana          | Six Gladiator Arcana cards with roll tracking, card targets and totals by skill.    |
+| `/genus-insight` | Genus Insight   | Five boards with nine independent targets each and board-specific roll choices.     |
+| `/presets`       | Presets         | Cleric and Chanter skill chains, specializations and six-slot Stigma upgrade plans. |
+| `/components`    | Component Guide | Interactive examples of shared UI, typography, theme tokens and component states.   |
 
 All routes share a compact header, navigation, theme controls and workspace. The app defaults to dark mode and remembers
 the selected mode. Wide tables scroll within their container on smaller screens. Tab indicators respect reduced motion.
@@ -56,6 +57,7 @@ alongside changes instead of maintaining competing definitions.
 | `src/views/Soulforge/`                         | Soul Binding data, rendering and checklist state.                      |
 | `src/views/GenusInsight/`                      | Genus targets, board matrix and independent progress.                  |
 | `src/views/Arcana/`                            | Gladiator Arcana pools, targets and saved skill rolls.                 |
+| `src/views/Presets/`                           | Skill catalog, activity builds and Stigma upgrade priorities.          |
 | `src/views/Component/`                         | Shared UI reference examples.                                          |
 | `src/components/layouts/`                      | App shell and route headings.                                          |
 | `src/components/theme/`                        | Semantic colors, typography, surface styles and Chakra recipes.        |
@@ -63,7 +65,7 @@ alongside changes instead of maintaining competing definitions.
 | `src/components/app/`                          | Providers, global feedback and theme controls.                         |
 | `src/storage/`, `src/hooks/`                   | Browser persistence, progress subscriptions and shared feedback hooks. |
 | `scripts/`                                     | Theme contrast checks and progress regression tests.                   |
-| `public/`                                      | Brand assets, favicons, home-screen icons and web manifest.            |
+| `public/`                                      | Brand assets, game artwork, favicons, home-screen icons and manifest.  |
 
 See [DESIGN.md](DESIGN.md#logic-ownership) before placing new logic or promoting a feature component to shared UI.
 
@@ -74,7 +76,7 @@ See [DESIGN.md](DESIGN.md#logic-ownership) before placing new logic or promoting
 | `pnpm dev`            | Start the local server on port 3008.                                          |
 | `pnpm chakra-typegen` | Regenerate Chakra types after changing theme tokens, text styles or recipes.  |
 | `pnpm check`          | Run formatting, ESLint, contrast checks, TypeScript and the production build. |
-| `pnpm test:matrix`    | Run planner progress, migration and Arcana roll tracking regression tests.    |
+| `pnpm test:matrix`    | Run planner progress, migration, Arcana roll and preset regression tests.     |
 | `pnpm format:check`   | Check repository formatting without modifying files.                          |
 | `pnpm lint:fix`       | Apply safe ESLint fixes; review the diff afterward.                           |
 | `pnpm build`          | Type-check and produce a production bundle in `dist/`.                        |

@@ -10,6 +10,10 @@ const NAV_ITEMS = [
   { icon: FiGrid, ...appRoutes.home },
   { icon: FiLayers, ...appRoutes.arcana },
   { icon: FiCheckSquare, ...appRoutes.genusInsight },
+  {
+    icon: () => <Image alt="" borderRadius="sm" boxSize={4} src="/skills/icon_co_skill_002.webp" />,
+    ...appRoutes.presets,
+  },
 ]
 
 /** Shared app shell with persistent planner navigation, theme controls and a responsive workspace. */

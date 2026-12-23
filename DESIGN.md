@@ -183,6 +183,8 @@ Before creating or promoting a common component, choose the smallest correct abs
   detailed guidance behind a disclosure when needed.
 - Use `panel`, `tableContainer` and `tierCard` layer styles for shared surfaces. Use the `matrix` table, `planner` tabs,
   `stat` and `targetRow` buttons and `target` checkbox variants for the planner UI.
+- Use `numberedRow` for a full-width toggle with a numbered tag. The button owns `aria-pressed` and `data-tone`.
+  Its `data-number` child shows the selection through a filled or outlined tag.
 - Tables with target cards use `layout="grid"` and set `--table-data-columns` to their data-column count. Subgrid aligns
   columns and stretches cards within each row; do not force percentage heights inside native table cells.
 - Keep neutral colors in `semantic-palettes.json` and priority colors in `matrix-palette.json`. Feature styles must not

@@ -67,7 +67,8 @@ Additional checks depend on the change:
 | Documentation or editor configuration              | Check referenced local paths, commands and anchors; run the standard gate without changing application behavior.          |
 
 Use the existing Node test setup for logic regressions under `scripts/`. `test:matrix` covers Soul Binding migrations,
-Genus progress parsing, Arcana roll limits, set bonuses, progress calculation and browser storage failures.
+Genus progress parsing, Arcana roll limits, set bonuses, Stigma milestones, upgrade order, skill unlocks
+and browser storage failures.
 Write tests for meaningful behavioral boundaries. Presentation-only changes do not need implementation-mirroring tests.
 
 When checking progress in a browser, restore any checklist selections or theme preferences changed during verification.
