@@ -2,25 +2,13 @@ import { Box, Flex, Grid, Heading, Image, SimpleGrid, Stack, Text } from '@chakr
 
 import type { Preset } from './data'
 
-import { STIGMA, type StigmaId } from './catalog'
+import { STIGMA } from './catalog'
+import { SKILL_GRIDS } from './data'
 import { getSkillUsage } from './progress'
 import { SkillLabel } from './SkillLabel'
 
 export function Stigmas({ preset }: { preset: Preset }) {
-  const pool = new Set<StigmaId>(preset.stigmas)
-  const alternatives: StigmaId[] =
-    preset.job === 'cleric'
-      ? ['benevolence', 'absolution', 'salvation', 'powerBurst', 'voiceOfDoom', 'yustielsPower']
-      : [
-          'focusedDefense',
-          'healingTouch',
-          'impedingAuthority',
-          'barrierSpell',
-          'fracturingBlow',
-          'ensnaringMark',
-          'guardianBlessing',
-        ]
-  const skills = [...preset.stigmas, ...alternatives.filter((id) => !pool.has(id))]
+  const skills = SKILL_GRIDS[preset.job].stigmas
   return (
     <Stack gap={4}>
       {preset.stigmaOrder.length > 0 && (
@@ -66,9 +54,10 @@ export function Stigmas({ preset }: { preset: Preset }) {
       </Heading>
       <Text textStyle="body">{preset.swap}</Text>
       <SimpleGrid aria-label="Stigma effects" columns={{ base: 1, sm: 2, lg: 3, xl: 5 }} gap={3}>
-        {skills.map((id, index) => {
+        {skills.map((id) => {
           const skill = STIGMA[id]
-          const isEquipped = pool.has(id)
+          const slot = preset.stigmas.indexOf(id) + 1
+          const isEquipped = slot > 0
           return (
             <Grid
               gap={1}
@@ -88,7 +77,7 @@ export function Stigmas({ preset }: { preset: Preset }) {
                   py={1}
                   textStyle="matrixPill"
                 >
-                  {isEquipped ? 'Slot ' + (index + 1) : 'Alternative'}
+                  {isEquipped ? 'Slot ' + slot : 'Unequipped'}
                 </Text>
                 <Text color="fg.muted" textStyle="actionCompact">
                   {getSkillUsage(preset, id)}

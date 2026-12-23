@@ -1,7 +1,7 @@
 import { Box, Button, Flex, Grid, Heading, SimpleGrid, Stack, Text } from '@chakra-ui/react'
 
 import { ACTIVE, PASSIVE } from './catalog'
-import { BREAKPOINTS, PASSIVE_TARGETS, type Preset } from './data'
+import { BREAKPOINTS, PASSIVE_TARGETS, type Preset, SKILL_GRIDS } from './data'
 import { getPicks, getSkillUsage, getSpecKey, getTarget } from './progress'
 import { SkillCalculator } from './SkillCalculator'
 import { SkillLabel } from './SkillLabel'
@@ -10,6 +10,7 @@ import { usePresetProgress } from './usePresetProgress'
 const SPEC_TONES = ['skill', 'percent', 'aplus', 'top', 'pvp'] as const
 
 export function Skills({ preset }: { preset: Preset }) {
+  const grid = SKILL_GRIDS[preset.job]
   const isOuter = preset.mode === 'outer'
   const milestones = isOuter ? [20] : BREAKPOINTS
   const isCleric = preset.job === 'cleric'
@@ -18,7 +19,7 @@ export function Skills({ preset }: { preset: Preset }) {
     <Stack gap={4}>
       <Flex align="baseline" gap={2} justify="space-between" wrap="wrap">
         <Heading as="h2" textStyle="title">
-          Active skills · upgrade order
+          Active skills
         </Heading>
         <Text color="fg.muted" textStyle="bodyCompact">
           Filled tags are on. Select a row to toggle. Lv16 unlocks option 5. The third slot opens at Lv20.
@@ -31,8 +32,8 @@ export function Skills({ preset }: { preset: Preset }) {
             : 'Reach Dark Crush 16 first, then Onslaught and Spinning Strike. Keep Impactful Crush at 12. Aim for Onslaught 20 for sustained basic attacks or Recuperation 20 when healing without a Cleric.'}
         </Text>
       )}
-      <SimpleGrid aria-label="Active skill priorities" columns={{ base: 1, sm: 2, lg: 3, xl: 5 }} gap={3}>
-        {preset.active.map((id, index) => {
+      <SimpleGrid aria-label="Active skills" columns={{ base: 1, sm: 2, lg: 3, xl: 5 }} gap={3}>
+        {grid.active.map((id) => {
           const skill = ACTIVE[id]
           const target = getTarget(preset, id)
           const picks = getPicks(preset, id)
@@ -50,7 +51,13 @@ export function Skills({ preset }: { preset: Preset }) {
               templateRows="subgrid"
             >
               <SkillLabel
-                note={'#' + (index + 1) + ' · Lv' + target + ' · ' + getSkillUsage(preset, id)}
+                note={
+                  (isOuter ? '' : 'Priority ' + (preset.active.indexOf(id) + 1) + ' · ') +
+                  'Lv' +
+                  target +
+                  ' · ' +
+                  getSkillUsage(preset, id)
+                }
                 skill={skill}
               />
               <SimpleGrid columns={milestones.length} gap={1} py={1}>
@@ -101,22 +108,24 @@ export function Skills({ preset }: { preset: Preset }) {
         Follow-ups do not use separate skill points.
       </Text>
       <Heading as="h2" textStyle="title">
-        Passive skills · upgrade order
+        Passive skills
       </Heading>
-      <SimpleGrid columns={{ base: 1, sm: 2, lg: 3, xl: 5 }} gap={3}>
-        {preset.passive.map((id, i) => (
-          <Stack gap={2} key={id} layerStyle="panel" p={3}>
-            <SkillLabel
-              note={
-                '#' +
-                (i + 1) +
-                ' · ' +
-                (isOuter ? 'Lv20' : 'Base ' + PASSIVE_TARGETS[i] + (i >= 6 ? ' · Optional' : ''))
-              }
-              skill={PASSIVE[id]}
-            />
-          </Stack>
-        ))}
+      <SimpleGrid aria-label="Passive skills" columns={{ base: 1, sm: 2, lg: 3, xl: 5 }} gap={3}>
+        {grid.passive.map((id) => {
+          const rank = preset.passive.indexOf(id)
+          return (
+            <Stack gap={2} key={id} layerStyle="panel" p={3}>
+              <SkillLabel
+                note={
+                  isOuter
+                    ? 'Lv20'
+                    : 'Priority ' + (rank + 1) + ' · Base ' + PASSIVE_TARGETS[rank] + (rank >= 6 ? ' · Optional' : '')
+                }
+                skill={PASSIVE[id]}
+              />
+            </Stack>
+          )
+        })}
       </SimpleGrid>
       {!isOuter && <SkillCalculator preset={preset} />}
     </Stack>

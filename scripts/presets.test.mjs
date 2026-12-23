@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { ACTIVE, PASSIVE, STIGMA } from '../src/views/Presets/catalog.ts'
-import { PRESETS } from '../src/views/Presets/data.ts'
+import { PRESETS, SKILL_GRIDS } from '../src/views/Presets/data.ts'
 import {
   getPicks,
   getPreset,
@@ -60,6 +60,37 @@ test('All six presets cover their class and keep manual actions out of the two c
     ]) {
       assert.ok(!chain.includes(manual))
     }
+  }
+})
+
+test('Class grids cover the catalog once and retain each preset’s equipped skills', () => {
+  for (const [group, catalog] of Object.entries({ active: ACTIVE, passive: PASSIVE, stigmas: STIGMA })) {
+    const ids = Object.values(SKILL_GRIDS).flatMap((grid) => grid[group])
+    assert.deepEqual(ids.sort(), Object.keys(catalog).sort())
+  }
+  for (const preset of PRESETS) {
+    const grid = SKILL_GRIDS[preset.job]
+    assert.deepEqual(new Set(grid.active), new Set(preset.active))
+    assert.deepEqual(new Set(grid.passive), new Set(preset.passive))
+    assert.equal(grid.stigmas.length, 13)
+    assert.ok(preset.stigmas.every((id) => grid.stigmas.includes(id)))
+  }
+})
+
+test('Calculator keeps skill bases tied to upgrade priority when display positions differ', () => {
+  const nightmare = getSkillRows(getPreset('cleric', 'nightmare'))
+  const conquest = getSkillRows(getPreset('cleric', 'conquest'))
+  assert.deepEqual(
+    nightmare.map((row) => row.id),
+    conquest.map((row) => row.id),
+  )
+  for (const [rows, bolt, healing] of [
+    [nightmare, 10, 8],
+    [conquest, 8, 10],
+  ]) {
+    assert.equal(rows.find((row) => row.id === 'bolt').base, bolt)
+    assert.equal(rows.find((row) => row.id === 'healingEnhancement').base, healing)
+    assert.equal(rows.find((row) => row.id === 'condemnation').base, 10)
   }
 })
 

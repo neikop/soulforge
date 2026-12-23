@@ -478,6 +478,15 @@ export const STIGMA = {
       [15, 'Restores 2% HP every 5s for the duration'],
     ],
   },
+  root: {
+    name: 'Root',
+    icon: 'icon_cl_skill_019',
+    effect: 'Earth damage and a 10s Root on up to four targets.',
+    milestones: [
+      [5, 'Changes to mobile skill'],
+      [10, '+2s Root duration'],
+    ],
+  },
   salvation: {
     name: 'Salvation',
     icon: 'icon_cl_skill_026',
@@ -512,6 +521,15 @@ export const STIGMA = {
     milestones: [
       [5, 'Up to +20% damage when more targets hit'],
       [20, '-50% Damage over Time intervals'],
+    ],
+  },
+  summonResurrection: {
+    name: 'Summon Resurrection',
+    icon: 'icon_cl_skill_039',
+    effect: 'Resurrect a fallen party member within 40m.',
+    milestones: [
+      [10, 'Invincible for 3s after resurrection'],
+      [15, 'Restores 20% of Max HP'],
     ],
   },
   earthPunishment: {
@@ -559,6 +577,15 @@ export const STIGMA = {
       [20, '-1s Aura attack cooldown'],
     ],
   },
+  assaultMark: {
+    name: 'Assault Mark',
+    icon: 'icon_co_skill_003',
+    effect: 'Root up to four targets and gain Defense and Element Tolerance.',
+    milestones: [
+      [5, '+20% Attack for 5s on hit'],
+      [15, '+10m range'],
+    ],
+  },
   fracturingBlow: {
     name: 'Fracturing Blow',
     icon: 'icon_ch_skill_043',
@@ -604,6 +631,15 @@ export const STIGMA = {
       [15, '+15% Move Speed'],
     ],
   },
+  obliterate: {
+    name: 'Obliterate',
+    icon: 'icon_ch_skill_022',
+    effect: 'Knockdown on up to four targets and 50 Stagger damage.',
+    milestones: [
+      [10, '+20% skill speed'],
+      [15, 'Critical Hit on hit'],
+    ],
+  },
   ensnaringMark: {
     name: 'Ensnaring Mark',
     icon: 'icon_ch_skill_023',
@@ -647,6 +683,15 @@ export const STIGMA = {
     milestones: [
       [5, '+10% Status Effect Resist'],
       [15, "x1.5 Wind's Promise effect for the duration"],
+    ],
+  },
+  assaultShock: {
+    name: 'Assault Shock',
+    icon: 'icon_co_skill_003',
+    effect: 'Stun up to four targets and gain Defense and Element Tolerance.',
+    milestones: [
+      [5, '+20% Attack for 5s on hit'],
+      [15, '+10m range'],
     ],
   },
   barrierSpell: {

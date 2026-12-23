@@ -102,6 +102,9 @@ are authoritative for current values; this document records their contract and e
 
 `/presets` accepts `class`, `mode` and `tab` in the URL. Missing or invalid parameters default independently to Cleric,
 Solo Nightmare and Setup. The Outer Abyss plan assumes all skills are normalized to Lv20.
+`SKILL_GRIDS` fixes each class's 12 Active, 10 Passive and 13 Stigma positions across activities.
+The calculator follows the same display order. Preset priorities still determine sample bases, and the six
+equipped Stigmas determine slot numbers independently of their grid positions.
 For Nightmare and Conquest, start all six equipped Stigmas at Lv5 in slot order. Each preset's `stigmaOrder`
 then recommends skill and level pairs for a Lv45 alt. Setup derives its targets from this sequence.
 The catalog highlights two useful effects per skill, including optional later unlocks. Outer has no upgrade steps.
@@ -288,8 +291,14 @@ Tempest’s Call.
 
 English names and effects use the [Questlog Global skill builder](https://questlog.gg/aion-2/en/skill-builder)
 and Shugo’s [Cleric](https://shugo.gg/skills/cleric) and [Chanter](https://shugo.gg/skills/chanter) pages.
-The 63 distinct skill icons, two class emblems and two portraits in `public/skills/` are NC game artwork from
+The 67 distinct skill icons, two class emblems and two portraits in `public/skills/` are NC game artwork from
 Questlog’s CDN. Some skills share an icon. Defiance is shared across both classes.
+
+Grid positions follow the AION2 Codex [Cleric](https://aion2codex.com/skills?class=cleric) and
+[Chanter](https://aion2codex.com/skills?class=chanter) directories. Active and Passive order also follows Shugo’s
+learn levels. [RaidRelay’s Chanter screenshot](https://raidrelay.com/aion-2-chanter-guide) shows the older Stigma
+grid. [GuideMMO](https://guidemmo.com/guide-aede-aion-2-en/) describes Tempest’s Call replacing Sprint Mantra,
+so the planner keeps its fourth position. These sources do not confirm every position on a live Global S2 client.
 
 The weekly [Cleric](https://questlog.gg/aion-2/en/combat-logs/classes/cleric?region=as&period=week&bracket=1)
 and [Chanter](https://questlog.gg/aion-2/en/combat-logs/classes/chanter?region=as&period=week&bracket=1)

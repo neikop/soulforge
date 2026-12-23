@@ -1,6 +1,6 @@
 import { parseStoredRecord } from '../../storage/progressStore.ts'
 import { ACTIVE, type ActiveId, type ActiveSkill, PASSIVE, STIGMA, type StigmaId } from './catalog.ts'
-import { ACTIVE_BASES, BASE_COSTS, PASSIVE_TARGETS, type Preset, PRESETS } from './data.ts'
+import { ACTIVE_BASES, BASE_COSTS, PASSIVE_TARGETS, type Preset, PRESETS, SKILL_GRIDS } from './data.ts'
 
 export const SKILLS = { ...ACTIVE, ...PASSIVE, ...STIGMA }
 export const PRESET_KEY = 'aion2.presets.v1'
@@ -44,12 +44,13 @@ export function getSpecKey(preset: Preset, id: ActiveId, option: number) {
 }
 
 export function getSkillRows(preset: Preset) {
-  return [...preset.active, ...preset.passive].map((id, index) => {
-    const isActive = index < preset.active.length
-    const rank = isActive ? index : index - preset.active.length
-    const base = (isActive ? ACTIVE_BASES : PASSIVE_TARGETS)[rank] ?? 1
+  const grid = SKILL_GRIDS[preset.job]
+  return [
+    ...grid.active.map((id) => ({ id, base: ACTIVE_BASES[preset.active.indexOf(id)], group: 'Active' })),
+    ...grid.passive.map((id) => ({ id, base: PASSIVE_TARGETS[preset.passive.indexOf(id)], group: 'Passive' })),
+  ].map(({ id, base, group }) => {
     const key = preset.job + '.' + preset.mode + '.' + id
-    return { id, base, baseKey: key + '.base', bonusKey: key + '.bonus', group: isActive ? 'Active' : 'Passive' }
+    return { id, base: base ?? 1, baseKey: key + '.base', bonusKey: key + '.bonus', group }
   })
 }
 export function getSkillCost(base: number) {
