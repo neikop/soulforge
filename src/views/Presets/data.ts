@@ -171,7 +171,7 @@ export const SKILL_CHAINS: Record<Job, SkillChain> = {
     basic: 'earthsRetribution',
     columns: [
       ['condemnation', 'debilitatingMark', 'chainOfTorment', 'judgmentThunder'],
-      ['earthPunishment', 'divineAura'],
+      ['prayerOfAmplification', 'earthPunishment', 'divineAura'],
     ],
     source: 'Loyd · Cleric',
     url: 'https://loyd.gg/en/guides/cleric',
@@ -180,7 +180,7 @@ export const SKILL_CHAINS: Record<Job, SkillChain> = {
     basic: 'onslaught',
     columns: [
       ['darkCrush', 'spinningStrike', 'impactfulCrush', 'incandescentBlow'],
-      ['waveBlow', 'heatWaveBlow'],
+      ['powerOfTheStorm', 'tempestsCall', 'waveBlow', 'heatWaveBlow'],
     ],
     source: 'GuideMMO · Chanter',
     url: 'https://guidemmo.com/guide-aede-aion-2-en/',
@@ -195,7 +195,7 @@ export const PRESETS: readonly Preset[] = [
     stigmaOrder: [],
     stigmas: [...CLERIC_CORE, 'salvation', 'voiceOfDoom'],
     opener:
-      'Toggle Light of Protection. Cast Prayer of Amplification and summon Noble Aura before the pull. Fully charge Bolt for elites.',
+      'Toggle Light of Protection and summon Noble Aura. The macro opens with Prayer of Amplification before the damage chain. Fully charge Bolt for elites.',
     loop: 'Group mobs so Divine Aura and Judgment Thunder hit the pack. Cast Voice of Doom manually on tougher targets if MP allows.',
     recovery:
       'Use Lightning Strike Scattershot on Stagger. Cleanse with Radiant Recovery. Break control with Defiance, then Salvation if available. Retreat to the party.',
@@ -219,7 +219,7 @@ export const PRESETS: readonly Preset[] = [
     ],
     stigmas: [...CLERIC_CORE, 'powerBurst', 'voiceOfDoom'],
     opener:
-      'Toggle Light of Protection. Cast Prayer of Amplification, summon Noble Aura and open with a fully charged Bolt. Use Power Burst to break the Stagger gauge.',
+      'Toggle Light of Protection and summon Noble Aura. The macro opens with Prayer of Amplification, then a fully charged Bolt can start the burst. Use Power Burst to break the Stagger gauge.',
     loop: 'Give Condemnation priority after Debilitating Mark (2s) or Chain of Torment (3s). Charge Bolt between windows. Cast Voice of Doom manually if the boss will live through the DoT and MP is high.',
     recovery:
       'Use Lightning Strike Scattershot manually on Stagger before charging Bolt. Use Light of Regeneration early, Healing Light for chip damage and Radiant Recovery for debuffs.',
@@ -243,7 +243,7 @@ export const PRESETS: readonly Preset[] = [
     ],
     stigmas: [...CLERIC_CORE, 'summonResurrection', 'yustielsPower'],
     opener:
-      'Toggle Light of Protection. Cast Prayer of Amplification, summon Noble Aura and fully charge Bolt. If a Chanter opens with Power of the Storm, use column A alone until it expires, then start the macro.',
+      'Toggle Light of Protection and summon Noble Aura. The macro opens with Prayer of Amplification. If a Chanter opens with Power of the Storm, use column A alone until it expires, then start the macro.',
     loop: 'Prioritize Condemnation after Debilitating Mark (2s) or Chain of Torment (3s). Fully charge Bolt during safe gaps. For packs use Divine Aura 2·3 at 12, 2·5 at 16 or 2·3·5 at 20.',
     recovery:
       'Use Lightning Strike Scattershot manually on Stagger. Cast Light of Regeneration and Yustiel’s Power before a group hit. Use Healing Light for one ally, Radiant Recovery for group damage and Summon Resurrection for a fallen ally.',
@@ -256,7 +256,7 @@ export const PRESETS: readonly Preset[] = [
     stigmaOrder: [],
     stigmas: [...CHANTER_CORE, 'barrierSpell', 'ensnaringMark'],
     opener:
-      'Toggle Undefeated Mantra. Use Power of the Storm and Tempest’s Call for big pulls. Dash into the pack with Rushing Smash and open with Spinning Strike.',
+      'Toggle Undefeated Mantra. The macro opens with Power of the Storm and Tempest’s Call before its damage chain. Dash into the pack with Rushing Smash and open with Spinning Strike.',
     loop: 'Stay in melee for Incandescent Blow and Bursting Blow. Cast Marchutan’s Wrath or Ensnaring Mark manually to open another 3s Dark Crush window. Rushing Smash can open Heat Wave Blow in column B.',
     recovery:
       'Heal with Recuperation. Use Defiance to break control and Barrier Spell before incoming burst. Fall back to your group. Use Gust Rampage manually on Stagger.',
@@ -280,7 +280,7 @@ export const PRESETS: readonly Preset[] = [
     ],
     stigmas: [...CHANTER_CORE, 'guardianBlessing', 'fracturingBlow'],
     opener:
-      'Toggle Undefeated Mantra and cast Guardian Blessing. Use Power of the Storm and Tempest’s Call. Dash with Fracturing Blow if safe. Cast Spinning Strike manually before starting the macro.',
+      'Toggle Undefeated Mantra and cast Guardian Blessing. The macro opens with Power of the Storm and Tempest’s Call. Dash with Fracturing Blow if safe. Cast Spinning Strike manually before starting the macro.',
     loop: 'Follow Spinning Strike or Impactful Crush with Dark Crush. Cast Marchutan’s Wrath manually for another 3s window. Fit Incandescent Blow and Bursting Blow between windows. Save Rushing Smash for gaps.',
     recovery:
       'Use Gust Rampage manually in melee on Stagger. Use Recuperation early for the HoT and Defiance for control.',
@@ -304,7 +304,7 @@ export const PRESETS: readonly Preset[] = [
     ],
     stigmas: [...CHANTER_CORE, 'guardianBlessing', 'focusedDefense'],
     opener:
-      'Toggle Undefeated Mantra and cast Guardian Blessing. Use Power of the Storm outside Earth’s Blessing, then Tempest’s Call. Dash with Rushing Smash if safe. Cast Spinning Strike manually before starting the macro.',
+      'Toggle Undefeated Mantra and cast Guardian Blessing. The macro opens with Power of the Storm and Tempest’s Call outside Earth’s Blessing. Dash with Rushing Smash if safe. Cast Spinning Strike manually before starting the macro.',
     loop: 'Follow Spinning Strike or Impactful Crush with Dark Crush. Cast Marchutan’s Wrath manually for another 3s window. Let Incandescent Blow chain into Bursting Blow between windows. Refresh Guardian Blessing every 120s.',
     recovery:
       'Hold Focused Defense before a blockable hit. Use Recuperation to heal and cleanse. Break control with Defiance. Use Gust Rampage manually in melee on Stagger.',

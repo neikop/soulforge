@@ -66,8 +66,8 @@ export function Guide({ job }: { job: Job }) {
     [
       'Season 2 · Skill chain',
       job === 'cleric'
-        ? 'Loyd’s provisional rotation puts Earth Punishment, Divine Aura and Light of Regeneration in B. Leave B3 empty to control healing manually. Charge Bolt separately. The 10 ms delay is a suggestion.'
-        : 'GuideMMO calls Dark Crush then Wave Blow with 10 ms between steps. Keep Heat Wave Blow above Wave Blow. Follow Loyd’s advice to time Marchutan’s Wrath and Gust Rampage manually.',
+        ? 'Prayer of Amplification now starts column B before Earth Punishment and Divine Aura. Keep Light of Regeneration and charged Bolt manual. The 10 ms delay is a suggestion.'
+        : 'Power of the Storm and Tempest’s Call now start column B before Wave Blow and Heat Wave Blow. Keep Undefeated Mantra toggled, Marchutan’s Wrath and Gust Rampage manual.',
     ],
     [
       'Questlog · Conquest at 70–120k CP',

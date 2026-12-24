@@ -371,17 +371,17 @@ The selected rotations have no in-game benchmark.
 
 - [Loyd Cleric](https://loyd.gg/en/guides/cleric) gives a provisional Season 2 order in the written hotbar
   instructions. A checks Condemnation, Debilitating Mark, Chain of Torment and Judgment Thunder. B calls
-  Earth Punishment then Divine Aura. Leave B3 empty where the guide lists Light of Regeneration.
+  Prayer of Amplification starts B, then Earth Punishment and Divine Aura. Keep Light of Regeneration and charged Bolt manual.
   Keep healing and charged Bolt manual. The suggested 10 ms delay is a planner choice.
   Follow the written order where the diagram differs.
 - [GuideMMO Chanter](https://guidemmo.com/guide-aede-aion-2-en/) uses Dark Crush, Spinning Strike,
-  Impactful Crush and Incandescent Blow in A, with Wave Blow and Heat Wave Blow together in B and 10 ms
+  Impactful Crush and Incandescent Blow in A, with Power of the Storm, Tempest’s Call, Wave Blow and Heat Wave Blow in B and 10 ms
   between the two entries.
   [Loyd Chanter](https://loyd.gg/en/guides/chanter) describes a different macro. Follow its written advice
   to use Marchutan’s Wrath manually for a fresh Dark Crush window, despite its placement in the diagram.
 
 Trigger Lightning Strike Scattershot and Gust Rampage manually on Stagger. Keep defensive skills, dashes,
-long buffs and toggles outside the loop. The sources describe class rotations without separate tests for each mode.
+healing, charged attacks, long-lived toggles and defensive buffs outside the loop. The sources describe class rotations without separate tests for each mode.
 
 Wave Blow stays at base by preference. Its Questlog tooltip includes a 7% trigger against targets with
 Incapacitated Immunity. Damage was recorded for 15/54 alt and 2/16 higher-CP Chanters, including

@@ -85,8 +85,8 @@ export function SkillChain({ job }: { job: Job }) {
             {source}
           </Link>
           {isCleric
-            ? ' · Provisional S2 order. Keep Light of Regeneration manual instead of using B3.'
-            : ' · Start each column from the bottom. Leave the top two slots in B empty.'}
+            ? ' · Prayer of Amplification starts B. Keep Light of Regeneration manual.'
+            : ' · Power of the Storm and Tempest’s Call start B. Keep Undefeated Mantra toggled manually.'}
         </Text>
       </Stack>
     </Stack>
