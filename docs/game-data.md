@@ -365,20 +365,19 @@ Attack Preparation 15/16 and Wind's Promise 15/16. Tiers and PvE emphasis are pl
 
 ### Season 2 skill chains
 
-All three modes repeat A → B with the basic attack held separately. Read each column from the bottom up.
-The first skill represents the column. A third column appears only when supplied by the class chain.
+All three modes repeat A → B → C with the basic attack held separately. Read each column from the bottom up.
+The first skill represents the column. A is damage, B is damage buffs and C is utility or movement.
 The selected rotations have no in-game benchmark.
 
 - [Loyd Cleric](https://loyd.gg/en/guides/cleric) gives a provisional Season 2 order in the written hotbar
   instructions. A checks Condemnation, Debilitating Mark, Chain of Torment and Judgment Thunder. B calls
-  Prayer of Amplification starts B, then Earth Punishment and Divine Aura. Keep Light of Regeneration and charged Bolt manual.
+  Prayer of Amplification runs in B. Earth Punishment and Divine Aura run in C. Keep Light of Regeneration and charged Bolt manual.
   Keep healing and charged Bolt manual. The suggested 10 ms delay is a planner choice.
   Follow the written order where the diagram differs.
 - [GuideMMO Chanter](https://guidemmo.com/guide-aede-aion-2-en/) uses Dark Crush, Spinning Strike,
-  Impactful Crush and Incandescent Blow in A, with Power of the Storm, Tempest’s Call, Wave Blow and Heat Wave Blow in B and 10 ms
-  between the two entries.
-  [Loyd Chanter](https://loyd.gg/en/guides/chanter) describes a different macro. Follow its written advice
-  to use Marchutan’s Wrath manually for a fresh Dark Crush window, despite its placement in the diagram.
+  Impactful Crush and Incandescent Blow in A. B runs Power of the Storm, Tempest’s Call and Marchutan’s Wrath.
+  C runs Rushing Smash, Wave Blow and Heat Wave Blow. [Loyd Chanter](https://loyd.gg/en/guides/chanter) places
+  Marchutan’s Wrath in the macro diagram. It runs with the damage buffs here.
 
 Trigger Lightning Strike Scattershot and Gust Rampage manually on Stagger. Keep defensive skills, dashes,
 healing, charged attacks, long-lived toggles and defensive buffs outside the loop. The sources describe class rotations without separate tests for each mode.

@@ -8,7 +8,7 @@ const CHAIN_SKILLS = { ...ACTIVE, ...STIGMA }
 const ROWS = ['Last', '3rd', '2nd', 'First'] as const
 
 export function SkillChain({ job }: { job: Job }) {
-  const { basic, columns, source, url } = SKILL_CHAINS[job]
+  const { basic, columnLabels, columns, source, url } = SKILL_CHAINS[job]
   const labels = ['A', 'B', 'C'].slice(0, columns.length)
   const isCleric = job === 'cleric'
   return (
@@ -38,12 +38,12 @@ export function SkillChain({ job }: { job: Job }) {
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeader w={{ base: 16, md: 20 }}>Order</Table.ColumnHeader>
-              {labels.map((column) => (
+              {labels.map((column, index) => (
                 <Table.ColumnHeader key={column}>
-                  <Text as="span" hideBelow="sm">
-                    Column{' '}
+                  <Text>Column {column}</Text>
+                  <Text color="fg.muted" textStyle="actionCompact">
+                    {columnLabels[index]}
                   </Text>
-                  {column}
                 </Table.ColumnHeader>
               ))}
             </Table.Row>
@@ -85,8 +85,8 @@ export function SkillChain({ job }: { job: Job }) {
             {source}
           </Link>
           {isCleric
-            ? ' · Prayer of Amplification starts B. Keep Light of Regeneration manual.'
-            : ' · Power of the Storm and Tempest’s Call start B. Keep Undefeated Mantra toggled manually.'}
+            ? ' · B is the damage buff column. C runs Earth Punishment and Divine Aura. Keep Light of Regeneration manual.'
+            : ' · B is the damage buff column. C handles Rushing Smash, Wave Blow and Heat Wave Blow. Keep Undefeated Mantra toggled manually.'}
         </Text>
       </Stack>
     </Stack>

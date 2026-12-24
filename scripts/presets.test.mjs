@@ -37,7 +37,6 @@ test('All six presets cover their class and keep manual actions out of the macro
     if (preset.job === 'cleric') assert.deepEqual(prePull, ['nobleAura'])
     else assert.deepEqual(prePull, preset.mode === 'outer' ? [] : ['guardianBlessing'])
     for (const manual of [
-      'rushingSmash',
       'tremorCrush',
       'fracturingBlow',
       'lightOfRegeneration',
@@ -72,17 +71,17 @@ test('Season 2 chains preserve bottom-first priority and keep manual casts out o
       cleric
         ? [
             ['condemnation', 'debilitatingMark', 'chainOfTorment', 'judgmentThunder'],
-            ['prayerOfAmplification', 'earthPunishment', 'divineAura'],
+            ['prayerOfAmplification'],
+            ['earthPunishment', 'divineAura'],
           ]
         : [
             ['darkCrush', 'spinningStrike', 'impactfulCrush', 'incandescentBlow'],
-            ['powerOfTheStorm', 'tempestsCall', 'waveBlow', 'heatWaveBlow'],
+            ['powerOfTheStorm', 'tempestsCall', 'marchutansWrath'],
+            ['rushingSmash', 'waveBlow', 'heatWaveBlow'],
           ],
     )
     for (const id of SKILL_CHAINS[preset.job].columns.flat()) assert.equal(getSkillUsage(preset, id), 'Macro')
-    for (const id of cleric
-      ? ['lightningStrikeScattershot', 'voiceOfDoom']
-      : ['gustRampage', 'marchutansWrath', 'ensnaringMark']) {
+    for (const id of cleric ? ['lightningStrikeScattershot', 'voiceOfDoom'] : ['gustRampage', 'ensnaringMark']) {
       if (id in ACTIVE || preset.stigmas.includes(id)) assert.equal(getSkillUsage(preset, id), 'Manual')
     }
   }
@@ -140,7 +139,7 @@ test('PvE targets keep Stagger attacks at 12 and skip investment without removin
       }
     }
     if (job === 'chanter') {
-      assert.equal(getSkillUsage(preset, 'marchutansWrath'), 'Manual')
+      assert.equal(getSkillUsage(preset, 'marchutansWrath'), 'Macro')
       assert.equal(getSkillUsage(preset, 'waveBlow'), 'Macro')
       assert.equal(getSkillUsage(preset, 'heatWaveBlow'), 'Macro')
       if (!outer) {

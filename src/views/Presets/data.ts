@@ -8,6 +8,7 @@ type ChainSkill = ActiveId | StigmaId
 type Column = readonly [ChainSkill, ChainSkill?, ChainSkill?, ChainSkill?]
 type SkillChain = {
   basic: ActiveId
+  columnLabels: [string, string, string]
   columns: [Column, Column, Column] | [Column, Column]
   source: string
   url: string
@@ -169,20 +170,24 @@ export const NIGHTMARE_BUILDS: Record<Job, readonly StigmaId[]> = {
 export const SKILL_CHAINS: Record<Job, SkillChain> = {
   cleric: {
     basic: 'earthsRetribution',
+    columnLabels: ['Damage', 'Damage buffs', 'Utility'],
     columns: [
       ['condemnation', 'debilitatingMark', 'chainOfTorment', 'judgmentThunder'],
-      ['prayerOfAmplification', 'earthPunishment', 'divineAura'],
+      ['prayerOfAmplification'],
+      ['earthPunishment', 'divineAura'],
     ],
     source: 'Loyd · Cleric',
     url: 'https://loyd.gg/en/guides/cleric',
   },
   chanter: {
     basic: 'onslaught',
+    columnLabels: ['Damage', 'Damage buffs', 'Movement / misc'],
     columns: [
       ['darkCrush', 'spinningStrike', 'impactfulCrush', 'incandescentBlow'],
-      ['powerOfTheStorm', 'tempestsCall', 'waveBlow', 'heatWaveBlow'],
+      ['powerOfTheStorm', 'tempestsCall', 'marchutansWrath'],
+      ['rushingSmash', 'waveBlow', 'heatWaveBlow'],
     ],
-    source: 'GuideMMO · Chanter',
+    source: 'GuideMMO + Loyd · Chanter',
     url: 'https://guidemmo.com/guide-aede-aion-2-en/',
   },
 }
@@ -257,7 +262,7 @@ export const PRESETS: readonly Preset[] = [
     stigmas: [...CHANTER_CORE, 'barrierSpell', 'ensnaringMark'],
     opener:
       'Toggle Undefeated Mantra. The macro opens with Power of the Storm and Tempest’s Call before its damage chain. Dash into the pack with Rushing Smash and open with Spinning Strike.',
-    loop: 'Stay in melee for Incandescent Blow and Bursting Blow. Cast Marchutan’s Wrath or Ensnaring Mark manually to open another 3s Dark Crush window. Rushing Smash can open Heat Wave Blow in column B.',
+    loop: 'Stay in melee for Incandescent Blow and Bursting Blow. Let column B use Marchutan’s Wrath to open another 3s Dark Crush window. Ensnaring Mark stays manual as an alternate opener. Column C handles Rushing Smash and the Wave Blow follow-ups.',
     recovery:
       'Heal with Recuperation. Use Defiance to break control and Barrier Spell before incoming burst. Fall back to your group. Use Gust Rampage manually on Stagger.',
     swap: 'For frequent chip damage, swap Barrier Spell for Impeding Authority. To keep both, replace Ensnaring Mark instead.',
@@ -281,7 +286,7 @@ export const PRESETS: readonly Preset[] = [
     stigmas: [...CHANTER_CORE, 'guardianBlessing', 'fracturingBlow'],
     opener:
       'Toggle Undefeated Mantra and cast Guardian Blessing. The macro opens with Power of the Storm and Tempest’s Call. Dash with Fracturing Blow if safe. Cast Spinning Strike manually before starting the macro.',
-    loop: 'Follow Spinning Strike or Impactful Crush with Dark Crush. Cast Marchutan’s Wrath manually for another 3s window. Fit Incandescent Blow and Bursting Blow between windows. Save Rushing Smash for gaps.',
+    loop: 'Follow Spinning Strike or Impactful Crush with Dark Crush. Let column B cast Marchutan’s Wrath for another 3s window. Fit Incandescent Blow and Bursting Blow between windows. Save Rushing Smash for gaps.',
     recovery:
       'Use Gust Rampage manually in melee on Stagger. Use Recuperation early for the HoT and Defiance for control.',
     swap: 'For predictable blockable hits, try Focused Defense instead of Fracturing Blow. Keep Guardian Blessing at Lv15 for Wind’s Promise. Below 15, it can be the swap instead.',
@@ -305,9 +310,9 @@ export const PRESETS: readonly Preset[] = [
     stigmas: [...CHANTER_CORE, 'guardianBlessing', 'focusedDefense'],
     opener:
       'Toggle Undefeated Mantra and cast Guardian Blessing. The macro opens with Power of the Storm and Tempest’s Call outside Earth’s Blessing. Dash with Rushing Smash if safe. Cast Spinning Strike manually before starting the macro.',
-    loop: 'Follow Spinning Strike or Impactful Crush with Dark Crush. Cast Marchutan’s Wrath manually for another 3s window. Let Incandescent Blow chain into Bursting Blow between windows. Refresh Guardian Blessing every 120s.',
+    loop: 'Follow Spinning Strike or Impactful Crush with Dark Crush. Let column B cast Marchutan’s Wrath for another 3s window. Let Incandescent Blow chain into Bursting Blow between windows. Refresh Guardian Blessing every 120s.',
     recovery:
       'Hold Focused Defense before a blockable hit. Use Recuperation to heal and cleanse. Break control with Defiance. Use Gust Rampage manually in melee on Stagger.',
-    swap: 'Without a Cleric, replace Focused Defense with Healing Touch. For more party protection, replace Marchutan’s Wrath with Impeding Authority. With reliable heals, swap Focused Defense for Fracturing Blow on bosses.',
+    swap: 'Without a Cleric, replace Focused Defense with Healing Touch. For more party protection, replace Marchutan’s Wrath with Impeding Authority in column C. With reliable heals, swap Focused Defense for Fracturing Blow on bosses.',
   },
 ]

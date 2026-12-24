@@ -66,8 +66,8 @@ export function Guide({ job }: { job: Job }) {
     [
       'Season 2 · Skill chain',
       job === 'cleric'
-        ? 'Prayer of Amplification now starts column B before Earth Punishment and Divine Aura. Keep Light of Regeneration and charged Bolt manual. The 10 ms delay is a suggestion.'
-        : 'Power of the Storm and Tempest’s Call now start column B before Wave Blow and Heat Wave Blow. Keep Undefeated Mantra toggled, Marchutan’s Wrath and Gust Rampage manual.',
+        ? 'Column A is damage. Column B runs Prayer of Amplification. Column C runs Earth Punishment and Divine Aura. Keep Light of Regeneration and charged Bolt manual.'
+        : 'Column A is damage. Column B runs Power of the Storm, Tempest’s Call and Marchutan’s Wrath. Column C runs Rushing Smash, Wave Blow and Heat Wave Blow. Keep Undefeated Mantra toggled and Gust Rampage manual.',
     ],
     [
       'Questlog · Conquest at 70–120k CP',
