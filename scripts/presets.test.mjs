@@ -2,22 +2,15 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { ACTIVE, PASSIVE, STIGMA } from '../src/views/Presets/catalog.ts'
-import { NIGHTMARE_BUILDS, PRESETS, SKILL_GRIDS } from '../src/views/Presets/data.ts'
-import {
-  getPicks,
-  getPicksAtLevel,
-  getPreset,
-  getSkillTier,
-  getSkillUsage,
-  getStigmaLevels,
-  getTarget,
-  parseProgress,
-} from '../src/views/Presets/progress.ts'
+import { JOBS, MODES, NIGHTMARE_BUILDS, PRESETS, SKILL_CHAINS, SKILL_GRIDS } from '../src/views/Presets/data.ts'
+import { getActivePlan, getPreset, getSkillPlan, getSkillUsage, getStigmaPlan } from '../src/views/Presets/planner.ts'
+import { getSpecKey, isSpecSelected, parseProgress, toggleSpec } from '../src/views/Presets/progress.ts'
 
 test('All six presets cover their class and keep manual actions out of the macro', () => {
   assert.equal(getPreset('unknown', null), getPreset('cleric', 'nightmare'))
   assert.equal(getPreset('chanter', 'invalid').mode, 'nightmare')
-  assert.equal(PRESETS.length, 6)
+  assert.equal(getPreset('toString', 'outer'), getPreset('cleric', 'outer'))
+  assert.equal(PRESETS.length, Object.keys(JOBS).length * Object.keys(MODES).length)
   for (const preset of PRESETS) {
     assert.equal(getPreset(preset.job, preset.mode), preset)
     for (const [ids, count, pool] of [
@@ -30,9 +23,11 @@ test('All six presets cover their class and keep manual actions out of the macro
       assert.ok(ids.every((id) => Object.hasOwn(pool, id)))
     }
     const available = [...SKILL_GRIDS[preset.job].active, ...preset.stigmas]
-    const chain = preset.columns.flat()
+    const { columns } = SKILL_CHAINS[preset.job]
+    assert.ok(columns.length === 2 || columns.length === 3)
+    const chain = columns.flat()
     assert.equal(new Set(chain).size, chain.length)
-    for (const column of preset.columns) {
+    for (const column of columns) {
       assert.ok(column.length > 0 && column.length <= 4)
       assert.ok(column.every((id) => available.includes(id)))
     }
@@ -73,7 +68,7 @@ test('Season 2 chains preserve bottom-first priority and keep manual casts out o
   for (const preset of PRESETS) {
     const cleric = preset.job === 'cleric'
     assert.deepEqual(
-      preset.columns,
+      SKILL_CHAINS[preset.job].columns,
       cleric
         ? [
             ['condemnation', 'debilitatingMark', 'chainOfTorment', 'judgmentThunder'],
@@ -84,7 +79,7 @@ test('Season 2 chains preserve bottom-first priority and keep manual casts out o
             ['waveBlow', 'heatWaveBlow'],
           ],
     )
-    for (const id of preset.columns.flat()) assert.equal(getSkillUsage(preset, id), 'Macro')
+    for (const id of SKILL_CHAINS[preset.job].columns.flat()) assert.equal(getSkillUsage(preset, id), 'Macro')
     for (const id of cleric
       ? ['lightningStrikeScattershot', 'prayerOfAmplification', 'voiceOfDoom']
       : ['gustRampage', 'marchutansWrath', 'ensnaringMark']) {
@@ -128,18 +123,17 @@ test('PvE targets keep Stagger attacks at 12 and skip investment without removin
     const outer = mode === 'outer'
     const grid = SKILL_GRIDS[job]
     for (const id of [...grid.active, ...grid.passive]) {
-      const target = getTarget(preset, id)
-      const tier = getSkillTier(preset, id)
+      const { target, tier } = getSkillPlan(preset, id)
       if (!outer && skipped.includes(id)) {
         assert.equal(target, null)
         assert.equal(tier, 'Skip')
-        if (id in ACTIVE) assert.equal(getPicksAtLevel(preset, id, target), '')
+        if (id in ACTIVE) assert.equal(getActivePlan(preset, id).recommendation, '')
       } else if (outer) {
         assert.ok(['S+', 'S', 'A'].includes(tier))
         assert.equal(target, 20)
       } else if (id === job + 'Defiance') {
         assert.equal(target, 8)
-        assert.equal(getPicksAtLevel(preset, id, target), '3')
+        assert.equal(getActivePlan(preset, id).recommendation, '3')
       } else {
         assert.ok(['S+', 'S', 'A'].includes(tier))
         assert.equal(target, tier === 'A' ? 12 : 16)
@@ -150,40 +144,40 @@ test('PvE targets keep Stagger attacks at 12 and skip investment without removin
       assert.equal(getSkillUsage(preset, 'waveBlow'), 'Macro')
       assert.equal(getSkillUsage(preset, 'heatWaveBlow'), 'Macro')
       if (!outer) {
-        const target = getTarget(preset, 'heatWaveBlow')
+        const target = getSkillPlan(preset, 'heatWaveBlow').target
         assert.equal(target, 12)
-        assert.equal(target, getTarget(preset, 'rushingSmash'))
-        assert.equal(getPicksAtLevel(preset, 'heatWaveBlow', target), '34')
+        assert.equal(target, getSkillPlan(preset, 'rushingSmash').target)
+        assert.equal(getActivePlan(preset, 'heatWaveBlow').recommendation, '34')
       }
     }
     if (outer) continue
     const stagger = job === 'cleric' ? 'lightningStrikeScattershot' : 'gustRampage'
     assert.ok(SKILL_GRIDS[preset.job].active.includes(stagger))
-    assert.equal(getTarget(preset, stagger), 12)
-    assert.equal(getPicksAtLevel(preset, stagger, 12), '24')
+    assert.equal(getSkillPlan(preset, stagger).target, 12)
+    assert.equal(getActivePlan(preset, stagger).recommendation, '24')
     assert.equal(getSkillUsage(preset, stagger), 'Manual')
     const core = job === 'cleric' ? 'judgmentThunder' : 'incandescentBlow'
-    assert.equal(getTarget(preset, core), 16)
-    assert.ok(getPicksAtLevel(preset, core, 16).includes('5'))
+    assert.equal(getSkillPlan(preset, core).target, 16)
+    assert.ok(getActivePlan(preset, core).recommendation.includes('5'))
     const heal = job === 'cleric' ? 'radiantRecovery' : 'recuperation'
-    assert.equal(getTarget(preset, heal), mode === 'conquest' ? 16 : 12)
+    assert.equal(getSkillPlan(preset, heal).target, mode === 'conquest' ? 16 : 12)
   }
-  const saved = { 'chanter.conquest.waveBlow.spec.1': 1, 'cleric.nightmare.healBlock.base': 5 }
-  assert.deepEqual(parseProgress(JSON.stringify(saved)), saved)
 })
 
 test('Specializations obey slot and option unlocks at each milestone', () => {
   for (const preset of PRESETS) {
     const isOuter = preset.mode === 'outer'
     for (const id of SKILL_GRIDS[preset.job].active) {
-      const picks = getPicks(preset, id)
+      const plan = getActivePlan(preset, id)
+      const picks = Object.values(plan.picks)
+      assert.deepEqual(Object.keys(plan.picks), ['8', '12', '16', '20'])
       assert.deepEqual(
         picks.map((pick) => pick.length),
         [1, 2, 2, 3],
       )
       if (isOuter) {
-        assert.equal(getTarget(preset, id), 20)
-        assert.equal(getPicksAtLevel(preset, id, 20), (ACTIVE[id].farm ?? ACTIVE[id].picks)[3])
+        assert.equal(getSkillPlan(preset, id).target, 20)
+        assert.equal(plan.picks[20], (ACTIVE[id].farm ?? ACTIVE[id].picks)[3])
       }
       for (const [index, pick] of picks.entries()) {
         assert.equal(new Set(pick).size, pick.length)
@@ -203,9 +197,9 @@ test('PvP Farm uses all four milestones and selects AoE at max level', () => {
     ['chanter', 'heatWaveBlow', '3'],
   ]) {
     const preset = getPreset(job, 'outer')
-    assert.equal(getPicks(preset, id).length, 4)
-    assert.ok(getPicksAtLevel(preset, id, getTarget(preset, id)).includes(option))
-    assert.ok(preset.columns.flat().includes(id))
+    assert.equal(getActivePlan(preset, id).target, 20)
+    assert.ok(getActivePlan(preset, id).recommendation.includes(option))
+    assert.ok(SKILL_CHAINS[preset.job].columns.flat().includes(id))
   }
 })
 
@@ -220,7 +214,11 @@ test('Stigma upgrade steps use only equipped slots and advance one milestone at 
       assert.ok(level <= 20)
       history.push(level)
     }
-    for (const [id, history] of levels) assert.deepEqual(getStigmaLevels(preset, id), history)
+    const { targets, steps, isMaxed } = getStigmaPlan(preset)
+    assert.equal(isMaxed, preset.mode === 'outer')
+    assert.deepEqual(steps, isMaxed ? preset.stigmas.map((id) => [id, 20]) : preset.stigmaOrder)
+    assert.equal(targets.size, 6)
+    for (const [id, history] of levels) assert.equal(targets.get(id), history.at(-1))
   }
 })
 
@@ -242,13 +240,13 @@ test('Stigma recommendations follow the unlock order and cover the core skill ef
 
 test('Late-game skills keep their Lv16 picks until the third slot unlocks', () => {
   for (const preset of PRESETS.filter(({ mode }) => mode !== 'outer')) {
-    const late = SKILL_GRIDS[preset.job].active.filter((id) => getSkillTier(preset, id) === 'S+')
+    const late = SKILL_GRIDS[preset.job].active.filter((id) => getSkillPlan(preset, id).tier === 'S+')
     assert.ok(late.includes(preset.job === 'cleric' ? 'condemnation' : 'darkCrush'))
     for (const id of late) {
-      const target = getTarget(preset, id)
+      const target = getSkillPlan(preset, id).target
       assert.equal(target, 16)
-      assert.equal(getPicksAtLevel(preset, id, target).length, 2)
-      assert.equal(getPicksAtLevel(preset, id, 20).length, 3)
+      assert.equal(getActivePlan(preset, id).recommendation.length, 2)
+      assert.equal(getActivePlan(preset, id).picks[20].length, 3)
     }
   }
 })
@@ -281,4 +279,25 @@ test('Preset progress only restores known integer values in range', () => {
     extra: 5,
   })
   assert.deepEqual(parseProgress(raw), valid)
+})
+
+test('Spec overrides toggle independently and revert to defaults while preserving legacy values', () => {
+  const nightmare = getPreset('chanter', 'nightmare')
+  const conquest = getPreset('chanter', 'conquest')
+  const recommended = getSpecKey(nightmare, 'gustRampage', 4)
+  const otherMode = getSpecKey(conquest, 'gustRampage', 4)
+  const skipped = getSpecKey(conquest, 'waveBlow', 1)
+  const saved = { 'cleric.nightmare.healBlock.base': 5, 'chanter.conquest.points': 316 }
+  assert.equal(recommended, 'chanter.nightmare.gustRampage.spec.4')
+  assert.equal(isSpecSelected(saved, recommended, true), true)
+  assert.equal(isSpecSelected(saved, skipped, false), false)
+  const off = toggleSpec(Object.freeze(saved), recommended, true)
+  const on = toggleSpec(Object.freeze(off), skipped, false)
+  const restored = parseProgress(JSON.stringify(on))
+  assert.deepEqual(restored, { ...saved, [recommended]: 0, [skipped]: 1 })
+  assert.equal(isSpecSelected(restored, recommended, true), false)
+  assert.equal(isSpecSelected(restored, skipped, false), true)
+  assert.equal(isSpecSelected(restored, otherMode, true), true)
+  const reset = toggleSpec(toggleSpec(restored, recommended, true), skipped, false)
+  assert.deepEqual(reset, saved)
 })

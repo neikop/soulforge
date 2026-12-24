@@ -1,9 +1,10 @@
 export type Skill = { effect: string; icon: string; name: string }
+type Picks = [level8: string, level12: string, level16: string, level20: string]
 export type ActiveSkill = Skill & {
-  conquest?: string[]
-  effects: string[]
-  farm?: string[]
-  picks: string[]
+  conquest?: Picks
+  effects: [string, string, string, string, string]
+  farm?: Picks
+  picks: Picks
 }
 type StigmaMilestone = [level: 5 | 10 | 15 | 20, effect: string, important?: true]
 type StigmaSkill = Skill & { milestones: [StigmaMilestone, StigmaMilestone, StigmaMilestone, StigmaMilestone] }

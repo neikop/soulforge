@@ -4,12 +4,12 @@ import { useSearchParams } from 'react-router-dom'
 
 import { JOBS, MODES } from './data'
 import { Guide } from './Guide'
-import { getPreset } from './progress'
+import { getPreset } from './planner'
 import { Setup } from './Setup'
 import { Skills } from './Skills'
 import { Stigmas } from './Stigmas'
 
-const sections = {
+const SECTIONS = {
   setup: 'Setup',
   skills: 'Skills',
   stigma: 'Stigma',
@@ -20,8 +20,9 @@ export default function Presets() {
   const [params, setParams] = useSearchParams()
   const preset = getPreset(params.get('class'), params.get('mode'))
   const { job, mode } = preset
-  const section = Object.keys(sections).find((key) => key === params.get('tab')) ?? 'setup'
-  function handleNavigate(key: string, value: string) {
+  const tab = params.get('tab')
+  const section = tab && Object.hasOwn(SECTIONS, tab) ? tab : 'setup'
+  function handleNavigate(key: 'class' | 'mode' | 'tab', value: string) {
     // A second click can arrive before React renders the previous navigation.
     const next = new URLSearchParams(window.location.search)
     if (next.get(key) === value) return
@@ -89,7 +90,7 @@ export default function Presets() {
       >
         <Flex align="center" gap={3} justify="space-between" wrap="wrap">
           <Tabs.List aria-label="Preset details">
-            {Object.entries(sections).map(([value, label]) => (
+            {Object.entries(SECTIONS).map(([value, label]) => (
               <Tabs.Trigger key={value} value={value}>
                 {label}
               </Tabs.Trigger>
@@ -110,7 +111,7 @@ export default function Presets() {
           <Stigmas preset={preset} />
         </Tabs.Content>
         <Tabs.Content value="party">
-          <Guide preset={preset} />
+          <Guide job={job} />
         </Tabs.Content>
       </Tabs.Root>
     </Stack>

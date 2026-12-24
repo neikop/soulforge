@@ -4,10 +4,16 @@ export const JOBS = { cleric: 'Cleric', chanter: 'Chanter' }
 export const MODES = { nightmare: 'Solo Nightmare', outer: 'PvP Farm', conquest: 'PvE Conquest' }
 export type Job = keyof typeof JOBS
 export type Mode = keyof typeof MODES
-type Chain = (ActiveId | StigmaId)[]
+type ChainSkill = ActiveId | StigmaId
+type Column = readonly [ChainSkill, ChainSkill?, ChainSkill?, ChainSkill?]
+type SkillChain = {
+  basic: ActiveId
+  columns: [Column, Column, Column] | [Column, Column]
+  source: string
+  url: string
+}
 type Six<T> = [T, T, T, T, T, T]
 export type Preset = {
-  columns: [Chain, Chain, Chain] | [Chain, Chain]
   focus: string
   job: Job
   loop: string
@@ -18,7 +24,47 @@ export type Preset = {
   stigmas: Six<StigmaId>
   swap: string
 }
-export const BREAKPOINTS = [8, 12, 16, 20]
+export const BREAKPOINTS = [8, 12, 16, 20] as const
+export type SkillTier = 'A' | 'S' | 'S+' | 'Skip'
+type Tiers = Partial<Record<ActiveId | PassiveId, SkillTier>>
+
+// Unlisted skills default to A. Farm uses all skills, including ones skipped in PvE.
+export const BASE_TIERS: Tiers = {
+  attackPreparation: 'S+',
+  bolt: 'S+',
+  condemnation: 'S+',
+  darkCrush: 'S+',
+  divineAura: 'S+',
+  earthsGrace: 'S+',
+  empyreanLordsGrace: 'S+',
+  incandescentBlow: 'S+',
+  onslaught: 'S+',
+  spinningStrike: 'S+',
+  windsPromise: 'S+',
+  earthsPromise: 'S',
+  impactHit: 'S',
+  inspiringSpell: 'S',
+  judgmentThunder: 'S',
+  radiantBenediction: 'S',
+}
+
+const PVE_SKIPS: Tiers = {
+  crossguard: 'Skip',
+  empyreanLordsBenediction: 'Skip',
+  healBlock: 'Skip',
+  waveBlow: 'Skip',
+}
+export const MODE_TIERS: Record<Mode, Tiers> = {
+  nightmare: PVE_SKIPS,
+  conquest: {
+    ...PVE_SKIPS,
+    healingEnhancement: 'S',
+    lightOfRegeneration: 'S',
+    radiantRecovery: 'S',
+    recuperation: 'S',
+  },
+  outer: { heatWaveBlow: 'S', impactfulCrush: 'S', rushingSmash: 'S' },
+}
 
 // Class positions stay fixed when a preset changes equipped slots.
 export const SKILL_GRIDS: Record<Job, { active: ActiveId[]; passive: PassiveId[]; stigmas: StigmaId[] }> = {
@@ -120,8 +166,9 @@ export const NIGHTMARE_BUILDS: Record<Job, readonly StigmaId[]> = {
 }
 
 // Index zero is the bottom slot and the skill called by the in-game macro.
-export const SKILL_CHAINS: Record<Job, { columns: Preset['columns']; source: string; url: string }> = {
+export const SKILL_CHAINS: Record<Job, SkillChain> = {
   cleric: {
+    basic: 'earthsRetribution',
     columns: [
       ['condemnation', 'debilitatingMark', 'chainOfTorment', 'judgmentThunder'],
       ['earthPunishment', 'divineAura'],
@@ -130,6 +177,7 @@ export const SKILL_CHAINS: Record<Job, { columns: Preset['columns']; source: str
     url: 'https://loyd.gg/en/guides/cleric',
   },
   chanter: {
+    basic: 'onslaught',
     columns: [
       ['darkCrush', 'spinningStrike', 'impactfulCrush', 'incandescentBlow'],
       ['waveBlow', 'heatWaveBlow'],
@@ -146,7 +194,6 @@ export const PRESETS: readonly Preset[] = [
     focus: 'PvE AoE · Lv20',
     stigmaOrder: [],
     stigmas: [...CLERIC_CORE, 'salvation', 'voiceOfDoom'],
-    columns: SKILL_CHAINS.cleric.columns,
     opener:
       'Toggle Light of Protection. Cast Prayer of Amplification and summon Noble Aura before the pull. Fully charge Bolt for elites.',
     loop: 'Group mobs so Divine Aura and Judgment Thunder hit the pack. Cast Voice of Doom manually on tougher targets if MP allows.',
@@ -171,7 +218,6 @@ export const PRESETS: readonly Preset[] = [
       ['prayerOfAmplification', 15],
     ],
     stigmas: [...CLERIC_CORE, 'powerBurst', 'voiceOfDoom'],
-    columns: SKILL_CHAINS.cleric.columns,
     opener:
       'Toggle Light of Protection. Cast Prayer of Amplification, summon Noble Aura and open with a fully charged Bolt. Use Power Burst to break the Stagger gauge.',
     loop: 'Give Condemnation priority after Debilitating Mark (2s) or Chain of Torment (3s). Charge Bolt between windows. Cast Voice of Doom manually if the boss will live through the DoT and MP is high.',
@@ -196,7 +242,6 @@ export const PRESETS: readonly Preset[] = [
       ['earthPunishment', 20],
     ],
     stigmas: [...CLERIC_CORE, 'summonResurrection', 'yustielsPower'],
-    columns: SKILL_CHAINS.cleric.columns,
     opener:
       'Toggle Light of Protection. Cast Prayer of Amplification, summon Noble Aura and fully charge Bolt. If a Chanter opens with Power of the Storm, use column A alone until it expires, then start the macro.',
     loop: 'Prioritize Condemnation after Debilitating Mark (2s) or Chain of Torment (3s). Fully charge Bolt during safe gaps. For packs use Divine Aura 2·3 at 12, 2·5 at 16 or 2·3·5 at 20.',
@@ -210,7 +255,6 @@ export const PRESETS: readonly Preset[] = [
     focus: 'PvE AoE · Lv20',
     stigmaOrder: [],
     stigmas: [...CHANTER_CORE, 'barrierSpell', 'ensnaringMark'],
-    columns: SKILL_CHAINS.chanter.columns,
     opener:
       'Toggle Undefeated Mantra. Use Power of the Storm and Tempest’s Call for big pulls. Dash into the pack with Rushing Smash and open with Spinning Strike.',
     loop: 'Stay in melee for Incandescent Blow and Bursting Blow. Cast Marchutan’s Wrath or Ensnaring Mark manually to open another 3s Dark Crush window. Rushing Smash can open Heat Wave Blow in column B.',
@@ -235,7 +279,6 @@ export const PRESETS: readonly Preset[] = [
       ['tempestsCall', 20],
     ],
     stigmas: [...CHANTER_CORE, 'guardianBlessing', 'fracturingBlow'],
-    columns: SKILL_CHAINS.chanter.columns,
     opener:
       'Toggle Undefeated Mantra and cast Guardian Blessing. Use Power of the Storm and Tempest’s Call. Dash with Fracturing Blow if safe. Cast Spinning Strike manually before starting the macro.',
     loop: 'Follow Spinning Strike or Impactful Crush with Dark Crush. Cast Marchutan’s Wrath manually for another 3s window. Fit Incandescent Blow and Bursting Blow between windows. Save Rushing Smash for gaps.',
@@ -260,7 +303,6 @@ export const PRESETS: readonly Preset[] = [
       ['tempestsCall', 20],
     ],
     stigmas: [...CHANTER_CORE, 'guardianBlessing', 'focusedDefense'],
-    columns: SKILL_CHAINS.chanter.columns,
     opener:
       'Toggle Undefeated Mantra and cast Guardian Blessing. Use Power of the Storm outside Earth’s Blessing, then Tempest’s Call. Dash with Rushing Smash if safe. Cast Spinning Strike manually before starting the macro.',
     loop: 'Follow Spinning Strike or Impactful Crush with Dark Crush. Cast Marchutan’s Wrath manually for another 3s window. Let Incandescent Blow chain into Bursting Blow between windows. Refresh Guardian Blessing every 120s.',

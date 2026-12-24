@@ -17,8 +17,10 @@ conventions belong in [DESIGN.md](../DESIGN.md); the development workflow belong
 | `src/views/GenusInsight/useGenusProgress.ts` | Board interactions, derived progress and storage subscription.                             |
 | `src/views/Arcana/`                          | Gladiator Arcana card pools, hybrid targets, progress calculation and browser persistence. |
 | `src/views/Presets/catalog.ts`               | English skill names, icons, effects and recommended specializations.                       |
-| `src/views/Presets/data.ts`                  | Class grids, chains, rotations and Stigma loadouts.                                        |
-| `src/views/Presets/progress.ts`              | Preset lookup, tiers, target levels, specialization picks and saved value validation.      |
+| `src/views/Presets/data.ts`                  | Class grids, tiers, chains, rotations and Stigma loadouts.                                 |
+| `src/views/Presets/planner.ts`               | Preset lookup, skill targets, recommended picks, macro usage and Stigma plans.             |
+| `src/views/Presets/progress.ts`              | Saved key validation and specialization overrides.                                         |
+| `src/views/Presets/usePresetProgress.ts`     | Subscription and specialization interactions.                                              |
 
 The shared browser boundary lives in `src/storage/progressStore.ts` and `src/hooks/useStoredProgress.ts`. It handles storage
 access, subscriptions and warnings. Feature hooks own the changes requested by users.
@@ -134,7 +136,8 @@ ignored on read and dropped on the next edit. Other progress keys stay unchanged
 Existing points, base and bonus values remain readable to preserve prior saves when the player changes a
 specialization. The calculator has been removed. Each active skill can override its recommended picks in all
 three modes. `<class>.<mode>.<skillId>.spec.<option>` stores 0 for off or 1 for on. Missing options follow the
-target level. Explicit edits remain in effect for skipped skills. Unknown keys and out-of-range values are ignored.
+target level. Toggling back to the recommendation removes the override. Explicit edits remain in effect for skipped
+skills. Unknown keys and out-of-range values are ignored.
 
 Progress remains local to the browser origin. `localhost`, `127.0.0.1`, different ports and deployment domains do not
 share localStorage. To transfer progress manually, export the values of the relevant keys from the old origin, set
@@ -363,7 +366,7 @@ Attack Preparation 15/16 and Wind's Promise 15/16. Tiers and PvE emphasis are pl
 ### Season 2 skill chains
 
 All three modes repeat A → B with the basic attack held separately. Read each column from the bottom up.
-The first skill represents the column. A third column appears only when supplied by a preset.
+The first skill represents the column. A third column appears only when supplied by the class chain.
 The selected rotations have no in-game benchmark.
 
 - [Loyd Cleric](https://loyd.gg/en/guides/cleric) gives a provisional Season 2 order in the written hotbar

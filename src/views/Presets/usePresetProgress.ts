@@ -1,19 +1,23 @@
 import { useStoredProgress } from 'hooks/useStoredProgress'
 import { createProgressStore } from 'storage/progressStore'
 
-import { parseProgress, PRESET_KEY } from './progress'
+import type { ActiveId } from './catalog'
+import type { Preset } from './data'
+
+import { getSpecKey, isSpecSelected, parseProgress, PRESET_KEY, toggleSpec } from './progress'
 
 const store = createProgressStore(PRESET_KEY, parseProgress)
 
-export function usePresetProgress() {
+export function usePresetProgress(preset: Preset) {
   const [progress, update] = useStoredProgress(store, 'preset progress')
-  function save(key: string, value: number | undefined) {
-    update((previous) => {
-      const next = { ...previous }
-      if (value === undefined) delete next[key]
-      else next[key] = value
-      return next
-    })
+
+  function getOption(id: ActiveId, option: number, isRecommended: boolean) {
+    const key = getSpecKey(preset, id, option)
+    return {
+      isSelected: isSpecSelected(progress, key, isRecommended),
+      toggle: () => update((previous) => toggleSpec(previous, key, isRecommended)),
+    }
   }
-  return { progress, save }
+
+  return { getOption }
 }

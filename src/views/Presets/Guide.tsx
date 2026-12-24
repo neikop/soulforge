@@ -1,8 +1,8 @@
 import { Flex, Heading, Link, SimpleGrid, Stack, Text } from '@chakra-ui/react'
 
-import { type Preset, SKILL_CHAINS } from './data'
+import { type Job, SKILL_CHAINS } from './data'
 
-const sources = [
+const SOURCES = [
   ['NC · Dec 23', 'https://aion2.plaync.com/en-us/board/update/view?articleId=6b2b7f80792f576aeb6565a1'],
   ['NC · Dec 16', 'https://aion2.plaync.com/en-us/board/update/view?articleId=6b224500b91033e0fd9468f2'],
   [SKILL_CHAINS.cleric.source, SKILL_CHAINS.cleric.url],
@@ -13,8 +13,7 @@ const sources = [
   ['Questlog · Skills', 'https://questlog.gg/aion-2/en/skill-builder'],
   ['RaidRelay · Conquest', 'https://raidrelay.com/aion-2-conquest-guide'],
 ]
-export function Guide({ preset }: { preset: Preset }) {
-  const { job } = preset
+export function Guide({ job }: { job: Job }) {
   const cards = [
     [
       'Global · December 23, 2026',
@@ -109,7 +108,7 @@ export function Guide({ preset }: { preset: Preset }) {
       </Text>
       <Flex gap={4} wrap="wrap">
         {[
-          ...sources,
+          ...SOURCES,
           ['Shugo · Tooltips', 'https://shugo.gg/skills/' + job],
           ...['as', 'global'].map((region) => [
             region === 'as' ? 'Questlog · Asia' : 'Questlog · Global',

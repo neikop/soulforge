@@ -1,31 +1,29 @@
 import { Box, Flex, Grid, Heading, Image, SimpleGrid, Stack, Text } from '@chakra-ui/react'
 
-import type { Preset } from './data'
-
 import { STIGMA } from './catalog'
-import { SKILL_GRIDS } from './data'
-import { getSkillUsage, getStigmaLevels } from './progress'
+import { type Preset, SKILL_GRIDS } from './data'
+import { getSkillUsage, getStigmaPlan } from './planner'
 import { SkillLabel } from './SkillLabel'
 
 export function Stigmas({ preset }: { preset: Preset }) {
   const skills = SKILL_GRIDS[preset.job].stigmas
-  const maxed = preset.mode === 'outer'
-  const steps = maxed ? preset.stigmas.map((id) => [id, 20] as const) : preset.stigmaOrder
+  const { isMaxed, steps, targets } = getStigmaPlan(preset)
+  const title = isMaxed ? 'Stigma targets' : 'Stigma upgrade order'
   return (
     <Stack gap={4}>
       <Stack gap={2}>
         <Heading as="h2" textStyle="title">
-          {maxed ? 'Stigma targets' : 'Stigma upgrade order'}
+          {title}
         </Heading>
         <Text color="fg.muted" textStyle="bodyCompact">
-          {maxed
+          {isMaxed
             ? 'All six slots are at Lv20. No upgrades needed.'
             : 'Raise slots 1–6 to Lv5 in order. Then follow these steps, skipping levels you already have.'}
         </Text>
         <SimpleGrid
-          aria-label={maxed ? 'Stigma targets' : 'Stigma upgrade order'}
+          aria-label={title}
           as="ol"
-          columns={{ base: 1, sm: 2, lg: 3, xl: steps.length === 6 ? 6 : 5 }}
+          columns={{ base: 1, sm: 2, lg: 3, xl: isMaxed ? 6 : 5 }}
           gap={2}
           listStyleType="none"
         >
@@ -84,7 +82,7 @@ export function Stigmas({ preset }: { preset: Preset }) {
                   py={1}
                   textStyle="matrixPill"
                 >
-                  {isEquipped ? 'Slot ' + slot + ' · Lv' + getStigmaLevels(preset, id).at(-1) : 'Unequipped'}
+                  {isEquipped ? 'Slot ' + slot + ' · Lv' + targets.get(id) : 'Unequipped'}
                 </Text>
                 <Text color="fg.muted" textStyle="actionCompact">
                   {getSkillUsage(preset, id)}
@@ -94,24 +92,24 @@ export function Stigmas({ preset }: { preset: Preset }) {
                 <SkillLabel skill={skill} />
               </Box>
               {skill.milestones.map(([level, effect, important]) => {
-                const highlight = isEquipped && important
+                const isHighlighted = isEquipped && important
                 return (
                   <Grid
                     alignItems="center"
-                    bg={highlight ? 'matrix.top.surface' : 'bg.subtle'}
+                    bg={isHighlighted ? 'matrix.top.surface' : 'bg.subtle'}
                     borderRadius="sm"
-                    color={highlight ? 'matrix.top.fg' : 'fg'}
+                    color={isHighlighted ? 'matrix.top.fg' : 'fg'}
                     gap={2}
                     key={level}
                     px={2}
                     py={2}
                     templateColumns="auto minmax(0,1fr)"
                   >
-                    <Text color={highlight ? 'matrix.top.fg' : 'fg.muted'} textStyle="actionCompact" w={8}>
+                    <Text color={isHighlighted ? 'matrix.top.fg' : 'fg.muted'} textStyle="actionCompact" w={8}>
                       Lv{level}
                     </Text>
-                    <Text textStyle={highlight ? 'actionCompact' : 'bodyCompact'}>
-                      {highlight && (
+                    <Text textStyle={isHighlighted ? 'actionCompact' : 'bodyCompact'}>
+                      {isHighlighted && (
                         <Text aria-label="Key PvE effect" as="span" role="img">
                           ★{' '}
                         </Text>
