@@ -2,37 +2,34 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { ACTIVE, PASSIVE, STIGMA } from '../src/views/Presets/catalog.ts'
-import { PRESETS, SKILL_GRIDS } from '../src/views/Presets/data.ts'
+import { NIGHTMARE_BUILDS, PRESETS, SKILL_GRIDS } from '../src/views/Presets/data.ts'
 import {
   getPicks,
+  getPicksAtLevel,
   getPreset,
-  getSkillCost,
-  getSkillRows,
+  getSkillTier,
   getSkillUsage,
   getStigmaLevels,
   getTarget,
   parseProgress,
 } from '../src/views/Presets/progress.ts'
 
-test('All six presets cover their class and keep manual actions out of the two chains', () => {
+test('All six presets cover their class and keep manual actions out of the macro', () => {
   assert.equal(getPreset('unknown', null), getPreset('cleric', 'nightmare'))
   assert.equal(getPreset('chanter', 'invalid').mode, 'nightmare')
   assert.equal(PRESETS.length, 6)
   for (const preset of PRESETS) {
     assert.equal(getPreset(preset.job, preset.mode), preset)
-    const otherMode = getPreset(preset.job, 'outer')
-    assert.deepEqual(new Set(preset.active), new Set(otherMode.active))
-    assert.deepEqual(new Set(preset.passive), new Set(otherMode.passive))
     for (const [ids, count, pool] of [
-      [preset.active, 12, ACTIVE],
-      [preset.passive, 10, PASSIVE],
+      [SKILL_GRIDS[preset.job].active, 12, ACTIVE],
+      [SKILL_GRIDS[preset.job].passive, 10, PASSIVE],
       [preset.stigmas, 6, STIGMA],
     ]) {
       assert.equal(ids.length, count)
       assert.equal(new Set(ids).size, count)
       assert.ok(ids.every((id) => Object.hasOwn(pool, id)))
     }
-    const available = [...preset.active, ...preset.stigmas]
+    const available = [...SKILL_GRIDS[preset.job].active, ...preset.stigmas]
     const chain = preset.columns.flat()
     assert.equal(new Set(chain).size, chain.length)
     for (const column of preset.columns) {
@@ -46,11 +43,20 @@ test('All six presets cover their class and keep manual actions out of the two c
     else assert.deepEqual(prePull, preset.mode === 'outer' ? [] : ['guardianBlessing'])
     for (const manual of [
       'rushingSmash',
+      'tremorCrush',
+      'fracturingBlow',
+      'lightOfRegeneration',
+      'healingLight',
+      'clericDefiance',
+      'chanterDefiance',
       'bolt',
       'radiantRecovery',
       'recuperation',
       'salvation',
       'healingTouch',
+      'focusedDefense',
+      'summonResurrection',
+      'yustielsPower',
       'barrierSpell',
       'absolution',
       'undefeatedMantra',
@@ -63,6 +69,46 @@ test('All six presets cover their class and keep manual actions out of the two c
   }
 })
 
+test('Season 2 chains preserve bottom-first priority and keep manual casts out of the loop', () => {
+  for (const preset of PRESETS) {
+    const cleric = preset.job === 'cleric'
+    assert.deepEqual(
+      preset.columns,
+      cleric
+        ? [
+            ['condemnation', 'debilitatingMark', 'chainOfTorment', 'judgmentThunder'],
+            ['earthPunishment', 'divineAura'],
+          ]
+        : [
+            ['darkCrush', 'spinningStrike', 'impactfulCrush', 'incandescentBlow'],
+            ['waveBlow', 'heatWaveBlow'],
+          ],
+    )
+    for (const id of preset.columns.flat()) assert.equal(getSkillUsage(preset, id), 'Macro')
+    for (const id of cleric
+      ? ['lightningStrikeScattershot', 'prayerOfAmplification', 'voiceOfDoom']
+      : ['gustRampage', 'marchutansWrath', 'ensnaringMark']) {
+      if (id in ACTIVE || preset.stigmas.includes(id)) assert.equal(getSkillUsage(preset, id), 'Manual')
+    }
+  }
+})
+
+test('Nightmare retains the published Stigmas and adaptations keep the shared core in place', () => {
+  for (const [job, published] of Object.entries(NIGHTMARE_BUILDS)) {
+    const { stigmas } = getPreset(job, 'conquest')
+    assert.equal(published.length, 4)
+    assert.equal(new Set(published).size, 4)
+    assert.ok(published.every((id) => getPreset(job, 'nightmare').stigmas.includes(id)))
+    for (const mode of ['nightmare', 'outer']) {
+      const variant = getPreset(job, mode)
+      assert.deepEqual(variant.stigmas.slice(0, 4), stigmas.slice(0, 4))
+      for (const [slot, id] of variant.stigmas.entries()) {
+        if (stigmas.includes(id)) assert.equal(id, stigmas[slot])
+      }
+    }
+  }
+})
+
 test('Class grids cover the catalog once and retain each preset’s equipped skills', () => {
   for (const [group, catalog] of Object.entries({ active: ACTIVE, passive: PASSIVE, stigmas: STIGMA })) {
     const ids = Object.values(SKILL_GRIDS).flatMap((grid) => grid[group])
@@ -70,52 +116,100 @@ test('Class grids cover the catalog once and retain each preset’s equipped ski
   }
   for (const preset of PRESETS) {
     const grid = SKILL_GRIDS[preset.job]
-    assert.deepEqual(new Set(grid.active), new Set(preset.active))
-    assert.deepEqual(new Set(grid.passive), new Set(preset.passive))
     assert.equal(grid.stigmas.length, 13)
     assert.ok(preset.stigmas.every((id) => grid.stigmas.includes(id)))
   }
 })
 
-test('Calculator keeps skill bases tied to upgrade priority when display positions differ', () => {
-  const nightmare = getSkillRows(getPreset('cleric', 'nightmare'))
-  const conquest = getSkillRows(getPreset('cleric', 'conquest'))
-  assert.deepEqual(
-    nightmare.map((row) => row.id),
-    conquest.map((row) => row.id),
-  )
-  for (const [rows, bolt, healing] of [
-    [nightmare, 10, 8],
-    [conquest, 8, 10],
-  ]) {
-    assert.equal(rows.find((row) => row.id === 'bolt').base, bolt)
-    assert.equal(rows.find((row) => row.id === 'healingEnhancement').base, healing)
-    assert.equal(rows.find((row) => row.id === 'condemnation').base, 10)
+test('PvE targets keep Stagger attacks at 12 and skip investment without removing skills', () => {
+  const skipped = ['waveBlow', 'healBlock', 'empyreanLordsBenediction', 'crossguard']
+  for (const preset of PRESETS) {
+    const { job, mode } = preset
+    const outer = mode === 'outer'
+    const grid = SKILL_GRIDS[job]
+    for (const id of [...grid.active, ...grid.passive]) {
+      const target = getTarget(preset, id)
+      const tier = getSkillTier(preset, id)
+      if (!outer && skipped.includes(id)) {
+        assert.equal(target, null)
+        assert.equal(tier, 'Skip')
+        if (id in ACTIVE) assert.equal(getPicksAtLevel(preset, id, target), '')
+      } else if (outer) {
+        assert.ok(['S+', 'S', 'A'].includes(tier))
+        assert.equal(target, 20)
+      } else if (id === job + 'Defiance') {
+        assert.equal(target, 8)
+        assert.equal(getPicksAtLevel(preset, id, target), '3')
+      } else {
+        assert.ok(['S+', 'S', 'A'].includes(tier))
+        assert.equal(target, tier === 'A' ? 12 : 16)
+      }
+    }
+    if (job === 'chanter') {
+      assert.equal(getSkillUsage(preset, 'marchutansWrath'), 'Manual')
+      assert.equal(getSkillUsage(preset, 'waveBlow'), 'Macro')
+      assert.equal(getSkillUsage(preset, 'heatWaveBlow'), 'Macro')
+      if (!outer) {
+        const target = getTarget(preset, 'heatWaveBlow')
+        assert.equal(target, 12)
+        assert.equal(target, getTarget(preset, 'rushingSmash'))
+        assert.equal(getPicksAtLevel(preset, 'heatWaveBlow', target), '34')
+      }
+    }
+    if (outer) continue
+    const stagger = job === 'cleric' ? 'lightningStrikeScattershot' : 'gustRampage'
+    assert.ok(SKILL_GRIDS[preset.job].active.includes(stagger))
+    assert.equal(getTarget(preset, stagger), 12)
+    assert.equal(getPicksAtLevel(preset, stagger, 12), '24')
+    assert.equal(getSkillUsage(preset, stagger), 'Manual')
+    const core = job === 'cleric' ? 'judgmentThunder' : 'incandescentBlow'
+    assert.equal(getTarget(preset, core), 16)
+    assert.ok(getPicksAtLevel(preset, core, 16).includes('5'))
+    const heal = job === 'cleric' ? 'radiantRecovery' : 'recuperation'
+    assert.equal(getTarget(preset, heal), mode === 'conquest' ? 16 : 12)
   }
+  const saved = { 'chanter.conquest.waveBlow.spec.1': 1, 'cleric.nightmare.healBlock.base': 5 }
+  assert.deepEqual(parseProgress(JSON.stringify(saved)), saved)
 })
 
 test('Specializations obey slot and option unlocks at each milestone', () => {
   for (const preset of PRESETS) {
     const isOuter = preset.mode === 'outer'
-    for (const id of preset.active) {
+    for (const id of SKILL_GRIDS[preset.job].active) {
       const picks = getPicks(preset, id)
       assert.deepEqual(
         picks.map((pick) => pick.length),
-        isOuter ? [3] : [1, 2, 2, 3],
+        [1, 2, 2, 3],
       )
-      if (isOuter) assert.equal(getTarget(preset, id), 20)
+      if (isOuter) {
+        assert.equal(getTarget(preset, id), 20)
+        assert.equal(getPicksAtLevel(preset, id, 20), (ACTIVE[id].farm ?? ACTIVE[id].picks)[3])
+      }
       for (const [index, pick] of picks.entries()) {
         assert.equal(new Set(pick).size, pick.length)
         for (const option of pick) {
           assert.ok(ACTIVE[id].effects[Number(option) - 1])
-          if (!isOuter && index < 2) assert.notEqual(option, '5')
+          if (index < 2) assert.notEqual(option, '5')
         }
       }
     }
   }
 })
 
-test('Stigma upgrade steps use only equipped slots and advance one milestone at a time outside Outer', () => {
+test('PvP Farm uses all four milestones and selects AoE at max level', () => {
+  for (const [job, id, option] of [
+    ['cleric', 'divineAura', '2'],
+    ['chanter', 'impactfulCrush', '1'],
+    ['chanter', 'heatWaveBlow', '3'],
+  ]) {
+    const preset = getPreset(job, 'outer')
+    assert.equal(getPicks(preset, id).length, 4)
+    assert.ok(getPicksAtLevel(preset, id, getTarget(preset, id)).includes(option))
+    assert.ok(preset.columns.flat().includes(id))
+  }
+})
+
+test('Stigma upgrade steps use only equipped slots and advance one milestone at a time outside PvP Farm', () => {
   for (const preset of PRESETS) {
     const levels = new Map(preset.stigmas.map((id) => [id, [preset.mode === 'outer' ? 20 : 5]]))
     assert.equal(preset.stigmaOrder.length === 0, preset.mode === 'outer')
@@ -132,31 +226,31 @@ test('Stigma upgrade steps use only equipped slots and advance one milestone at 
 
 test('Stigma recommendations follow the unlock order and cover the core skill effects', () => {
   for (const skill of Object.values(STIGMA)) {
-    let previous = 0
-    for (const [level, effect] of skill.milestones) {
-      assert.ok([5, 10, 15, 20].includes(level) && level > previous)
+    assert.deepEqual(
+      skill.milestones.map(([level]) => level),
+      [5, 10, 15, 20],
+    )
+    const important = skill.milestones.filter(([, , key]) => key)
+    assert.ok(important.length > 0 && important.length < 4)
+    for (const [, effect] of skill.milestones) {
       assert.ok(effect.trim())
-      previous = level
     }
   }
   assert.match(new Map(STIGMA.earthPunishment.milestones).get(10), /Double Chance/)
   assert.match(new Map(STIGMA.guardianBlessing.milestones).get(15), /Wind's Promise/)
 })
 
-test('Sample base costs and skill keys stay independent by class and activity', () => {
-  const keys = new Set()
-  assert.equal(getSkillCost(1), 0)
-  assert.equal(getSkillCost(10), 21)
-  for (const preset of PRESETS.filter((p) => p.mode !== 'outer')) {
-    const totals = { Active: 0, Passive: 0 }
-    for (const row of getSkillRows(preset)) {
-      totals[row.group] += getSkillCost(row.base)
-      keys.add(row.baseKey)
-      keys.add(row.bonusKey)
+test('Late-game skills keep their Lv16 picks until the third slot unlocks', () => {
+  for (const preset of PRESETS.filter(({ mode }) => mode !== 'outer')) {
+    const late = SKILL_GRIDS[preset.job].active.filter((id) => getSkillTier(preset, id) === 'S+')
+    assert.ok(late.includes(preset.job === 'cleric' ? 'condemnation' : 'darkCrush'))
+    for (const id of late) {
+      const target = getTarget(preset, id)
+      assert.equal(target, 16)
+      assert.equal(getPicksAtLevel(preset, id, target).length, 2)
+      assert.equal(getPicksAtLevel(preset, id, 20).length, 3)
     }
-    assert.deepEqual(totals, { Active: 143, Passive: 112 })
   }
-  assert.equal(keys.size, 4 * 22 * 2)
 })
 
 test('Preset progress only restores known integer values in range', () => {

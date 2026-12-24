@@ -1,6 +1,6 @@
 import { parseStoredRecord } from '../../storage/progressStore.ts'
-import { ACTIVE, type ActiveId, type ActiveSkill, PASSIVE, STIGMA, type StigmaId } from './catalog.ts'
-import { ACTIVE_BASES, BASE_COSTS, PASSIVE_TARGETS, type Preset, PRESETS, SKILL_GRIDS } from './data.ts'
+import { ACTIVE, type ActiveId, type ActiveSkill, PASSIVE, type PassiveId, STIGMA, type StigmaId } from './catalog.ts'
+import { BREAKPOINTS, type Preset, PRESETS, SKILL_GRIDS } from './data.ts'
 
 export const SKILLS = { ...ACTIVE, ...PASSIVE, ...STIGMA }
 export const PRESET_KEY = 'aion2.presets.v1'
@@ -30,45 +30,79 @@ export function getSkillUsage(preset: Preset, id: ActiveId | StigmaId) {
 
 export function getPicks(preset: Preset, id: ActiveId) {
   const skill: ActiveSkill = ACTIVE[id]
-  if (preset.mode === 'outer') return [skill.outer]
+  if (preset.mode === 'outer') return skill.farm ?? skill.picks
   return preset.mode === 'conquest' ? (skill.conquest ?? skill.picks) : skill.picks
 }
-export function getTarget(preset: Preset, id: ActiveId) {
-  if (preset.mode === 'outer') return 20
-  if (preset.mode === 'conquest' && id === 'rushingSmash') return 12
-  if (preset.mode === 'conquest' && id === 'recuperation') return 16
-  return ACTIVE[id].target
+export function getPicksAtLevel(preset: Preset, id: ActiveId, level: null | number) {
+  if (level === null) return ''
+  const index = BREAKPOINTS.findLastIndex((milestone) => level >= milestone)
+  return getPicks(preset, id)[index] ?? ''
 }
+
+const SKIP_UPGRADES = new Set<ActiveId | PassiveId>(['crossguard', 'empyreanLordsBenediction', 'healBlock', 'waveBlow'])
+
+const LATE_GAME_SKILLS = new Set<ActiveId | PassiveId>([
+  'attackPreparation',
+  'bolt',
+  'condemnation',
+  'darkCrush',
+  'divineAura',
+  'earthsGrace',
+  'empyreanLordsGrace',
+  'incandescentBlow',
+  'onslaught',
+  'spinningStrike',
+  'windsPromise',
+])
+const CORE_SKILLS = new Set<ActiveId | PassiveId>([
+  'earthsPromise',
+  'impactHit',
+  'inspiringSpell',
+  'judgmentThunder',
+  'radiantBenediction',
+])
+const FARM_SKILLS = new Set<ActiveId | PassiveId>(['heatWaveBlow', 'impactfulCrush', 'rushingSmash'])
+const PARTY_SKILLS = new Set<ActiveId | PassiveId>([
+  'healingEnhancement',
+  'lightOfRegeneration',
+  'radiantRecovery',
+  'recuperation',
+])
+
+export function getSkillTier(preset: Preset, id: ActiveId | PassiveId) {
+  if (preset.mode !== 'outer' && SKIP_UPGRADES.has(id)) return 'Skip'
+  if (LATE_GAME_SKILLS.has(id)) return 'S+'
+  const roleSkill = preset.mode === 'conquest' ? PARTY_SKILLS.has(id) : preset.mode === 'outer' && FARM_SKILLS.has(id)
+  return CORE_SKILLS.has(id) || roleSkill ? 'S' : 'A'
+}
+
+export function getTarget(preset: Preset, id: ActiveId | PassiveId) {
+  if (preset.mode === 'outer') return 20
+  if (id === 'clericDefiance' || id === 'chanterDefiance') return 8
+  const tier = getSkillTier(preset, id)
+  if (tier === 'Skip') return null
+  return tier === 'A' ? 12 : 16
+}
+
 export function getSpecKey(preset: Preset, id: ActiveId, option: number) {
   return preset.job + '.' + preset.mode + '.' + id + '.spec.' + option
 }
 
-export function getSkillRows(preset: Preset) {
-  const grid = SKILL_GRIDS[preset.job]
-  return [
-    ...grid.active.map((id) => ({ id, base: ACTIVE_BASES[preset.active.indexOf(id)], group: 'Active' })),
-    ...grid.passive.map((id) => ({ id, base: PASSIVE_TARGETS[preset.passive.indexOf(id)], group: 'Passive' })),
-  ].map(({ id, base, group }) => {
-    const key = preset.job + '.' + preset.mode + '.' + id
-    return { id, base: base ?? 1, baseKey: key + '.base', bonusKey: key + '.bonus', group }
-  })
-}
-export function getSkillCost(base: number) {
-  return BASE_COSTS[base] ?? 0
-}
-
 const limits = new Map<string, number>()
 for (const preset of PRESETS) {
-  for (const id of preset.active) {
+  const grid = SKILL_GRIDS[preset.job]
+  for (const id of grid.active) {
     for (let option = 1; option <= ACTIVE[id].effects.length; option += 1) {
       limits.set(getSpecKey(preset, id, option), 1)
     }
   }
+  // Preserve saved calculator values when editing specs in an existing profile.
   if (preset.mode === 'outer') continue
   limits.set(preset.job + '.' + preset.mode + '.points', 9999)
-  for (const row of getSkillRows(preset)) {
-    limits.set(row.baseKey, 10)
-    limits.set(row.bonusKey, 19)
+  for (const id of [...grid.active, ...grid.passive]) {
+    const key = preset.job + '.' + preset.mode + '.' + id
+    limits.set(key + '.base', 10)
+    limits.set(key + '.bonus', 19)
   }
 }
 

@@ -1,11 +1,13 @@
 import { Flex, Heading, Link, SimpleGrid, Stack, Text } from '@chakra-ui/react'
 
-import type { Preset } from './data'
+import { type Preset, SKILL_CHAINS } from './data'
 
 const sources = [
   ['NC · Dec 23', 'https://aion2.plaync.com/en-us/board/update/view?articleId=6b2b7f80792f576aeb6565a1'],
   ['NC · Dec 16', 'https://aion2.plaync.com/en-us/board/update/view?articleId=6b224500b91033e0fd9468f2'],
-  ['GuideMMO · Chanter', 'https://guidemmo.com/guide-aede-aion-2-en/'],
+  [SKILL_CHAINS.cleric.source, SKILL_CHAINS.cleric.url],
+  [SKILL_CHAINS.chanter.source, SKILL_CHAINS.chanter.url],
+  ['Loyd · Chanter', 'https://loyd.gg/en/guides/chanter'],
   ['RaidRelay · Cleric', 'https://raidrelay.com/aion-2-cleric-guide'],
   ['RaidRelay · Chanter', 'https://raidrelay.com/aion-2-chanter-guide'],
   ['Questlog · Skills', 'https://questlog.gg/aion-2/en/skill-builder'],
@@ -35,8 +37,8 @@ export function Guide({ preset }: { preset: Preset }) {
       'Debilitating Mark opens Condemnation for 2s and Chain of Torment for 3s. At 16 use 4 + 5. Option 4 adds 300 Skill Critical Hit and 5 removes the cooldown. Keep the windows separate. Earth Punishment 5 speeds up DoT ticks.',
     ],
     [
-      'Cleric · filler',
-      'Keep Judgment Thunder while Bolt or Condemnation is under 16. Once both have option 5, compare identical 60–90s runs with and without it. Check DPS, MP and full Bolts. There is no verified Combat Speed or CDR cutoff.',
+      'Cleric · Judgment Thunder',
+      'Use options 2 + 5 at Lv16 for another Divine Punishment. In Conquest, 21 of 23 Clerics at 210k+ CP had Judgment Thunder at Lv16 or higher.',
     ],
     [
       'Chanter · Dark Crush',
@@ -44,11 +46,11 @@ export function Guide({ preset }: { preset: Preset }) {
     ],
     [
       'Chanter · movement',
-      'Rushing Smash 3 has a 50% chance on hit to open Heat Wave Blow. Option 4 resets cooldown on defeating an enemy. Party last-hit credit is unverified. Skip charge option 2. Block also opens Heat Wave Blow. Use Rushing Smash manually.',
+      'Use Rushing Smash manually. In PvP Farm, option 3 has a 50% chance on hit to open Heat Wave Blow and option 4 resets the cooldown on a kill. Party last-hit credit is unverified. Use Tremor Crush after Dodge when safe.',
     ],
     [
       'Without a Cleric',
-      'Use Recuperation 1 + 2 for cleansing or 1 + 5 for faster reuse. Keep Healing Touch. Replace Marchutan’s Wrath with Impeding Authority for repeated damage or Barrier Spell before a burst.',
+      'In Conquest, swap Focused Defense for Healing Touch. Use Recuperation 1 + 2 for cleansing or 1 + 5 for faster reuse. Replace Marchutan’s Wrath with Impeding Authority for repeated damage or Barrier Spell before a burst.',
     ],
     [
       'Nightmare',
@@ -59,18 +61,32 @@ export function Guide({ preset }: { preset: Preset }) {
       'Urugugu Canyon and Vakron Sky Island Normal open at 60k CP and pay bound Kina. Fire Temple and Ferocious Horn Den Normal open at 80k. From 120k try Krao Cave or Draupnir Hard. Full-rate tradeable Kina per claim rises from 200k at Fire and Horn to 480k on Hard.',
     ],
     [
-      'Outer Abyss',
-      'Assumes normalized Lv20 throughout. Verify in the zone. For 2,000 monsters in one hour aim for 167 credited kills every five minutes. Select another monster manually if targeting stops. The AP ×3 event ended Dec 16.',
+      'PvP Farm',
+      'Use Lv20 PvE area attacks on groups of monsters. For 2,000 monsters in one hour aim for 167 credited kills every five minutes. Select another monster manually if targeting stops. The AP ×3 event ended Dec 16.',
     ],
     [
-      'Macro evidence',
-      'RaidRelay tested placing Condemnation below Chain of Torment. At 247,822 CP one minute yielded 69 casts versus 62 in reverse. Their macro included a heal. These setups keep heals manual. GuideMMO lists Dark Crush → Wave Blow at 10 ms. Animation cancel timing remains unverified.',
-    ],
-    [
-      'Questlog · Dec 23 snapshot',
+      'Season 2 · Skill chain',
       job === 'cleric'
-        ? 'Asia 1,553 builds, Global 8,278. Condemnation damage share 15.7% and 14.7%. Judgment Thunder 12.0% and 12.1%. Both samples favored Lv16 Condemnation.'
-        : 'Asia 2,405 builds, Global 9,824. Dark Crush damage share 9.6% and 9.3%. Spinning Strike 14.8% and 15.1%. Both samples favored Lv16 Dark Crush.',
+        ? 'Loyd’s provisional rotation puts Earth Punishment, Divine Aura and Light of Regeneration in B. Leave B3 empty to control healing manually. Charge Bolt separately. The 10 ms delay is a suggestion.'
+        : 'GuideMMO calls Dark Crush then Wave Blow with 10 ms between steps. Keep Heat Wave Blow above Wave Blow. Follow Loyd’s advice to time Marchutan’s Wrath and Gust Rampage manually.',
+    ],
+    [
+      'Questlog · Conquest at 70–120k CP',
+      job === 'cleric'
+        ? 'Summon Resurrection appeared in 7 of 9 recorded loadouts, Absolution in 1. Take the revive for Normal groups. Favor Absolution when extra healing matters more or revives are limited.'
+        : 'Focused Defense appeared in 6 of 11 recorded loadouts, Healing Touch in 2. All 11 had a Cleric in the party. The extra heal for parties without a Cleric is a recommendation.',
+    ],
+    [
+      'Questlog · Six Stigmas at 210k+ CP',
+      job === 'cleric'
+        ? 'All 13 six-slot Clerics had Earth Punishment, Prayer of Amplification and Noble Aura. 10 had Light of Protection. Salvation appeared in 6, while Summon Resurrection, Voice of Doom and Yustiel’s Power each appeared in 5.'
+        : 'All 4 six-slot Chanters had Undefeated Mantra, Power of the Storm, Guardian Blessing and Tempest’s Call. 3 had Marchutan’s Wrath and 2 had Focused Defense.',
+    ],
+    [
+      'Questlog · All activities, Dec 24',
+      job === 'cleric'
+        ? 'Weekly class data below 145k CP, Asia (1,533) and Global (8,229). Summon Resurrection was learned by 56.6% and 46.6%, compared with 22.1% and 25.7% for Absolution.'
+        : 'Weekly class data below 145k CP, Asia (2,401) and Global (9,821). Focused Defense was learned by 55.0% and 41.7%, compared with 7.6% and 8.3% for Healing Touch.',
     ],
   ]
   return (
@@ -86,8 +102,10 @@ export function Guide({ preset }: { preset: Preset }) {
         ))}
       </SimpleGrid>
       <Text color="fg.muted" textStyle="bodyCompact">
-        Weekly samples below 145k CP include earlier patches and mixed activities. Damage shares do not measure pick
-        rates. Presets are recommendations for Lv45 alts.
+        Conquest uses Asia Normal final-boss DPS rankings from Dec 17–23, including earlier patches. This favors
+        successful runs. Only uploaders shared loadouts. Just 2 Clerics and 3 Chanters in the damage sample were at
+        70–80k CP. Nightmare uses four slots from a public build plus two suggestions. PvP Farm adapts Conquest for
+        packs.
       </Text>
       <Flex gap={4} wrap="wrap">
         {[

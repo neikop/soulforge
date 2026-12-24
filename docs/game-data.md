@@ -17,8 +17,8 @@ conventions belong in [DESIGN.md](../DESIGN.md); the development workflow belong
 | `src/views/GenusInsight/useGenusProgress.ts` | Board interactions, derived progress and storage subscription.                             |
 | `src/views/Arcana/`                          | Gladiator Arcana card pools, hybrid targets, progress calculation and browser persistence. |
 | `src/views/Presets/catalog.ts`               | English skill names, icons, effects and recommended specializations.                       |
-| `src/views/Presets/data.ts`                  | Class builds, skill priorities, chains, rotations, sample levels and Stigma loadouts.      |
-| `src/views/Presets/progress.ts`              | Preset lookup, point calculations, upgrade order and saved value validation.               |
+| `src/views/Presets/data.ts`                  | Class grids, chains, rotations and Stigma loadouts.                                        |
+| `src/views/Presets/progress.ts`              | Preset lookup, tiers, target levels, specialization picks and saved value validation.      |
 
 The shared browser boundary lives in `src/storage/progressStore.ts` and `src/hooks/useStoredProgress.ts`. It handles storage
 access, subscriptions and warnings. Feature hooks own the changes requested by users.
@@ -101,16 +101,20 @@ are authoritative for current values; this document records their contract and e
 ## Presets
 
 `/presets` accepts `class`, `mode` and `tab` in the URL. Missing or invalid parameters default independently to Cleric,
-Solo Nightmare and Setup. The Outer Abyss plan assumes all skills are normalized to Lv20.
+Solo Nightmare and Setup. PvP Farm retains the `outer` route parameter and progress keys.
 `SKILL_GRIDS` fixes each class's 12 Active, 10 Passive and 13 Stigma positions across activities.
-The calculator follows the same display order. Preset priorities still determine sample bases, and the six
-equipped Stigmas determine slot numbers independently of their grid positions.
+The six equipped Stigmas determine slot numbers independently of their grid positions.
 For Nightmare and Conquest, start all six equipped Stigmas at Lv5 in slot order. Each preset's `stigmaOrder`
-then recommends skill and level pairs for a Lv45 alt. Setup derives its targets from this sequence.
-The catalog highlights two useful effects per skill, including optional later unlocks. Outer has no upgrade steps.
+then recommends skill and level pairs for a Lv45 alt. Each equipped Stigma shows its final target beside its slot number.
+The Stigma grid shows all four effects at Lv5, 10, 15 and 20 from Questlog. Stars flag key PvE effects
+only on the six equipped Stigmas in the selected preset, independent of the upgrade sequence.
 
-The 255 base skill points are an example. The available skill total starts blank. Base
-levels cost points up to Lv10. Equipment, Arcana and Daevanion bonuses count toward effective levels up to Lv20.
+All three activities display Lv8, 12, 16 and 20. Nightmare and Conquest aim for Lv16 on S+ and S skills,
+and Lv12 on A skills, including both Stagger attacks. Only Defiance stops at Lv8 with option 3 on both classes.
+Skip keeps a skill in the grid without a target or
+default picks. It can still trigger in a chain. The Lv20 star on S+ skills marks a later target and does
+not change Lv16 defaults. PvP Farm uses the same grid with all targets at Lv20 and three active picks.
+Farm-specific picks prioritize PvE area attacks. All six equipped Stigmas are shown at Lv20.
 
 ## Browser progress
 
@@ -127,9 +131,10 @@ current targets.
 
 The Presets key `aion2.presets.v1` stores integer overrides. Retired budget and mission counter entries are
 ignored on read and dropped on the next edit. Other progress keys stay unchanged.
-`<class>.<mode>.points` and `<class>.<mode>.<skillId>.base` or `.bonus` are activity-specific. Each active skill can override its recommended
-specializations in all three modes. `<class>.<mode>.<skillId>.spec.<option>` stores 0 for off or 1 for on.
-Missing options follow the recommendation at the target level. Unknown keys and out-of-range values are ignored.
+Existing points, base and bonus values remain readable to preserve prior saves when the player changes a
+specialization. The calculator has been removed. Each active skill can override its recommended picks in all
+three modes. `<class>.<mode>.<skillId>.spec.<option>` stores 0 for off or 1 for on. Missing options follow the
+target level. Explicit edits remain in effect for skipped skills. Unknown keys and out-of-range values are ignored.
 
 Progress remains local to the browser origin. `localhost`, `127.0.0.1`, different ports and deployment domains do not
 share localStorage. To transfer progress manually, export the values of the relevant keys from the old origin, set
@@ -300,13 +305,115 @@ learn levels. [RaidRelay’s Chanter screenshot](https://raidrelay.com/aion-2-ch
 grid. [GuideMMO](https://guidemmo.com/guide-aede-aion-2-en/) describes Tempest’s Call replacing Sprint Mantra,
 so the planner keeps its fourth position. These sources do not confirm every position on a live Global S2 client.
 
+### Conquest setup evidence
+
+Reviewed on 2026-12-24. The Questlog Asia sample covers 75 public final-boss kills on Dec 17–23 UTC.
+Use weekly DPS rankings with the first CP bracket for Cleric and Chanter at each Normal encounter.
+For each class and boss, take the eight lowest-CP ranked entries and entries after Dec 23 at 12:00 UTC.
+Deduplicate fights by report and fight index. Include Lv45 party members of either class at 70–120k CP with
+recorded damage and no capture gaps. Keep each character's latest eligible kill by character ID.
+The resulting 94 characters came from 51 fights. Only two Clerics and three Chanters were at 70–80k CP.
+Ranked kills favor successful groups, and the week includes the previous patch.
+
+| Questlog encounter                                                                                                      | Kills reviewed | Clerics retained | Chanters retained |
+| ----------------------------------------------------------------------------------------------------------------------- | -------------: | ---------------: | ----------------: |
+| [Urugugu Canyon](https://questlog.gg/aion-2/en/combat-logs/rankings/600012/2300218?region=as&period=week&bracket=1)     |             17 |               13 |                25 |
+| [Vakron Sky Island](https://questlog.gg/aion-2/en/combat-logs/rankings/600072/2300812?region=as&period=week&bracket=1)  |             19 |               18 |                20 |
+| [Fire Temple](https://questlog.gg/aion-2/en/combat-logs/rankings/600022/2300371?region=as&period=week&bracket=1)        |             20 |                8 |                 7 |
+| [Ferocious Horn Den](https://questlog.gg/aion-2/en/combat-logs/rankings/600092/2300910?region=as&period=week&bracket=1) |             19 |                1 |                 2 |
+
+The analysis averages each character's share of total damage from the selected skill and its follow-up, including
+zeroes. Judgment Thunder and Divine Punishment averaged 22.6% across 40 Clerics. Incandescent Blow and
+Bursting Blow averaged 39.8% across 54 Chanters. Logs show actions and hits but cannot identify a macro or its delay.
+
+The sample counts individual Stigmas in the uploader's own class-matched loadout, when present.
+Only [9 Clerics](https://questlog.gg/aion-2/en/combat-logs/reports/01a29a21-7b67-7006-be86-dfdb951f19dc/3)
+and [11 Chanters](https://questlog.gg/aion-2/en/combat-logs/reports/01a2a30c-67d8-723a-8c92-98d2d02894ad/4)
+provided usable loadouts. The links show one example each. Only two Cleric and one Chanter loadouts listed six
+Stigmas. The recommended six combine the most frequent individual entries. Summon Resurrection appeared in
+7/9 and Absolution in 1/9. Focused Defense appeared in 6/11 and Healing Touch in 2/11. All 11 Chanter uploaders
+had a Cleric in their party.
+
+For the 210k+ comparison, use the same encounters and dates without the CP bracket. Take the first 12 weekly
+DPS entries per class and boss plus entries after Dec 23 at 12:00 UTC. Of 108 unique fights, 57 had an eligible
+Lv45 uploader at 210k+ with a matching loadout, damage and no capture gaps. Keep the latest eligible fight per
+character. Of 23 Clerics and 16 Chanters, 13 and 4 respectively listed six Stigmas. The rest listed five.
+Each recommended set appeared once in this sample on Dec 23, on a
+[293,893 CP Cleric](https://questlog.gg/aion-2/en/combat-logs/reports/01a2a3f8-2a7d-7568-a4a8-d9c5f5042ba7/3)
+and a [278,484 CP Chanter](https://questlog.gg/aion-2/en/combat-logs/reports/01a2a399-74ee-7388-8781-05f1fa0ddb28/2).
+Loadouts describe equipped skills. A player may leave a skill unused during the fight.
+
+### PvE skill targets
+
+The Lv12 and Lv16 targets are recommendations for alts. For the 210k+ uploaders above, the following
+counts use recorded skill levels of at least 16, including bonuses. Nightmare borrows the damage priorities.
+Conquest adds party healing. The two Stagger attacks use the requested Lv12 with options 2 and 4, even
+when short kills do not reach Stagger.
+
+| Class   | Active core in both modes                                                         | Additional Conquest core                            |
+| ------- | --------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Cleric  | Condemnation 23/23, Bolt 23/23, Judgment Thunder 21/23, Divine Aura 20/23         | Radiant Recovery 20/23, Light of Regeneration 20/23 |
+| Chanter | Dark Crush 16/16, Onslaught 16/16, Spinning Strike 16/16, Incandescent Blow 15/16 | Recuperation 11/16                                  |
+
+S+ marks core skills that reached Lv20 or higher on more than half of the high-CP sample. Cleric counts
+were Bolt 16/23, Condemnation 14/23, Divine Aura 13/23, Empyrean Lord's Grace 19/23 and Earth's Grace 17/23.
+Chanter counts were Dark Crush 16/16, Spinning Strike 15/16, Onslaught 13/16, Incandescent Blow 11/16,
+Attack Preparation 15/16 and Wind's Promise 15/16. Tiers and PvE emphasis are planner recommendations.
+
+### Season 2 skill chains
+
+All three modes repeat A → B with the basic attack held separately. Read each column from the bottom up.
+The first skill represents the column. A third column appears only when supplied by a preset.
+The selected rotations have no in-game benchmark.
+
+- [Loyd Cleric](https://loyd.gg/en/guides/cleric) gives a provisional Season 2 order in the written hotbar
+  instructions. A checks Condemnation, Debilitating Mark, Chain of Torment and Judgment Thunder. B calls
+  Earth Punishment then Divine Aura. Leave B3 empty where the guide lists Light of Regeneration.
+  Keep healing and charged Bolt manual. The suggested 10 ms delay is a planner choice.
+  Follow the written order where the diagram differs.
+- [GuideMMO Chanter](https://guidemmo.com/guide-aede-aion-2-en/) uses Dark Crush, Spinning Strike,
+  Impactful Crush and Incandescent Blow in A, with Wave Blow and Heat Wave Blow together in B and 10 ms
+  between the two entries.
+  [Loyd Chanter](https://loyd.gg/en/guides/chanter) describes a different macro. Follow its written advice
+  to use Marchutan’s Wrath manually for a fresh Dark Crush window, despite its placement in the diagram.
+
+Trigger Lightning Strike Scattershot and Gust Rampage manually on Stagger. Keep defensive skills, dashes,
+long buffs and toggles outside the loop. The sources describe class rotations without separate tests for each mode.
+
+Wave Blow stays at base by preference. Its Questlog tooltip includes a 7% trigger against targets with
+Incapacitated Immunity. Damage was recorded for 15/54 alt and 2/16 higher-CP Chanters, including
+[this Normal kill](https://questlog.gg/aion-2/en/combat-logs/reports/01a28d31-1f72-730a-a1d6-4a5dcca5496b/0).
+Heat Wave Blow hit for 14/54 and 2/16 respectively. Heat Wave Blow targets Lv12
+with options 3 and 4, matching the level of Rushing Smash.
+PvP Farm uses their normalized Lv20 picks. Tremor Crush hit for 29/54
+alts and stays manual after Dodge. These counts use damage events to avoid counting trigger checks.
+
+The passives marked Skip rarely reached Lv12 in the higher-CP sample. Heal Block reached it on 1/23 Clerics,
+Empyrean Lords' Benediction on 3/23 and Crossguard on 3/16 Chanters. These levels do not measure proc rates.
+
+### Nightmare and PvP Farm
+
+Questlog's combat log catalog had no separate Nightmare encounter. `NIGHTMARE_BUILDS` uses the four slotted
+Stigmas in each public Global build that names Nightmare alongside other boss content. These are player
+recommendations, with no verified solo clears or CP distribution. Each class had one distinct setup.
+
+- [Cleric, Oct 19](https://questlog.gg/aion-2/en/skill-builder/PI6FXK7Viayf?build-id=20123) lists Earth Punishment,
+  Light of Protection, Prayer of Amplification and Noble Aura. Add Power Burst for Stagger and Voice of Doom for damage over time.
+- [Chanter, Dec 12](https://questlog.gg/aion-2/en/skill-builder/r5sf3beruvz1?build-id=41071) lists Undefeated Mantra,
+  Power of the Storm, Guardian Blessing and Fracturing Blow. Add Tempest’s Call for burst and Marchutan’s Wrath
+  to open Dark Crush.
+
+The two additions, healing swaps, upgrade targets and PvP Farm changes for clustered packs are planner choices.
+
+### Additional preset sources
+
 The weekly [Cleric](https://questlog.gg/aion-2/en/combat-logs/classes/cleric?region=as&period=week&bracket=1)
 and [Chanter](https://questlog.gg/aion-2/en/combat-logs/classes/chanter?region=as&period=week&bracket=1)
-samples for Asia and Global below 145k CP include earlier patches and mixed modes. Damage shares cannot establish
-selection rates or performance on a specific server. [RaidRelay](https://raidrelay.com/aion-2-cleric-guide)
-compared Condemnation chain order at higher CP. [GuideMMO](https://guidemmo.com/guide-aede-aion-2-en/) describes
-the Chanter macro. The six builds, delays, upgrade order and point splits are recommendations for Lv45 alts.
-Outer normalization is a player-supplied assumption. These configurations have no in-game benchmark.
+class summaries for Asia and Global below 145k CP cross-check learned skills across mixed activities.
+These rates do not establish a specific six-slot combination. [RaidRelay](https://raidrelay.com/aion-2-cleric-guide)
+compared Condemnation chain order in Season 1. Its results do not validate the current rotations.
+The six builds, upgrade order and skill tiers are recommendations for Lv45 alts.
+Lv20 normalization is a player-supplied assumption. These configurations have no in-game benchmark.
 
 ### Updating evidence
 

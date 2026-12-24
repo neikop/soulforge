@@ -2,21 +2,19 @@ export type Skill = { effect: string; icon: string; name: string }
 export type ActiveSkill = Skill & {
   conquest?: string[]
   effects: string[]
-  outer: string
+  farm?: string[]
   picks: string[]
-  target: number
 }
-type StigmaMilestone = [level: 5 | 10 | 15 | 20, effect: string]
-type StigmaSkill = Skill & { milestones: [StigmaMilestone, StigmaMilestone] }
+type StigmaMilestone = [level: 5 | 10 | 15 | 20, effect: string, important?: true]
+type StigmaSkill = Skill & { milestones: [StigmaMilestone, StigmaMilestone, StigmaMilestone, StigmaMilestone] }
 
 export const ACTIVE = {
   earthsRetribution: {
     effect: 'Earth hit · restores 110 MP',
     name: "Earth's Retribution",
     icon: 'icon_cl_skill_001',
-    target: 12,
-    outer: '124',
     picks: ['2', '24', '24', '234'],
+    farm: ['2', '24', '24', '124'],
     effects: [
       '+20% MP restored',
       '+20% Discharge Chain Skill trigger chance',
@@ -29,8 +27,6 @@ export const ACTIVE = {
     effect: 'Wind damage to up to 4 targets',
     name: 'Judgment Thunder',
     icon: 'icon_cl_skill_004',
-    target: 12,
-    outer: '125',
     picks: ['2', '12', '25', '125'],
     effects: [
       '-20% MP consumed',
@@ -44,8 +40,6 @@ export const ACTIVE = {
     effect: 'Wind AoE · up to 3 charge levels',
     name: 'Bolt',
     icon: 'icon_cl_skill_006',
-    target: 16,
-    outer: '345',
     picks: ['3', '34', '35', '345'],
     effects: [
       '30% chance to inflict Stun for 3s when fully charged',
@@ -59,8 +53,6 @@ export const ACTIVE = {
     effect: 'DoT · opens Condemnation for 3s',
     name: 'Chain of Torment',
     icon: 'icon_cl_skill_007',
-    target: 12,
-    outer: '245',
     picks: ['2', '24', '45', '245'],
     effects: [
       'Slows target for 5s',
@@ -74,8 +66,6 @@ export const ACTIVE = {
     effect: 'DoT · opens Condemnation for 2s',
     name: 'Debilitating Mark',
     icon: 'icon_cl_skill_008',
-    target: 12,
-    outer: '125',
     picks: ['1', '12', '12', '125'],
     conquest: ['1', '12', '24', '124'],
     effects: [
@@ -90,8 +80,6 @@ export const ACTIVE = {
     effect: 'Party heal every 2s for 30s',
     name: 'Light of Regeneration',
     icon: 'icon_cl_skill_009',
-    target: 12,
-    outer: '235',
     picks: ['2', '23', '25', '235'],
     effects: [
       '+5% Defense while healing',
@@ -105,8 +93,6 @@ export const ACTIVE = {
     effect: 'Heals you and the lowest-HP ally',
     name: 'Healing Light',
     icon: 'icon_cl_skill_010',
-    target: 12,
-    outer: '145',
     picks: ['1', '14', '15', '145'],
     effects: [
       '+2 consecutive uses',
@@ -120,9 +106,8 @@ export const ACTIVE = {
     effect: 'Party heal · removes 1 debuff',
     name: 'Radiant Recovery',
     icon: 'icon_cl_skill_012',
-    target: 12,
-    outer: '123',
     picks: ['2', '12', '12', '125'],
+    farm: ['2', '12', '12', '123'],
     conquest: ['2', '12', '12', '123'],
     effects: [
       'Removes up to 2 debuffs',
@@ -136,9 +121,8 @@ export const ACTIVE = {
     effect: 'Stationary summon · Earth damage',
     name: 'Divine Aura',
     icon: 'icon_cl_skill_015',
-    target: 16,
-    outer: '235',
     picks: ['3', '34', '35', '345'],
+    farm: ['2', '23', '25', '235'],
     effects: [
       '-40% Move Speed for 3s to up to 4 enemies within 4m of the Aura',
       'Changes to AoE skill',
@@ -151,9 +135,8 @@ export const ACTIVE = {
     effect: 'Breaks control · 5s of Tenacity',
     name: 'Defiance',
     icon: 'icon_co_skill_002',
-    target: 8,
-    outer: '145',
     picks: ['3', '34', '45', '345'],
+    farm: ['3', '34', '45', '145'],
     effects: [
       'Adds Blessing of Regeneration Chain Skill',
       'Restores 1000 Stamina on using Defiance',
@@ -166,9 +149,8 @@ export const ACTIVE = {
     effect: 'Earth AoE · 7 Stagger damage',
     name: 'Condemnation',
     icon: 'icon_cl_skill_035',
-    target: 16,
-    outer: '145',
     picks: ['2', '24', '45', '245'],
+    farm: ['1', '14', '45', '145'],
     effects: [
       'Restores 100 MP on hit',
       'Up to +12% damage when less targets hit',
@@ -181,8 +163,6 @@ export const ACTIVE = {
     effect: 'Wind hit on a staggered target',
     name: 'Lightning Strike Scattershot',
     icon: 'icon_cl_skill_037',
-    target: 8,
-    outer: '245',
     picks: ['2', '24', '45', '245'],
     effects: [
       'Absorbs 5% HP',
@@ -196,8 +176,6 @@ export const ACTIVE = {
     effect: 'Melee AoE · restores 100 MP',
     name: 'Onslaught',
     icon: 'icon_ch_skill_001',
-    target: 16,
-    outer: '345',
     picks: ['3', '34', '45', '345'],
     effects: [
       '+20% MP restored',
@@ -211,9 +189,8 @@ export const ACTIVE = {
     effect: 'Melee AoE · 2 Stagger damage',
     name: 'Incandescent Blow',
     icon: 'icon_ch_skill_004',
-    target: 12,
-    outer: '125',
     picks: ['3', '13', '35', '135'],
+    farm: ['1', '12', '15', '125'],
     effects: [
       '-20% MP consumed',
       '+200 Accuracy while using skill',
@@ -226,9 +203,8 @@ export const ACTIVE = {
     effect: 'Stun · opens Dark Crush for 2s',
     name: 'Impactful Crush',
     icon: 'icon_ch_skill_006',
-    target: 12,
-    outer: '134',
     picks: ['3', '34', '34', '134'],
+    farm: ['1', '14', '14', '134'],
     effects: [
       'Changes to AoE damage',
       '+1s Impactful Crush Stun duration',
@@ -238,11 +214,9 @@ export const ACTIVE = {
     ],
   },
   waveBlow: {
-    effect: 'Knocks stunned targets down for 3s',
+    effect: 'Knockdown on Stun · 7% trigger vs. control immunity',
     name: 'Wave Blow',
     icon: 'icon_ch_skill_008',
-    target: 12,
-    outer: '145',
     picks: ['1', '14', '14', '145'],
     effects: [
       'Multi-Hit on hit',
@@ -256,9 +230,8 @@ export const ACTIVE = {
     effect: '20m dash · restores 100 MP',
     name: 'Rushing Smash',
     icon: 'icon_ch_skill_009',
-    target: 8,
-    outer: '345',
     picks: ['3', '13', '35', '345'],
+    farm: ['3', '34', '35', '345'],
     conquest: ['3', '34', '34', '345'],
     effects: [
       "-20% target's Impact-type Resist for 5s",
@@ -272,8 +245,6 @@ export const ACTIVE = {
     effect: 'Single hit · 5 Stagger damage',
     name: 'Dark Crush',
     icon: 'icon_ch_skill_010',
-    target: 16,
-    outer: '345',
     picks: ['3', '34', '45', '345'],
     effects: [
       'Absorbs 0.7% HP',
@@ -287,9 +258,8 @@ export const ACTIVE = {
     effect: 'Party heal and cleanse · 8s HoT',
     name: 'Recuperation',
     icon: 'icon_ch_skill_013',
-    target: 12,
-    outer: '125',
     picks: ['1', '14', '15', '145'],
+    farm: ['1', '14', '15', '125'],
     conquest: ['1', '12', '15', '125'],
     effects: [
       '+1 consecutive use and Heal over Time can stack up to 2 times',
@@ -303,8 +273,6 @@ export const ACTIVE = {
     effect: 'AoE after Block · chance to Seal',
     name: 'Heat Wave Blow',
     icon: 'icon_ch_skill_015',
-    target: 12,
-    outer: '345',
     picks: ['3', '34', '34', '345'],
     effects: [
       '40% chance to inflict Stun for 3s',
@@ -318,8 +286,6 @@ export const ACTIVE = {
     effect: 'Breaks control · 5s of Tenacity',
     name: 'Defiance',
     icon: 'icon_co_skill_002',
-    target: 8,
-    outer: '345',
     picks: ['3', '34', '45', '345'],
     effects: [
       'Adds Crushing Strike Chain Skill',
@@ -333,8 +299,6 @@ export const ACTIVE = {
     effect: 'Gap closer after Dodge or in flight',
     name: 'Tremor Crush',
     icon: 'icon_ch_skill_021',
-    target: 8,
-    outer: '134',
     picks: ['1', '14', '14', '134'],
     effects: [
       'Restores 300 Stamina on hit',
@@ -348,9 +312,8 @@ export const ACTIVE = {
     effect: 'AoE · opens Dark Crush for 2s',
     name: 'Spinning Strike',
     icon: 'icon_ch_skill_029',
-    target: 16,
-    outer: '125',
     picks: ['1', '13', '35', '135'],
+    farm: ['1', '12', '15', '125'],
     conquest: ['1', '13', '15', '135'],
     effects: [
       '-5s cooldown',
@@ -364,8 +327,6 @@ export const ACTIVE = {
     effect: 'Melee hit on a staggered target',
     name: 'Gust Rampage',
     icon: 'icon_ch_skill_030',
-    target: 8,
-    outer: '245',
     picks: ['2', '24', '45', '245'],
     effects: [
       'Absorbs 5% HP',
@@ -475,7 +436,9 @@ export const STIGMA = {
     effect: 'Party healing every 2s for 20s.',
     milestones: [
       [5, '+10s duration'],
-      [15, 'Restores 2% HP every 5s for the duration'],
+      [10, 'Restores 200 Stamina every 5s for the duration'],
+      [15, 'Restores 2% HP every 5s for the duration', true],
+      [20, 'Cleansing effect every 5s for the duration', true],
     ],
   },
   root: {
@@ -485,6 +448,8 @@ export const STIGMA = {
     milestones: [
       [5, 'Changes to mobile skill'],
       [10, '+2s Root duration'],
+      [15, '+25% Root chance'],
+      [20, 'x2 Damage over Time on Root targets', true],
     ],
   },
   salvation: {
@@ -492,8 +457,10 @@ export const STIGMA = {
     icon: 'icon_cl_skill_026',
     effect: '3s immunity to damage and status effects. Some attacks bypass it.',
     milestones: [
-      [10, 'Restores 20% of Max HP at the end of Salvation'],
-      [20, 'Triggers Salvation when afflicted with Impact-type status'],
+      [5, '+20% Incoming Heal'],
+      [10, 'Restores 20% of Max HP at the end of Salvation', true],
+      [15, 'Grants base effect of Salvation to the party member with the lowest HP'],
+      [20, 'Triggers Salvation when afflicted with Impact-type status', true],
     ],
   },
   powerBurst: {
@@ -502,7 +469,9 @@ export const STIGMA = {
     effect: 'Single target, 200 MP and 50 Stagger damage.',
     milestones: [
       [5, '+20% skill speed'],
-      [10, 'Lands as a Critical Hit'],
+      [10, 'Lands as a Critical Hit', true],
+      [15, '75% chance to inflict Knock Back'],
+      [20, '75% chance to inflict Stun for 3s'],
     ],
   },
   absolution: {
@@ -510,8 +479,10 @@ export const STIGMA = {
     icon: 'icon_cl_skill_028',
     effect: 'Heal the party and remove up to two debuffs.',
     milestones: [
-      [5, '-30s cooldown'],
-      [10, 'Removes all debuffs'],
+      [5, '-30s cooldown', true],
+      [10, 'Removes all debuffs', true],
+      [15, '+5% HP restored'],
+      [20, 'Restores 1.5% HP every 2s for 10s'],
     ],
   },
   voiceOfDoom: {
@@ -519,8 +490,10 @@ export const STIGMA = {
     icon: 'icon_cl_skill_029',
     effect: 'Four targets, 20s DoT and reduced enemy recovery.',
     milestones: [
-      [5, 'Up to +20% damage when more targets hit'],
-      [20, '-50% Damage over Time intervals'],
+      [5, 'Up to +20% damage when more targets hit', true],
+      [10, 'Removes Protective Shields on hit'],
+      [15, '-200 Critical Hit Resist for duration'],
+      [20, '-50% Damage over Time intervals', true],
     ],
   },
   summonResurrection: {
@@ -528,8 +501,10 @@ export const STIGMA = {
     icon: 'icon_cl_skill_039',
     effect: 'Resurrect a fallen party member within 40m.',
     milestones: [
-      [10, 'Invincible for 3s after resurrection'],
+      [5, '-1s casting time'],
+      [10, 'Invincible for 3s after resurrection', true],
       [15, 'Restores 20% of Max HP'],
+      [20, 'Invincible for 5s after resurrection', true],
     ],
   },
   earthPunishment: {
@@ -538,7 +513,9 @@ export const STIGMA = {
     effect: 'Earth hit and DoT. Grants Earth’s Blessing from Lv10.',
     milestones: [
       [5, '-50% Damage over Time intervals'],
-      [10, "+10% Double Chance to caster and +5% to party members from Earth's Blessing"],
+      [10, "+10% Double Chance to caster and +5% to party members from Earth's Blessing", true],
+      [15, "+10% Attack and Defense to caster and +5% to party members from Earth's Blessing", true],
+      [20, "+10s Earth Punishment and Earth's Blessing duration"],
     ],
   },
   lightOfProtection: {
@@ -546,8 +523,10 @@ export const STIGMA = {
     icon: 'icon_cl_skill_041',
     effect: 'Toggle party Damage Boost and Damage Tolerance.',
     milestones: [
+      [5, '+10% Incoming Heal'],
       [10, '+100 Accuracy'],
-      [15, '+10% Max HP'],
+      [15, '+10% Max HP', true],
+      [20, '+10% Perfect Chance', true],
     ],
   },
   yustielsPower: {
@@ -555,8 +534,10 @@ export const STIGMA = {
     icon: 'icon_cl_skill_042',
     effect: 'Party damage reduction for 10s. Adds a shield at Lv5.',
     milestones: [
-      [5, '10% Max HP Protective Shield'],
+      [5, '10% Max HP Protective Shield', true],
+      [10, '+100 Block, Evasion'],
       [15, '+20% Status Effect Resist'],
+      [20, '+10% PvE Damage Tolerance increase and +5% PvP Damage Tolerance increase', true],
     ],
   },
   prayerOfAmplification: {
@@ -564,8 +545,10 @@ export const STIGMA = {
     icon: 'icon_cl_skill_044',
     effect: 'Personal Attack boost. Use before your damage window.',
     milestones: [
-      [5, '+20% PvE Damage Boost and +10% PvP Damage Boost'],
-      [10, "x1.5 Empyrean Lord's Grace effect for the duration"],
+      [5, '+20% PvE Damage Boost and +10% PvP Damage Boost', true],
+      [10, "x1.5 Empyrean Lord's Grace effect for the duration", true],
+      [15, "x1.5 Earth's Grace effect for the duration"],
+      [20, '+15% additional Attack'],
     ],
   },
   nobleAura: {
@@ -573,8 +556,10 @@ export const STIGMA = {
     icon: 'icon_cl_skill_046',
     effect: 'Follows for 300s and attacks your target every 2s.',
     milestones: [
+      [5, '+200 Aura Critical Hit'],
       [10, '+20% damage to targets afflicted with Debilitating Mark'],
-      [20, '-1s Aura attack cooldown'],
+      [15, '+30% damage to targets with Incapacitated Immunity', true],
+      [20, '-1s Aura attack cooldown', true],
     ],
   },
   assaultMark: {
@@ -582,8 +567,10 @@ export const STIGMA = {
     icon: 'icon_co_skill_003',
     effect: 'Root up to four targets and gain Defense and Element Tolerance.',
     milestones: [
-      [5, '+20% Attack for 5s on hit'],
+      [5, '+20% Attack for 5s on hit', true],
+      [10, '500 MP damage on hit'],
       [15, '+10m range'],
+      [20, '+20% Root Chance'],
     ],
   },
   fracturingBlow: {
@@ -591,8 +578,10 @@ export const STIGMA = {
     icon: 'icon_ch_skill_043',
     effect: 'Dash and lower Defense by 30% for 5s.',
     milestones: [
-      [5, '-15s cooldown'],
-      [10, 'Inflict Exposed for 5s on hit'],
+      [5, '-15s cooldown', true],
+      [10, 'Inflict Exposed for 5s on hit', true],
+      [15, 'Lands as a Critical Hit'],
+      [20, '+30% additional Impact-type Status target damage'],
     ],
   },
   focusedDefense: {
@@ -601,7 +590,9 @@ export const STIGMA = {
     effect: 'Hold to guarantee Block. Recover MP and Stamina on block.',
     milestones: [
       [5, '+1 consecutive use'],
-      [10, 'Changes to mobile skill'],
+      [10, 'Changes to mobile skill', true],
+      [15, '+20% Move Speed for 3s on Block'],
+      [20, 'Restores 5% HP once on Block', true],
     ],
   },
   tempestsCall: {
@@ -609,8 +600,10 @@ export const STIGMA = {
     icon: 'icon_ch_skill_026',
     effect: 'Personal Attack boost. No Heal Boost penalty since Dec 23.',
     milestones: [
+      [5, '+100 Accuracy'],
       [10, '+10% Perfect Chance'],
-      [20, '+10% additional Attack'],
+      [15, '+10% Weapon Damage Boost', true],
+      [20, '+10% additional Attack', true],
     ],
   },
   healingTouch: {
@@ -619,7 +612,9 @@ export const STIGMA = {
     effect: 'Instant party heal on a 30s cooldown.',
     milestones: [
       [5, '+20% amount healed when HP is 50% or less'],
-      [15, 'Removes 5 debuff(s)'],
+      [10, 'Restores 1000 Stamina'],
+      [15, 'Removes 5 debuffs', true],
+      [20, '+5% HP restored'],
     ],
   },
   undefeatedMantra: {
@@ -627,8 +622,10 @@ export const STIGMA = {
     icon: 'icon_ch_skill_019',
     effect: 'Toggle party Damage Boost and Damage Tolerance.',
     milestones: [
-      [10, '+5% Critical Damage Boost'],
+      [5, '+100 Critical Hit'],
+      [10, '+5% Critical Damage Boost', true],
       [15, '+15% Move Speed'],
+      [20, '+10% Perfect Chance', true],
     ],
   },
   obliterate: {
@@ -636,8 +633,10 @@ export const STIGMA = {
     icon: 'icon_ch_skill_022',
     effect: 'Knockdown on up to four targets and 50 Stagger damage.',
     milestones: [
+      [5, 'Up to +20% damage when more targets hit', true],
       [10, '+20% skill speed'],
-      [15, 'Critical Hit on hit'],
+      [15, 'Critical Hit on hit', true],
+      [20, '+25% Knockdown Chance'],
     ],
   },
   ensnaringMark: {
@@ -646,7 +645,9 @@ export const STIGMA = {
     effect: 'Four targets. Opens Dark Crush for 3s.',
     milestones: [
       [5, '50% chance to inflict Root'],
-      [15, '+3s Seal, Root, Max Stamina reduction effect'],
+      [10, '50% chance to inflict -1000 enemy Max Stamina'],
+      [15, '+3s Seal, Root, Max Stamina reduction effect', true],
+      [20, '+25% Seal, Root, Max Stamina reduction chance'],
     ],
   },
   impedingAuthority: {
@@ -655,7 +656,9 @@ export const STIGMA = {
     effect: '20s party shield for 16% Max HP. 90s cooldown.',
     milestones: [
       [5, '+15% Defense'],
-      [15, '+10% PvE Damage Tolerance, +5% PvP Damage Tolerance'],
+      [10, '+10% Incoming Heal'],
+      [15, '+10% PvE Damage Tolerance, +5% PvP Damage Tolerance', true],
+      [20, 'Restores 7% of Max HP when Protective Shield ends or is broken', true],
     ],
   },
   powerOfTheStorm: {
@@ -663,8 +666,10 @@ export const STIGMA = {
     icon: 'icon_ch_skill_025',
     effect: 'Combat Speed and cooldown reduction. 20% self, 10% party.',
     milestones: [
-      [5, '-30s cooldown'],
-      [20, '+20% Caster Attack and +10% party member Attack'],
+      [5, '-30s cooldown', true],
+      [10, '+200 Accuracy'],
+      [15, '+200 Critical Hit'],
+      [20, '+20% Caster Attack and +10% party member Attack', true],
     ],
   },
   marchutansWrath: {
@@ -672,8 +677,10 @@ export const STIGMA = {
     icon: 'icon_ch_skill_033',
     effect: 'Four targets. Opens Dark Crush for 3s.',
     milestones: [
-      [5, 'Up to +20% damage when less targets hit'],
+      [5, 'Up to +20% damage when less targets hit', true],
       [10, '50% chance to inflict Stun for 3s'],
+      [15, '-100% Incoming Heal and HP Potion Recovery, -50% HP absorption'],
+      [20, '+25% additional Stun Chance'],
     ],
   },
   guardianBlessing: {
@@ -682,7 +689,9 @@ export const STIGMA = {
     effect: 'Max HP and a self-heal. Refresh every 120s.',
     milestones: [
       [5, '+10% Status Effect Resist'],
-      [15, "x1.5 Wind's Promise effect for the duration"],
+      [10, 'x1.5 Crossguard effect for the duration'],
+      [15, "x1.5 Wind's Promise effect for the duration", true],
+      [20, '+10% Incoming Heal'],
     ],
   },
   assaultShock: {
@@ -690,8 +699,10 @@ export const STIGMA = {
     icon: 'icon_co_skill_003',
     effect: 'Stun up to four targets and gain Defense and Element Tolerance.',
     milestones: [
-      [5, '+20% Attack for 5s on hit'],
+      [5, '+20% Attack for 5s on hit', true],
+      [10, '500 MP damage on hit'],
       [15, '+10m range'],
+      [20, '+20% Stun Chance'],
     ],
   },
   barrierSpell: {
@@ -699,8 +710,10 @@ export const STIGMA = {
     icon: 'icon_ch_skill_044',
     effect: 'Party HP floor of 50% for 3s. Some attacks bypass it.',
     milestones: [
-      [15, '+10% HP limit'],
-      [20, '+1s effect duration'],
+      [5, 'Restores 10% HP when effect expires naturally'],
+      [10, '+10% PvE Damage Tolerance and +5% PvP Damage Tolerance for 10s when effect expires naturally'],
+      [15, '+10% HP limit', true],
+      [20, '+1s effect duration', true],
     ],
   },
 } satisfies Record<string, StigmaSkill>

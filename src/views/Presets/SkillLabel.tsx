@@ -1,14 +1,17 @@
+import type { ReactNode } from 'react'
+
 import { HStack, Image, Stack, Text } from '@chakra-ui/react'
 
 import type { Skill } from './catalog'
 
 type SkillLabelProps = {
+  badge?: ReactNode
   isCompact?: boolean
   isStackedOnMobile?: boolean
   note?: string
   skill: Skill
 }
-export function SkillLabel({ skill, note, isCompact = false, isStackedOnMobile = false }: SkillLabelProps) {
+export function SkillLabel({ skill, badge, note, isCompact = false, isStackedOnMobile = false }: SkillLabelProps) {
   return (
     <HStack
       align={{ base: isStackedOnMobile ? 'start' : 'center', sm: 'center' }}
@@ -16,11 +19,14 @@ export function SkillLabel({ skill, note, isCompact = false, isStackedOnMobile =
       gap={2}
       minW={0}
     >
-      <Image alt="" borderRadius="sm" boxSize={9} flexShrink={0} src={'/skills/' + skill.icon + '.webp'} />
-      <Stack gap={0.5} minW={0}>
-        <Text overflowWrap="anywhere" textStyle={isCompact ? 'actionCompact' : 'titleCompact'}>
-          {skill.name}
-        </Text>
+      <Image alt="" borderRadius="sm" boxSize={11} flexShrink={0} src={'/skills/' + skill.icon + '.webp'} />
+      <Stack flex={1} gap={0.5} minW={0}>
+        <HStack align="start" gap={1} justify="space-between">
+          <Text overflowWrap="anywhere" textStyle={isCompact ? 'actionCompact' : 'titleCompact'}>
+            {skill.name}
+          </Text>
+          {badge}
+        </HStack>
         <Text color="fg.muted" overflowWrap="anywhere" textStyle="bodyCompact">
           {skill.effect}
         </Text>
